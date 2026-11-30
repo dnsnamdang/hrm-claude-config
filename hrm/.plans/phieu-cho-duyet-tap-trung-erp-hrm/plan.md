@@ -158,3 +158,22 @@ Mặc định tạm cho 2 câu user chưa trả lời: (a) dùng bảng assignee
 
 ### Chip lọc nhanh theo LOẠI PHIẾU 28/11/2026 (@cuong61n)
 - [x] 28/11 Hàng chip trên danh sách Phiếu chờ duyệt đổi từ phân hệ nguồn sang loại phiếu (số đếm theo loại, xếp giảm dần, loại thừa gom vào "Khác"); chip bấm = lọc `doc_type`; ô lọc "Phân hệ" trong Tìm kiếm nâng cao vẫn còn, chọn phân hệ thì chip chỉ còn loại của phân hệ đó. Kiểm Playwright local: chip hiện đủ loại, bấm "Đề nghị thanh toán công tác phí 814" → danh sách chỉ còn loại đó. Chưa commit (worktree gop_db `pages/approval-center/inbox/index.vue`).
+
+### Redmine #12306 trả lời tester 30/11/2026 (@cuong61n)
+- [x] 30/11 Kiểm lại #12306 bằng code gốc (`OvertimeRequirement::getCanApproveAttribute`) + dữ liệu dev: phiếu yêu cầu làm thêm 47/47 và đăng ký làm thêm 89/89 quá hạn duyệt; đơn xin nghỉ 23/28 quá hạn; tra soát công admin duyệt 22/47 đúng số hiển thị ⇒ không phải lỗi, không sửa code. Đã ghi chú nghiệp vụ lên Redmine và chuyển "Code xong chờ test".
+
+### Redmine #12311 trả lời tester 30/11/2026 (@cuong61n)
+- [x] 30/11 Kiểm lại bằng code (`EmployeePlan::canApprove/canSendDirector` đòi `form_version` HRM) + dữ liệu dev: Chờ TP duyệt / TP đã duyệt của phiếu HRM đều có trong hộp thư (bán hàng 1, thị trường 3); phiếu ERP (form_version 1: bán hàng 11, thị trường 13) chỉ xem, Chờ BGĐ duyệt duyệt bên ERP ⇒ không phải lỗi, không sửa code. Đã ghi chú nghiệp vụ lên Redmine và chuyển "Code xong chờ test".
+
+### Đẩy & build dev chip loại phiếu 30/11/2026 (@cuong61n)
+- [x] 30/11 Commit chip lọc theo loại phiếu: gop_db client `09ddabe61`, develop client `d7858066b`; merge origin/develop (không conflict) rồi đẩy develop (`107218b7a`). Đã chạy ~/build_tpe.sh trên dev (xong thì ghi lại).
+
+### Redmine #12314 trả lời tester 30/11/2026 (@cuong61n)
+- [x] 30/11 Kiểm lại bằng dữ liệu dev: nguồn 44 phiếu Chờ duyệt = inbox 44; người duyệt là thủ kho của kho trên phiếu (`warehouse_stockers`); DNS Admin là thủ kho 3 kho = 27 phiếu = số đang hiện, 17 phiếu Kho Sài Gòn không phải thủ kho ⇒ đúng luật màn gốc, không sửa code. Đã ghi chú lên Redmine, chuyển "Code xong chờ test".
+
+### Đợt 30/11/2026 — mở đúng tab, bỏ phiếu Đang tạo, đồng bộ màu chờ, icon (@cuong61n)
+- [x] 30/11 Mở đúng tab khi bấm phiếu: Yêu cầu điều chỉnh giải pháp → `/assign/prospective-projects/{id}/manager?open_adjustment={id}` (màn dự án mở tab Giải pháp › Yêu cầu điều chỉnh GP + popup phiếu); Điểm danh học viên → `/training/courses/{id}/show?open_tab=attendance` (tìm tab theo tên). Definition `version()` = 2 để phiếu cũ tự ghi lại đường dẫn. Rà ~100 loại phiếu: không còn màn nào có nút duyệt nằm trong tab không mặc định. Kiểm Playwright local: 2 màn mở đúng.
+- [x] 30/11 Phân chia thị trường theo phòng ban: phiếu "Đang tạo" không còn là phiếu chờ duyệt (loại này tạm trống vì màn gốc chưa có bước gửi duyệt); sweep đóng các dòng cũ; test viết lại.
+- [x] 30/11 Màu badge: mọi trạng thái "Chờ…/Đợi…/Gửi…duyệt" dùng chung #D97706 (`Support/ApprovalStatusColor`, áp ở Resource + Tổng quan); không đổi màu màn gốc.
+- [x] 30/11 Icon hành động "Xem & duyệt": `ri-file-search-line` → `ri-file-check-line`.
+- [ ] Chờ: commit + merge develop + build dev (chưa được yêu cầu đẩy).

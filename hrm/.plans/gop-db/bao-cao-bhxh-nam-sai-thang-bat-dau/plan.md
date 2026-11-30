@@ -68,10 +68,11 @@ Chốt với user 28/11/2026: cây Phòng ban ▸ Nhân viên (dòng NV = Tổng
 - [x] 28/11 — Điều tra prod: Nguyễn Văn Thái 11510114 `status = 0`, `leave_date` NULL → rớt ngay điều kiện `status = active OR leave_date > from`. Có QĐ chấm dứt HĐLĐ #44 đã duyệt (status 5) `termination_date_start = 2026-05-14` nhưng luồng duyệt không ghi `leave_date` (bug Decision đã biết — có sẵn `BackfillLeaveDateFromTerminationSeeder`, chưa chạy trên prod). Dry-run seeder trên prod: **34 NV** thiếu leave_date có QĐ; trong đó 19 NV TPE còn LSL đóng BH 2026 (toàn bộ số bị sót đều thuộc nhóm có QĐ). Prod còn 136 NV status 0 không leave_date và không QĐ nào — không có LSL đóng BH hiệu lực 2026 nên không ảnh hưởng báo cáo.
 - [x] 28/11 — Sửa code `InsuranceReportYearService::employeesQuery`: `leftJoinSub` QĐ chấm dứt đã duyệt cuối cùng, `COALESCE(leave_date, termination_date_start)` dùng cho cả điều kiện lấy NV lẫn điểm cắt tháng sau khi nghỉ (commit api `52b14a5f7`, CHƯA push). Local: 613 → 630 NV (+17, không mất ai), tổng +180.668.480; Thái T1–T5 = 3.504.000 (10,95tr × 32%), T6+ = 0.
 - [x] 28/11 — Kiểm: tính độc lập Python từ DB (có fallback QĐ) = API 630/630 NV, 0 lệch tháng, tổng bằng nhau; 0 NV nghỉ còn tiền ở tháng sau ngày nghỉ. E2E thêm ca Thái → **15/15 pass**.
-- [ ] Chờ user: (1) push + deploy fix lên prod; (2) chạy thật `BackfillLeaveDateFromTerminationSeeder` trên prod (ghi `leave_date` 34 NV — dữ liệu hồ sơ, ảnh hưởng mọi báo cáo khác đang lọc theo leave_date, vd báo cáo BHXH tháng); (3) mở ticket Decision: duyệt QĐ chấm dứt không ghi `leave_date` ở một số luồng.
+- [x] 28/11 ~16:20 — User duyệt: push api `52b14a5f7` + deploy prod (`build_tpe.sh`, chỉ BE, route:cache xong, prod HEAD = 52b14a5f7); chạy thật seeder trên prod → **đã ghi leave_date cho 34 NV** (Thái = 2026-05-14), còn 0 NV thiếu. 
+- [ ] Mở ticket Decision: duyệt QĐ chấm dứt HĐLĐ ở một số luồng không ghi `employee_infos.leave_date` (cron chỉ quét đúng ngày `termination_date_start`), seeder backfill phải chạy tay.
 
-### Checkpoint — 28/11/2026 16:10
+### Checkpoint — 28/11/2026 16:25
 Vừa hoàn thành: Phase 4 — UI khuôn report-styles + cột Mã NV + Excel FromArray 1,2s + e2e 14/14.
 Đang làm dở: —
-Bước tiếp theo: user quyết 3 việc ở Phase 6; rồi mở màn trên prod cùng kế toán đối chiếu Trần Ngọc Sơn (T4–T5 = 0) + xuất Excel thử VLOOKUP cột Mã NV; user quyết việc sửa util Excel FE dùng chung (97 màn); báo kế toán 3 ghi nhận dữ liệu; có số Redmine thì đổi tên thư mục.
+Bước tiếp theo: user mở màn trên prod cùng kế toán (kiểm Thái T1–T5, Trần Ngọc Sơn T6+) đối chiếu Trần Ngọc Sơn (T4–T5 = 0) + xuất Excel thử VLOOKUP cột Mã NV; user quyết việc sửa util Excel FE dùng chung (97 màn); báo kế toán 3 ghi nhận dữ liệu; có số Redmine thì đổi tên thư mục.
 Blocked: chưa có số Redmine (đổi tên thư mục khi có).

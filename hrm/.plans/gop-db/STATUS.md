@@ -19,7 +19,34 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
-## Báo cáo BHXH theo năm: sửa tiền hiện trước tháng tick BHXH + lọc vượt phạm vi + dựng lại UI khuôn report-styles (cây PB ▸ NV, popup, cột Mã NV, Excel mã NV dạng số, 6s→0,55s) (chưa có số Redmine) — HOÀN THÀNH, ĐÃ PUSH gop_db (api `65ab12ae6`, client `8db056ee5`) + ĐÃ DEPLOY PROD tpe 28/11 ~15:00 (2026-11-28, @cuong61n)
+## Tiền hỗ trợ cơm: phiếu công tác kỹ thuật cách Nơi xuất phát ≥ 5km không tính + thiết lập 'không ăn cơm' chọn thêm danh sách nhân sự — HOÀN THÀNH, ĐÃ PUSH gop_db (api `246ab4087`, client `7cf8fc83a`) + ĐÃ DEPLOY PROD tpe 30/11 (2026-11-30, @cuong61n) → [plan](rice-tien-com-ct-kythuat-5km/plan.md)
+
+## Sửa phiếu ăn dài ngày theo yêu cầu NSHC (xoá suất từ 01/12 của Trương Văn Long + Phạm Trí Dũng, đổi nơi ăn của Nguyễn Văn Chinh sang "Tại phòng BGĐ") + fix phiếu khách dài ngày quá hạn hiện Hết hiệu lực (api `5a794b01c`) — ĐÃ XỬ LÝ DỮ LIỆU + DEPLOY PROD 30/11 → .plans/gop-db/rice-sua-phieu-dai-ngay-301126/plan.md (2026-11-30, @cuong61n)
+
+## HRM issue #56 (ISS-202611-0056) Bấm "Quá hạn" ⇒ lọc (Danh sách nhiệm vụ + Danh sách vấn đề + đầu nhóm ở Việc của nhóm lọc riêng trong nhóm, web + app) — CODE + TEST XONG (Playwright :3002 + iPhone 15), chưa commit — worktree gop_db-api/gop_db-client + TPE_APP develop (2026-11-30, @cuong61n) → [plan](hrm-issue-56-loc-nhanh-qua-han-ds-nhiem-vu/plan.md)
+
+## HRM issue #80 (ISS-202611-0080) Logic ứng phép: phép ứng bị trừ khi không đủ công ⇒ phép còn lại được âm, phép âm chuyển nguyên sang năm sau (cột mới trong Báo cáo phép), tháng thai sản theo cấu hình — CODE + TEST XONG (PHPUnit 6/6 + Playwright :3002), chưa commit, prod cần migrate (2026-11-30, @cuong61n) → [plan](hrm-issue-80-ung-phep-phep-am/plan.md)
+
+## HRM issue #75 (ISS-202611-0075) Dán ảnh Ctrl+V vào Tệp chứng cứ (Báo đã xử lý vấn đề) + Tệp kết quả (Báo kết quả nhiệm vụ) — CODE + TEST XONG (Playwright :3002), chưa commit (2026-11-30, @cuong61n) → [plan](hrm-issue-75-dan-anh-tep-chung-cu/plan.md)
+
+## HRM issue #62 (ISS-202611-0062) Chat: "Tải tất cả" tệp của 1 tin thành .zip (BE nén qua link ký, web + app) — CODE + TEST XONG (BE test + Playwright :3002 + iPhone 15), chưa commit (2026-11-30, @cuong61n) → [plan](hrm-issue-62-tai-tat-ca-tep-zip/plan.md)
+
+## HRM issue #63 (ISS-202611-0063) Lọc "Tôi phát hiện" ở menu Vấn đề luôn 0 (detected_by rỗng 100%) ⇒ người phát hiện = COALESCE(detected_by, người tạo) — CODE + TEST XONG (BE test + Playwright :3002), chưa commit (2026-11-30, @cuong61n) → [plan](hrm-issue-63-loc-toi-phat-hien/plan.md)
+
+## HRM issue #60 (ISS-202611-0060) Form tạo vấn đề web: Người theo dõi / Người phối hợp đưa từ khối Thiết lập thu gọn ra form chính — CODE + TEST XONG (Playwright :3002), chưa commit (2026-11-30, @cuong61n) → [plan](hrm-issue-60-form-van-de-theo-doi-phoi-hop/plan.md)
+
+## HRM issue #82 (ISS-202611-0082) Ô soạn tin / bình luận web: gõ "1." + dấu cách mất chữ (Quill list autofill + gỡ định dạng) — CODE + TEST XONG (Playwright :3002), chưa commit (2026-11-30, @cuong61n) → [plan](hrm-issue-82-go-1-cham-mat-chu/plan.md)
+
+## HRM issue #72 (ISS-202611-0072) App Chấm công: lọc Nhân viên ở Đơn xin nghỉ ra đơn người khác / rỗng (gửi employees.id vào employee_info_id) — CODE + TEST XONG (iPhone 15), chưa commit, cần build app (2026-11-30, @cuong61n) → [plan](hrm-issue-72-loc-nhan-vien-don-tu-app/plan.md)
+
+## HRM issue #55 (ISS-202611-0055) Nút Đề nghị gia hạn nổi bật (nhiệm vụ + vấn đề, web + app) — CODE + TEST web XONG, app chưa bấm thử; app chi tiết vấn đề chưa có luồng gia hạn (chờ user) (2026-11-30, @cuong61n) → [plan](hrm-issue-55-noi-bat-nut-gia-han/plan.md)
+
+## HRM issue #29 (ISS-202611-0029) Lọc nhanh theo vai trò (Tôi phụ trách xử lý / Tôi phát hiện / Tôi theo dõi / Tôi duyệt đóng) ở tab Vấn đề của Nhóm + app đổi thanh công cụ Vấn đề theo khuôn Nhiệm vụ — CODE + TEST XONG (Playwright web + iPhone 15), chưa commit (2026-11-30, @cuong61n) → [plan](hrm-issue-29-loc-nhanh-vai-tro-van-de-nhom/plan.md)
+
+## HRM issue #28 (ISS-202611-0028) Lọc nhanh theo vai trò (Tôi làm / Tôi giao / Tôi theo dõi / Tôi duyệt KQ) ở tab Nhiệm vụ của Nhóm — CODE + TEST XONG (Playwright web + iPhone 15), chưa commit — sửa nằm ở worktree gop_db-api/gop_db-client + TPE_APP develop (2026-11-30, @cuong61n)
+- Plan: `.plans/gop-db/hrm-issue-28-loc-nhanh-vai-tro-nhiem-vu-nhom/plan.md`. Worktree riêng `worktrees/i28-{api,client,app}` nhánh `develop`.
+
+## Báo cáo BHXH theo năm: sửa tiền hiện trước tháng tick BHXH + lọc vượt phạm vi + dựng lại UI khuôn report-styles (cây PB ▸ NV, popup, cột Mã NV, Excel mã NV dạng số, 6s→0,55s) (chưa có số Redmine) — HOÀN THÀNH, ĐÃ PUSH gop_db (api `65ab12ae6`, client `8db056ee5`) + ĐÃ DEPLOY PROD tpe 28/11 (15:00 + fix NV nghỉ việc thiếu leave_date `52b14a5f7` 16:20, backfill leave_date 34 NV prod) (2026-11-28, @cuong61n)
 - Plan: `.plans/gop-db/bao-cao-bhxh-nam-sai-thang-bat-dau/plan.md`. BE service/controller mới `InsuranceReportYearService` + 4 route, Excel FromArray; FE trang + 6 file `insurance-report-year/`. Không làm In (user chốt). Chờ user quyết sửa util Excel FE dùng chung (mã NV dạng chữ ở 97 màn).
 
 ## #12356 #12346 #12342 #12337 #12338 QA (BC phân công thương hiệu, Phiếu nhập hàng, BC so sánh, BC lượt SC-BD) — ĐANG LÀM (2026-11-30, @junfoke)

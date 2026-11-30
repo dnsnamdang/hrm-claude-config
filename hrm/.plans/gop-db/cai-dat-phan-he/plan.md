@@ -1,5 +1,6 @@
 - [x] 25/09/2026 Sinh lại `HideErpMenusMenuSettingSeeder` theo menu gop_db `4fbe1fc1f`: +9 khoá mục mới lọt menu (Hàng hóa, danh mục/cấu hình phòng họp, Khai Quy chế ở Công việc/Bán hàng, báo cáo KH&KQ theo NV), −8 khoá lệch; đổi chỗ 1 placeholder. Chưa chạy trên PROD (hrm_erp_gop chưa có dòng menu_settings nào)
 
+- [x] 30/11/2026 PROD TPE (`hrm_erp_gop`) — bật lại TOÀN BỘ menu theo yêu cầu @cuong61n (màn Cài đặt phân hệ đang hiện 629/1072 mục). Hiện trạng trước: 114 khoá ẩn trong `menu_settings`, do `duyennt.nshn@tanphat.com` (id 883) lưu lúc 16:01 cùng ngày; 3 cờ `use_erp`/`use_rice`/`use_decision` đều = 1 nên không đổi. Đã sao lưu 114 dòng ra `menu_settings_backup_prod_20261130.sql` (cùng thư mục, chạy lại file này là khôi phục), rồi `DELETE FROM menu_settings WHERE is_visible=0`. Đã kiểm: xoá 114 dòng, còn 0 dòng ẩn. BE không cache, người dùng F5 là thấy đủ menu. Danh sách "Nhân sự xem đầy đủ" giữ nguyên. Các site etek/etekgreen/etekpower/toyota chưa có bảng `menu_settings` (= hiện hết) nên không đụng.
 ### Checkpoint — 2026-09-17 (Đã test kỹ trên local)
 Vừa hoàn thành: test thật `HideErpMenusMenuSettingSeeder` trên stack local (BE 8006 + FE 3006,
 DB `local_hrm_erp`), 2 tài khoản: `namdangit@gmail.com` (thuộc "Nhân sự xem đầy đủ") và

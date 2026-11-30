@@ -145,3 +145,7 @@ Nghiệp vụ: nhiệm vụ trong nhóm đổi trạng thái đã có tin hệ t
 - [x] Đã đẩy + deploy (2026-11-19): API commit `2a8e93a1c` + web commit `594716ec4` lên nhánh `gop_db`; chạy `~/build_tpe.sh` trên prod (hrm.eteksofts.com) thoát mã 0 — fast-forward đúng 4 file API, không có migration chờ, route:cache + catalog-sync (949 quyền, không đổi) OK, `hrm-client-tpe` khởi động lại, web 200; prod trước đó đúng bằng origin nên chỉ mang commit của tôi
 - [x] App đẩy lên git, CHƯA build: nhánh `tpe` commit `31e9c8d`, nhánh `develop` commit `a237582` (cherry-pick sạch, 3 file giống hệt bản đã test)
 - [x] Dọn file local đã có trên remote (gop_db-api, gop_db-client, tpe_app, TPE_APP) — còn giữ 5 file Catalog quyền ở gop_db-api và 2 file task ở TPE_APP vì chưa có trên remote (việc dở của phiên khác)
+
+## Rà issue HRM #36 (ISS-202611-0036) "người được giao nhiệm vụ chuyển sang người khác ⇒ báo người giao" — @cuong61n (2026-11-30)
+- [x] (30/11) Đối chiếu yêu cầu với code + dữ liệu PROD (chỉ đọc): đã có bước "Chuyển người khác" (`transfer`) — người làm (không phải bên giao) chuyển việc khi đang Chờ bắt đầu, báo người mới ("Tạo mới") + người giao/người tạo và người bị thay ("Cập nhật: Chuyển người khác thực hiện: A → B"). BE `46e33272d`/`e7ffd2d27`, web `f98a1f9ce` đã có trên prod tpe; app TPE_APP `4ea3d5b` (22/11) có trong build tpeProd 118 trở đi
+- [x] (30/11) Bằng chứng prod: đã có 3 lượt dùng thật (task 147, 243, 187); task 243 (25/11) người giao Trương Văn Long nhận đúng thông báo chuyển người. Issue #36 còn trạng thái Đã phân công — chưa bấm Báo đã xử lý

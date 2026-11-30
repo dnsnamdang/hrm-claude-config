@@ -318,3 +318,15 @@ Vừa hoàn thành: Phát hành HRM TPE 2.4.0 (120): iOS TestFlight external APP
 Đang làm dở: —
 Bước tiếp theo: Tester thử 3 ca gọi iPhone thật trên bản 120 (theo tài liệu "Lưu ý build 119") + ca gọi đi nghe tiếng rõ, có tút chờ.
 Blocked: —
+
+## Phase 15 — Phát hành lại 2.4.0 (121) kèm code develop mới (30/11/2026) — @cuong61n
+- [x] Merge `origin/develop` (`01ffab7`, 24 commit: thẻ nhiệm vụ chat có nút thao tác + bản tin tiến độ nhóm + trạng thái làm việc + cảnh báo người làm vắng + đăng ký cơm nhanh SMART AGENT (BGĐ, chặn quá giờ) + màn gọi hiện chức danh/mã công ty; không đổi pubspec/Podfile) vào `tpe` (merge `a25246d`). Bump xcconfig + build.gradle tpeProd → 121 (2.4.0), commit `ef0725f`, push `origin tpe`.
+- [x] 06:46 — Build IPA + AAB 121 xong. IPA: 121/2.4.0, UIBackgroundModes remote-notification+voip+audio, aps production, ShareExtension.appex, profile App Store, callkit `reportEndedIncoming`, App.framework có code mới (work_status/TaskCardAction/digest 147 dòng). AAB: versionCode 121 / 2.4.0, SHA-1 65:1B…FA:F8, libapp.so có code mới.
+- [x] 06:50 — `play_release.py release` production 100% + ghi chú vi → Google nhận xét duyệt versionCode 121. Upload IPA 121 altool UPLOAD SUCCEEDED.
+- [x] 30/11 — iOS 121 VALID (build 4a1ffc3b) → ghi chú (200) + gán external "Tân Phát" (204) → Beta Review **APPROVED**, IN_BETA_TESTING (scratchpad bị dọn mất asc.py, dựng lại script rồi chạy tay). Android: production codes=[121] rollout 100%, chờ Google duyệt lượt gửi.
+
+### Checkpoint — 30/11/2026
+Vừa hoàn thành: Phát hành HRM TPE 2.4.0 (121): iOS TestFlight external APPROVED, Android production 100% chờ Google duyệt. tpe = develop `01ffab7` + bump `ef0725f`, đã push.
+Đang làm dở: —
+Bước tiếp theo: Tester thử thẻ nhiệm vụ / bản tin / trạng thái làm việc / cơm nhanh / gọi điện trên bản 121.
+Blocked: —
