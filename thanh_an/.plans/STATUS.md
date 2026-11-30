@@ -5,7 +5,13 @@
 
 ## Đang làm
 
-- **Fix: Lưu báo giá lỗi "Column 'product_trade_name' cannot be null" (dự án 959, hàng TB-SH-1107)** — @khoipv — Bắt đầu 27/11/2026 — Hàng hóa import Excel trước 22/12/2025 thiếu Tên thương mại → cột NOT NULL ở báo giá / gói thầu / HĐ / KPI HĐ báo lỗi. User chọn A + B trên `master`: migration cho `product_trade_name` nullable ở 4 bảng + `ProductImportV2` bắt buộc Tên thương mại.
+- **Báo cáo Thẻ kho (Sổ kho S12-DN, theo `bc_the_kho.html`) — đợt 1: Nhập mua + Xuất bán** — @khoipv — Bắt đầu 30/11/2026 — Đọc `stock_ledgers`; 1 mã × 1 kho × kỳ; chế độ Theo thời gian / Theo lô-date; popup xem nhanh chứng từ, in, xuất Excel. Quyền giống BC tồn kho (G1), giả định G1–G8 ghi trong plan. **30/11: code BE + FE xong** (test node 26/26 + in 8/8, BE rollback 17/17). Còn: `php artisan migrate` (cột `column_customizations.warehouse_stock_card`), build client, test tay trên trình duyệt, user xác nhận G1–G8.
+  - Plan: [.plans/bao-cao-the-kho/plan.md](bao-cao-the-kho/plan.md) · Spec: [docs/superpowers/specs/2026-11-30-bao-cao-the-kho-design.md](../docs/superpowers/specs/2026-11-30-bao-cao-the-kho-design.md)
+
+- **DS Phiếu đề nghị TT công tác phí — thêm ngày tạo PCT vào cột "Tiền đề xuất theo từng phiếu"** — @khoipv — Bắt đầu 30/11/2026 — BE resource trả thêm `created_at` từng phiếu, FE hiện `PCT-xxxx (dd/mm/yyyy)` bên trái, số tiền căn phải. Đã push: API `b2c8e519` (master), Client `a305e234` (master) + `d4dffb65` (thanhan-dev). Còn: deploy API + client cùng lúc (không migration), test tay.
+  - Plan: [.plans/de-nghi-tt-cong-tac-phi-ngay-tao-pct/plan.md](de-nghi-tt-cong-tac-phi-ngay-tao-pct/plan.md)
+
+- **Fix: Lưu báo giá lỗi "Column 'product_trade_name' cannot be null" (dự án 959, hàng TB-SH-1107)** — @khoipv — Bắt đầu 27/11/2026 — Hàng hóa import Excel trước 22/12/2025 thiếu Tên thương mại → cột NOT NULL ở báo giá / gói thầu / HĐ / KPI HĐ báo lỗi. User chọn A + B trên `master`: migration cho `product_trade_name` nullable ở 4 bảng + `ProductImportV2` bắt buộc Tên thương mại. Đã push `master` (API `a12b6b2b`). Còn: deploy + `php artisan migrate`, tạo lại báo giá dự án 959.
   - Plan: [.plans/fix-bao-gia-ten-thuong-mai-null/plan.md](fix-bao-gia-ten-thuong-mai-null/plan.md)
 
 - **Lịch sử thay đổi — phân hệ Kho (PNK, ĐNXK, danh mục Kho, Kho kế toán; port entity-history từ hrm)** — @khoipv — Bắt đầu 26/11/2026 — Đã chốt phạm vi 4 màn, port component dùng chung, ghi đủ mọi trường + bảng con, không thêm quyền. Đang khảo sát mẫu hrm + luồng lưu dns.

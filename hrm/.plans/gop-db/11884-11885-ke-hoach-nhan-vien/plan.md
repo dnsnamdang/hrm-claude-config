@@ -89,3 +89,7 @@ Blocked:
   - In tách Năm / Nhân viên / Phòng ban / Trạng thái mỗi thứ 1 dòng; Excel 1 phiếu có ảnh tiêu đề công ty ở cả 3 sheet.
   - Nghiệm thu local: danh sách, Xuất Excel, sort, hộp Hủy, chi tiết, in, Excel; form Tạo test bằng tài khoản Nguyễn Huy Tú (id 943, đã có chỉ tiêu 2026; đổi tạm mật khẩu local + thêm tạm vào `menu_full_access_employees`, xong trả lại) — phiếu thử TPE_KHTTNV_2026.01027 đã hủy.
 - [ ] Chờ user quyết: bảng danh sách co cột rồi bung ra lúc đang tải (có thể là "vỡ font" QA nói) — nằm ở `V2BaseDataTable` dùng chung, mọi danh sách đều bị.
+
+## Fix #12329 — Đổi tên cột "Người lập" → "Người tạo" (2026-11-30, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12329
+- [x] `components/employee-plan/EmployeePlanList.vue`: nhãn cột bảng + mục chọn trường xuất Excel `created_by_name` "Người lập" → "Người tạo". Component dùng chung → đổi cả KH phát triển thị trường (`/finance/market-plan-employees`) lẫn KH bán hàng (`/finance/sale-plan-employees`). Nhãn Excel lấy từ FE (BE không khai). Cấu hình cột đã lưu chỉ giữ isVisible → nhãn mới hiện ngay. Compile OK, chưa mở trình duyệt

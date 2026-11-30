@@ -199,3 +199,17 @@ Blocked:
 Redmine http://quanly.dnsmedia.vn/issues/12216 — bản ghi 8279: HRM "Đang tạo", ERP "Đang cập nhật"
 - [x] Nguyên nhân: #12021 chỉ đổi nhãn HRM (`HandoverAcceptanceRecord::STATUSES`), ERP giữ nhãn cũ — dữ liệu 2 bên cùng status 1, chỉ lệch chữ
 - [x] User chốt 18/11: cả 2 bên "Đang tạo" → sửa ERP `app/Model/Customers/HandoverAcceptanceRecord.php` STATUSES (repo erp, nhánh gop_db). Màu ERP giữ `warning`. HRM không đổi
+
+## Fix #12339 — Tạo mới: 4 góp ý QA (2026-11-30, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12339
+- [x] 1. "ERP 3186 HĐ, HRM 1631" — điều tra, KHÔNG sửa: cùng phạm vi công ty; HRM loại sẵn HĐ đã có biên bản (#12018, user chốt giữ) + HĐ còn hàng chưa xuất hết (#12060 — chọn vào cũng không lưu được). Local cty 1: 2886 → trừ 196 có BB, 1186 chưa xuất hết → 1515 (tỷ lệ khớp dev 3186 → 1631). Trả lời tester
+- [x] 2. Ngày bàn giao chỉ nhập ngày — ngược #12011 mục 6, user chốt 30/11 "đổi về chỉ ngày": GIỮ cột DATETIME (không migration, dữ liệu cũ có giờ giữ nguyên). FE ô chọn `type=date` (`YYYY-MM-DD`), xem chi tiết `DD/MM/YYYY`; BE danh sách / in / Excel / lịch sử `d/m/Y`, edit-data `Y-m-d`; Request nhận `Y-m-d` → 00:00 (sẵn từ #12011). Sửa biên bản cũ có giờ mà ngày không đổi → giữ giờ cũ (lịch sử không ghi đổi giả)
+- [x] 3. SĐT người nhận: chặn gõ / dán chữ (chỉ giữ chữ số, tối đa 12 ký tự = luật `/^(0)[0-9]{9,11}$/`, bàn phím số trên điện thoại) — xử lý tại form, không sửa V2BaseInput dùng chung
+- [x] 4. Chọn lại HĐ → các ô được HĐ điền lại (SĐT / Người nhận…) vẫn giữ lỗi cũ "Bắt buộc phải nhập": gỡ lỗi của ô thuộc HĐ đã có giá trị sau khi chọn
+- [x] Verify: php -l 3 file; compile form + parse handoverBuild.js OK; smoke (rollback, biên bản 6830 gán tạm giờ 10:30): danh sách `29/11/2026`, chi tiết `2026-11-29`; `fillCommon` cùng ngày → giữ `10:30` (không dirty), ngày khác → 00:00, trống → NULL. Không gọi được API lưu: DB local chưa sync mã quyền `customer_care.bien_ban_ban_giao_nghiem_thu.create`. CHƯA mở trình duyệt (ô SĐT gõ chữ / dán chữ, chọn lại HĐ gỡ lỗi)
+
+### Checkpoint — 2026-11-30
+Vừa hoàn thành: Fix #12339 (mục 1 trả lời tester; mục 2–4 sửa). FE `HandoverAcceptanceRecordForm.vue`, `handoverBuild.js` (export CONTRACT_FIELDS); BE `HandoverAcceptanceRecordService.php`, `HandoverAcceptanceRecordStoreService.php`, `HandoverAcceptanceRecordRequest.php` (comment)
+Đang làm dở: —
+Bước tiếp theo: user kiểm trình duyệt → commit → trả lời tester mục 1
+Blocked:

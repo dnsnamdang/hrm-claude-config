@@ -68,3 +68,18 @@ Vừa hoàn thành: 5 mục #12242 (FE: ChooseErpCustomerModal, AssignOtherConta
 Đang làm dở: không.
 Bước tiếp theo: user mở trình duyệt kiểm popup Chọn KH (ít/nhiều dòng, fullscreen ở Meeting) + nút × + dung lượng file (local không có phiếu nào có file).
 Blocked:
+
+## Fix Redmine #12335 — Lưu nháp chỉ bắt 1 trường (30/11/2026)
+QA: bấm "Lưu nháp" báo đỏ mọi ô * như Gửi duyệt. Theo tiền lệ #12049 (màn YC giao việc khác, user chốt 06/11) + skill form-validate §1: nháp chỉ bắt **Khách hàng**; Gửi duyệt giữ đủ luật ERP.
+- [x] 1. BE migration: `assembly_requests.date_expected` + `department_reception_id` → NULL (khuôn 2026_11_06 assign_other_requests; ERP đã soát null-safe)
+- [x] 2. BE `AssemblyRequestRequest`: rẽ required theo status (nháp: chỉ customer_id; HĐ/ngày/địa chỉ/phòng/khảo sát/thiết bị nullable; liên hệ + file + "ít nhất 1 thiết bị" chỉ khi gửi). Định dạng + SL > 0 / SL vượt vẫn chặn
+- [x] 3. BE `AssemblyRequestStoreService`: chịu HĐ trống (không dòng thiết bị / tiến độ), ngày / phòng / khảo sát null
+- [x] 4. FE `AssemblyRequestForm.vue` `validate(status)`: nháp chỉ bắt Khách hàng
+- [x] 5. Verify: compile FE + smoke HTTP (nháp chỉ KH → 200, gửi duyệt thiếu → 422)
+  - Smoke HTTP (rollback): nháp không KH → 422 chỉ `customer_id`; nháp chỉ KH → 200 (date_expected / phòng / khảo sát / HĐ = NULL); xem chi tiết, edit-data, danh sách, sửa nháp → 200; gửi duyệt thiếu → 422 đủ lỗi. Compile FE OK. Migration đã chạy local `gop_db`.
+
+### Checkpoint — 30/11/2026
+Vừa hoàn thành: #12335 — BE migration `2026_11_30_000001_make_date_expected_department_reception_nullable_on_assembly_requests_table.php`, `AssemblyRequestRequest` (isSending), `AssemblyRequestStoreService` (HĐ nullable); FE `AssemblyRequestForm.vue` validate(status).
+Đang làm dở: không.
+Bước tiếp theo: user mở trình duyệt bấm Lưu nháp chỉ chọn KH; deploy dev nhớ chạy migrate.
+Blocked:

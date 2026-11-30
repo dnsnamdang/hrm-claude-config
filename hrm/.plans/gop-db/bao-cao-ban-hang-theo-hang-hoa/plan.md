@@ -74,3 +74,32 @@ Blocked:
 - [x] Loại 21 (HĐ HRM) không đóng góp gì ở ca này → không phải nguyên nhân
 - [x] User đồng ý sửa ERP: `erp/app/Services/Reports/SaleProductReportService.php::getDataReport()` nhánh mặc định `union` → `unionAll` (nhánh gốc gop_db, CHƯA commit).
   Kiểm: `php -l` OK; chạy lại service ERP cùng bộ lọc (2026-01-01 → 25/11, Model ATP-35, Phòng ban) → Bán 1.126 / 54.210.500, Nhập trả 10 / 600.000, Thực bán 1.116 / 53.610.500 = khớp HRM từng phòng ban. Màn / In / Excel ERP đều qua hàm này
+
+### 2026-11-30 — Redmine #12326 (QA 8 mục)
+- [x] 1. Ô Hàng hóa → `V2BasePickerInput` + popup chọn hàng dùng chung `V2ProductPickerModal` (scope `all`, chọn 1) như ERP
+- [x] 2. Công tắc 🔒 trên nhãn các ô danh mục chọn nhiều (Tính chất, Nhóm CN, Nhóm SP, Loại SP, Thương hiệu, Hãng SX, Tỉnh/TP) —
+  hàm chung `V2BaseSmartFilterPanel.hasLockToggle` thêm cờ opt-in `lockToggle` (user đồng ý 30/11, màn khác không đổi)
+- [x] 3. Tính chất hàng hóa khác ERP: user chốt 30/11 GIỮ cây phân loại mới `product_natures` (ERP dùng `products.type` cũ) → không sửa, trả lời tester
+- [x] 4. Khối tổng hợp: tách 3 khối `.rsum-blk` (Bán / Nhập trả lại / Thực bán) × 3 ô (SL khách · SL · Giá trị hàng) theo khuôn report-styles
+- [x] 5. Tooltip đủ 6 cột của cụm Bán + Nhập trả lại (như Thực bán)
+- [x] 6. Popup chi tiết: nút × ở ô tìm (khuôn #12187)
+- [x] 7. Bản in: thời gian in nghiêng căn giữa ngay dưới tiêu đề, bỏ dòng "Cột" — popup + báo cáo chính (user chọn 30/11).
+  Hàm chung: `prints/_layout` + `DrillListPrinter` + `exports/drill_list` thêm khoá TÙY CHỌN `subtitle` (màn khác không khai = không đổi)
+- [x] 8. Tùy chỉnh cột (`columnCustomizationMixin`, giữ nhóm cụm) + Xuất Excel chọn cột (`ExportModeModal pick-columns`, BE `/export` đọc `cols`)
+- [x] Kiểm: php -l + PHPUnit SaleByGoodsReportApiTest, compile template + babel FE
+- Kết quả kiểm: `php -l` 3 file PHP OK; PHPUnit `SaleByGoodsReportApiTest` 7/7 (109 assertion); render thật qua tinker (dữ liệu giả):
+  popup in có dòng nghiêng "Từ ngày … đến ngày …" ngay dưới tiêu đề, hết dòng "Thời gian:" / "Cột:"; bản in chính giữ "Báo cáo theo";
+  Excel `cols=export_qty,amount,khong_co` → 2 cột số (bỏ khoá lạ), không `cols` → đủ 9; blade Excel không có SUBTITLE (màn khác) vẫn render.
+  FE compile template + babel 5 file OK. CHƯA mở trình duyệt, CHƯA commit
+- ⚠️ Cần thử trên trình duyệt: ô chọn nhiều có 🔒 — tắt công tắc khi đang chọn 1 mục đã khoá, rồi bỏ tích mục đó (option đổi → select2 dựng lại)
+
+### Checkpoint — 2026-11-30
+Vừa hoàn thành: #12326 mục 1, 2, 4–8 (BE 5 file: SaleByGoodsReportPrintService, SaleByGoodsReportController, DrillListPrinter, prints/_layout, exports/drill_list;
+FE 5 file: index.vue, SbgTable, SbgSummary, SbgCustomerModal, V2BaseSmartFilterPanel); mục 3 user chốt giữ danh mục mới
+Đang làm dở: —
+Bước tiếp theo: user mở `/sale/sale-by-goods-report` kiểm trình duyệt → commit → trả lời tester mục 3
+Blocked:
+
+### 2026-11-30 — Redmine #12331 "thêm chức năng tùy chỉnh cột"
+- [x] Kiểm: trùng mục 8 của #12326 (cùng ngày) — nút "Cấu hình cột hiển thị" (`columnCustomizationMixin`, STT + Nội dung khoá, 9 cột số bật/tắt + kéo thứ tự trong cụm) + Xuất Excel chọn cột đã có trong working tree, CHƯA commit. Không sửa thêm code; compile lại index.vue + SbgTable OK.
+- Bước tiếp theo: commit chung với #12326 → chuyển #12331 sang "Code xong chờ test" cùng lúc.

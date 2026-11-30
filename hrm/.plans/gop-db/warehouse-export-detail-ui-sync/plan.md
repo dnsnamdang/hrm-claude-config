@@ -342,3 +342,9 @@ Blocked:
 
 - [x] `_id/index.vue`: ô Số hợp đồng 1 dòng, cắt "...", rê chuột xem đủ (class `.linked-one-line` riêng màn này, không sửa `.v2-linked-field` dùng chung).
 - [x] Verify Playwright PDNXK-13014, rộng 1100px: ô 32px bằng 2 ô bên cạnh, chữ bị cắt (320 > 239). Checkbox KD chịu vận chuyển ngang textbox. Màn tạo/sửa dùng input nên không bị xuống dòng.
+
+## Check (30/11/2026) — Luồng xuất kho: xuất kho xong sang màn nào (chỉ điều tra, không sửa code)
+
+- [x] Lần luồng FE + BE Phiếu xuất kho (`finance/warehouse-exports`, BE `WarehouseExportResource` + `ProductExportService::createFromWarehouseExport`).
+- Kết luận: ĐNXK → Lập PXK (lưu "Đang tạo" → chi tiết PXK) → Phiếu lấy hàng → Sửa + Gửi (status 2 Chờ duyệt, về chi tiết PXK) → Kế toán kho bấm "Tạo phiếu xuất hàng" (`/finance/product-exports/create?warehouse_export_id=`) → lưu xong về DANH SÁCH Phiếu xuất hàng; PXK sang 7 "Đang hạch toán", ĐNXK sang 7. Nhánh phụ: Từ chối → "Không duyệt" → Nhập lại → Xuất lại.
+- Lưu ý: luồng không TỰ chuyển màn sang Phiếu xuất hàng — người gửi PXK dừng ở chi tiết PXK, kế toán phải tự vào (list/chi tiết/Trung tâm duyệt).

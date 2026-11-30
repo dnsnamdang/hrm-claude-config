@@ -504,6 +504,9 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
 
 ## Đang làm
 
+- finance / **#12319 Mã công ty đứng đầu mã phiếu (28 nơi sinh mã các màn @khoipv)** → @khoipv → .plans/gop-db/12319-ma-cong-ty-dau-ma-phieu/plan.md
+  Trạng thái: ĐÃ PUSH develop 30/11 (api `80a55c422`), chưa tạo phiếu thật qua trình duyệt. Cùng đợt push: #12335 (migration `2026_11_30_000001`), #12339, #12326/#12331, #12341, #12350, #12329.
+
 - assign / **#10972 Gia hạn/kết thúc sớm PCT theo Đối tượng (Tất cả nhân viên / Chỉ mình tôi) + ngày kết thúc riêng từng nhân viên** → @junfoke → .plans/gop-db/10972-gia-han-ket-thuc-som-theo-doi-tuong/plan.md
   Trạng thái: ĐÃ PUSH 26/11 — nhánh `task_10972` (api `164db9d4d`, client `b32866181`); develop chỉ cherry-pick commit task (api `8adbbf6d5`, client `4cfead048`), CHƯA gop_db. Test BE + Playwright 3 màn ĐẠT. Deploy dev: chạy migration `2026_11_26_000001`.
   ⚠️ GOTCHA: `syncEmployee()` xoá-tạo lại nhân viên ⇒ cột mới ở assign_request_employees phải mang sang tay. Nuxt bật từ cwd ổ `d:` chữ thường ⇒ build lỗi quill.

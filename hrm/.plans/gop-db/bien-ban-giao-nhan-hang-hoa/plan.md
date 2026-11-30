@@ -67,6 +67,17 @@ Khuôn bám: BB bàn giao nghiệm thu (`Modules/CustomerCare/*HandoverAcceptanc
       id 9 xoá 10:02 có log; id 10 tạo 10:03 rồi mất KHÔNG có log xoá (nghi xoá từ ERP / lưu lỗi giữa chừng) — chưa rõ, cần log dev.
 - [x] Push develop: hrm-api `99928bf99`, hrm-client `c4be15627`
 
+## Phase 7 — Seeder dữ liệu test cho QA (30/11/2026)
+QA cần sẵn HĐ cho 6 loại ở ô "Loại hợp đồng" của popup chọn HĐ (màn Tạo mới) trên dev.
+- [x] S1 `Modules/Sale/Database/Seeders/HandoverProductRecordTestDataSeeder.php` — nhân bản HĐ mẫu có sẵn theo từng loại
+      (HĐ hãng 1/4/7/8, BH-SC, HRM) đứng tên người test + YCXH đã hạch toán (14 / 21) để HĐ lọt điều kiện popup;
+      dry-run mặc định, chạy lại an toàn (xoá theo mã chứa `TEST-BBGNHH`, kèm biên bản QA tạo trên HĐ test), cờ CLEAN.
+      Env: `HANDOVER_TEST_DATA=1`, `HANDOVER_TEST_EMPLOYEE_ID=13[,583]`, `HANDOVER_TEST_PER_TYPE=2`, `HANDOVER_TEST_CLEAN=1`.
+      HĐ 01 xuất đủ; HĐ 02 xuất xen kẽ 10/4, dòng cuối chưa xuất; dòng đầu mỗi HĐ = hàng bắt buộc seri.
+- [x] S2 Verify local (NV 13): dry-run OK; ghi thật 12 HĐ → `contracts()` lọc từng loại ra đúng 2 HĐ, `isEligible` true,
+      `contractData()` 4–6 hàng (1 hàng bắt buộc seri), BH-SC 0 hàng (đúng ERP); chạy lại tự xoá bản cũ; CLEAN về 0, HĐ test cũ (44) nguyên.
+      Local đã dọn sạch. Chưa chạy trên dev, chưa bấm trên trình duyệt.
+
 ### Checkpoint — 2026-11-10
 Vừa hoàn thành: BE `Modules/Sale` (entity 3 bảng, `ContractDeliveredQtyService` dùng chung, nguồn HĐ, danh sách/chi tiết/xoá/lịch sử,
 lưu + FormRequest + validate-serials, in mẫu BBGNHHVT + in danh sách, route `/v1/sale/handover-product-records`, Catalog `platforms` hrm,

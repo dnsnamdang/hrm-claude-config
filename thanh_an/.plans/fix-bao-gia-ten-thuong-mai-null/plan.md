@@ -16,6 +16,7 @@ URL lỗi (demo): `/plan/quotation/add?project_id=959` → bấm Lưu → `SQLST
 - [x] **A** — Migration `database/migrations/2026_11_27_100000_alter_product_trade_name_nullable.php`: `product_trade_name` → `VARCHAR(255) NULL` ở `quotation_tab_products`, `bid_package_products`, `contract_products`, `contract_product_kpis` (raw SQL, không phụ thuộc doctrine). `down()` đổi null → '' rồi trả về NOT NULL.
 - [x] **B** — `ProductImportV2::$requiredFields` thêm `'trade_name' => 'Tên thương mại'` (đồng bộ với `ProductImport` đang dùng)
 - [x] `php -l` + chạy migrate local + kiểm tra `information_schema` + insert thử dòng `quotation_tab_products` có `product_trade_name = null` (rollback) — local: migrate → rollback → migrate đều OK (mỗi lần ~15–20s do ALTER dựng lại bảng), 4 bảng `IS_NULLABLE = YES`, insert null thành công
+- [x] Push (30/11/2026): API `a12b6b2b` (master)
 - [ ] User test trên demo sau deploy + `php artisan migrate`: tạo lại báo giá dự án 959 → Lưu được
 - [ ] (Tuỳ chọn) bổ sung Tên thương mại cho 13 hàng thiếu (local: 994, 1119, 1120, 1124, 1131, 1133, 1134, 1142–1144, 1168–1170)
 
