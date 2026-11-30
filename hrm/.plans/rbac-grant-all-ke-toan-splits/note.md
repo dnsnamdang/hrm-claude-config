@@ -38,3 +38,6 @@ Vừa hoàn thành: Lệnh tổng `rbac:grant-all-ke-toan-splits` (ủy nhiệm 
 Đang làm dở: CHƯA commit/push (hrm-api develop: `RbacGrantAllKeToanSplitsCommand.php`, `RbacGrantAllKeToanSplitsWiringTest.php` untracked). Phụ thuộc lệnh con `rbac:grant-truong-phong-ke-toan-split` (cũng chưa commit).
 Bước tiếp theo: Commit cùng đợt tách quyền Trưởng phòng KT → rollout: `permission:catalog-sync` → `rbac:grant-all-ke-toan-splits --dry-run` → chạy thật → `--verify`.
 Blocked:
+
+### Checkpoint — 2026-11-30 (✓PUSH)
+Đã push cùng đợt tách quyền Trưởng phòng KT: hrm-api develop `797aba365` (gồm RbacGrantAllKeToanSplitsCommand + wiring test). Working tree sạch. Lệnh tổng `rbac:grant-all-ke-toan-splits` sẵn sàng; rollout chờ `permission:catalog-sync` trước (lệnh con tiền-kiểm exit 1 nếu mã mới chưa sync).

@@ -8,8 +8,26 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
 
 ## Đang làm
 
+- sale / **Redmine 30/11 — 13 vé (#12089 #12206 #12207 #12208 #12209 #12300 #12327 #12340 #12343 #12344 #12345 #12348 #12349)** → @nguyentrancu97 → `.plans/redmine-3011/plan.md`
+  30/11/2026: ✓push develop — api `dabc0fb71` `bd6a405f2` `88b584660` `8abe4db9a` `b861e1e26` `7aebb40e3` `35e721aad` `5f9a4a7b7` · client `0a6e8e1a9` `d3ab9b173` `d477e80e5` `8acfabe05` `d350037ba` `cfdd10cb2` `4b86ba22f` `20bc7c687` `6d55d6239` `04a559cb7`. Migration #12344 mới chạy LOCAL — dev/prod CHƯA. Không comment Redmine vòng 2/3 (user chốt). Chưa gop_db.
+
+- warehouse / **Popup catalog: thêm cột tồn/giá** → @nguyentrancu97 → `.plans/catalog-popup-cot-ton-gia/plan.md`
+  30/11/2026: ✓push develop api `ed7d8dfa3` client `67602b4cc` + gop_db api `e8d059f81` client `07f99002a`. Chưa test/mở màn trên gop_db.
+
+- warehouse / **Menu Kho: gắn link "Phiếu xuất kho"** → @nguyentrancu97 → `.plans/menu-kho-phieu-xuat-kho-link/plan.md`
+  30/11/2026: ✓push client develop `9c50f152e`. Chưa gop_db.
+
+- rbac / **Thu hẹp scope "Xem phiếu tính lãi" → [3,4]** → @nguyentrancu97 → `.plans/narrow-scope-phieu-tinh-lai/plan.md`
+  30/11/2026: ✓push api develop `6cacda012` + ERP develop_02 `f9f0c4e27e` (fixture). Prod 0 vai trò scope 1/2. Chưa catalog-sync prod, chưa gop_db. Ngoài lề treo: subsystem mã BC bán hàng theo mặt hàng (user hỏi lại người dùng).
+
+- rbac / **Gom 5 mã "Yêu cầu làm dịch vụ" về 1 feature (picker)** → @nguyentrancu97 → `.plans/regroup-feature-yeu-cau-lam-dich-vu/plan.md`
+  30/11/2026: ✓push api develop `9211c819b`. Chưa catalog-sync prod, chưa gop_db.
+
+- rbac / **Thêm quyền `human.phan_cong_nhiem_vu.manage` (Quản lý phân công nhiệm vụ)** → @nguyentrancu97 → `.plans/them-quyen-quan-ly-phan-cong-nhiem-vu/{design.md,plan.md}`
+  30/11/2026: Hướng A (action, scopes=[]). ✓push develop api `345466d1c` client `71375b2f3`; catalog-sync + verify Playwright LOCAL. Chưa sync/cấp mã prod (chưa ai có → tắt thêm/sửa/xoá nhiệm vụ tới khi cấp). Hỏi user: màn legacy `assignment_mission_reports` 404 sẵn.
+
 - rbac / **Lệnh tổng `rbac:grant-all-ke-toan-splits` (chạy 1 lệnh cho cả 4 đợt tách quyền kế toán)** → @nguyentrancu97 → `.plans/rbac-grant-all-ke-toan-splits/note.md`
-  28/11/2026: Code xong, ủy nhiệm 4 lệnh con qua `$this->call()`, wiring test 3/3, 77/77 Unit Permission xanh; idempotent (chạy lại an toàn). CHƯA commit/push (hrm-api develop untracked). Kèm đợt tách Trưởng phòng KT (ERP `.plans/tach-quyen-truong-phong-ke-toan/`) cũng chưa commit.
+  28/11/2026: Code xong, ủy nhiệm 4 lệnh con qua `$this->call()`, wiring test 3/3, 77/77 Unit Permission xanh; idempotent. 30/11: ✓push api develop `797aba365` (kèm tách Trưởng phòng KT, ERP `7d4aa46947`). Chưa catalog-sync/chạy prod, chưa gop_db.
 
 - rbac / **Tách quyền Kế toán (`accounting.ke_toan.manage` → 3 mã: phiếu thưởng KD / phiếu lợi nhuận / YC hạch toán bổ sung)** → @nguyentrancu97 → `.plans/tach-quyen-ke-toan/{design.md,plan.md}`
   27/11/2026: SDD 8 task xong, final review Opus (1 Critical fixture MAP đã fix); suite KeToanSplit 23/45 xanh. ✓push api develop `866054ddc`, ERP develop_02 `52b7fdcdeb`. Chưa gop_db; rollout prod (catalog-sync → `rbac:grant-ke-toan-split` → verify → deprecate) chưa chạy.

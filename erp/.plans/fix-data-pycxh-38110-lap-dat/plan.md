@@ -165,3 +165,9 @@ Vừa hoàn thành:
 Đang làm dở: Code cờ dính + method UpdateDB nằm chung working tree develop_02 với thay đổi của việc khác (`WarehouseExportRequest.php` còn hunk ~1033 của đợt tách quyền Trưởng phòng KT) → khi commit phải chọn đúng hunk.
 Bước tiếp theo: Kiểm màn thật (xuất phiếu lắp đặt trước rồi lập PXH phiếu không lắp đặt → cờ giữ 1, YCLD tạo được); commit + push develop_02 (+ gop_db) khi user cho phép; điều tra hàng "ma" do huỷ PYCXH lắp đặt sau xuất kho (32 cặp, VD PYCXH-11307/14236/16168); HĐ 31335 khi quyết toán sẽ đòi biên bản bàn giao — chưa kiểm đã có chưa.
 Blocked:
+
+### Checkpoint — 2026-11-30 (wrap up cuối ngày)
+Vừa hoàn thành: code cờ dính `need_repair` (`WarehouseExportRequest`/`ProductExport`/`BorrowSell`) + method `UpdateDB::fixInstallFlagPer46861_20261128` đã commit + push ERP develop_02 `7d4aa46947` (gom chung với khai tử chi phí lắp đặt + tách quyền Trưởng phòng KT). Chưa gop_db.
+Đang làm dở: —
+Bước tiếp theo: kiểm màn thật (xuất PL lắp đặt trước rồi PXH không lắp đặt → cờ giữ 1, YCLD tạo được); điều tra hàng "ma" do huỷ PYCXH lắp đặt sau xuất kho (32 cặp); kiểm biên bản bàn giao HĐ 31335; đưa gop_db nếu user muốn.
+Blocked:

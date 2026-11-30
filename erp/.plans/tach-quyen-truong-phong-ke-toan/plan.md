@@ -96,3 +96,8 @@ Vừa hoàn thành: 4 task (Inline/executing-plans, TDD). Quyết định đã c
 Đang làm dở: **CHƯA commit/push** — ERP TanPhatDev develop_02 (`WarehousePrepickRequest.php`, `HomeController.php`, `topmenubar_old.blade.php`, `WarehouseExportRequest.php` hunk ~1033, `tests/Feature/Rbac/Concerns/AccountingCatalog.php`); hrm-api develop (`Catalog/accounting.php`, `TruongPhongKeToanSplitMap.php`, `RbacGrantTruongPhongKeToanSplitCommand.php`, 5 test `TruongPhongKeToanSplit*`). Lưu ý `WarehouseExportRequest.php` + `accounting.php` dính chung thay đổi việc khác (cờ dính lắp đặt; khai tử chi phí lắp đặt).
 Bước tiếp theo: Commit + push (chọn đúng hunk) khi user cho phép → `permission:catalog-sync` → cấp 2 mã `/admin/roles` → `rbac:grant-truong-phong-ke-toan-split` (hoặc lệnh tổng `rbac:grant-all-ke-toan-splits`) → gop_db → deprecate mã cũ.
 Blocked:
+
+### Checkpoint — 2026-11-30 (✓PUSH)
+Đã commit + push: ERP develop_02 `7d4aa46947`, hrm-api develop `797aba365` (gom chung commit với đợt khai tử chi phí lắp đặt + fix cờ need_repair, theo yêu cầu user "commit hết"). Working tree cả 2 repo sạch, 0 ahead/0 behind.
+Suite `TruongPhongKeToanSplit|RbacGrantAllKeToanSplits` xanh 12/12 (35 assertions) sau commit.
+Còn lại (user tự chạy, ngoài scope): `permission:catalog-sync` → cấp 2 mã `/admin/roles` → `rbac:grant-all-ke-toan-splits --dry-run` → chạy thật → `--verify` → gop_db → deprecate mã cũ.

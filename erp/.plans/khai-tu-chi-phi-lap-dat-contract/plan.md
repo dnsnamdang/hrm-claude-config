@@ -53,3 +53,9 @@ Vừa hoàn thành: (xem Checkpoint 2026-11-28 ở trên). Quyết định đã 
 Đang làm dở: CHƯA commit/push — ERP develop_02 (`ContractDatatable.php`, `InstallSummaryController.php`, `InstallRequestController.php`); hrm-api develop (`Catalog/accounting.php` — chung file với đợt tách quyền Trưởng phòng KT, `Catalog/customer_care.php`). Chưa đếm phiếu `install_estimates`/`install_advances` trên prod (DB test = 0).
 Bước tiếp theo: Commit + push khi user cho phép → `permission:catalog-sync` để 4 mã ẩn khỏi picker (install_summaries sẽ 403 toàn màn).
 Blocked:
+
+### Checkpoint — 2026-11-30 (wrap up cuối ngày)
+Vừa hoàn thành: commit + push — ERP develop_02 `7d4aa46947` (3 nút), hrm-api develop `797aba365` (gỡ 4 mã Catalog). Theo yêu cầu user "commit hết": gom chung 1 commit/repo với đợt tách quyền Trưởng phòng KT + fix cờ `need_repair` (message ghi tách từng phần). Chưa gop_db.
+Đang làm dở: —
+Bước tiếp theo: user chạy `permission:catalog-sync` (prod qua `~/build_tpe.sh`) để 4 mã có `deprecated_at` → ẩn khỏi picker `/admin/roles`.
+Blocked:
