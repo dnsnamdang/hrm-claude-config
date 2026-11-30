@@ -22,6 +22,27 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 ## Báo cáo BHXH theo năm: sửa tiền hiện trước tháng tick BHXH + lọc vượt phạm vi + dựng lại UI khuôn report-styles (cây PB ▸ NV, popup, cột Mã NV, Excel mã NV dạng số, 6s→0,55s) (chưa có số Redmine) — HOÀN THÀNH, ĐÃ PUSH gop_db (api `65ab12ae6`, client `8db056ee5`) + ĐÃ DEPLOY PROD tpe 28/11 ~15:00 (2026-11-28, @cuong61n)
 - Plan: `.plans/gop-db/bao-cao-bhxh-nam-sai-thang-bat-dau/plan.md`. BE service/controller mới `InsuranceReportYearService` + 4 route, Excel FromArray; FE trang + 6 file `insurance-report-year/`. Không làm In (user chốt). Chờ user quyết sửa util Excel FE dùng chung (mã NV dạng chữ ở 97 màn).
 
+## #12356 #12346 #12342 #12337 #12338 QA (BC phân công thương hiệu, Phiếu nhập hàng, BC so sánh, BC lượt SC-BD) — ĐANG LÀM (2026-11-30, @junfoke)
+#12346 + #12342 đã sửa local worktree develop, CHƯA commit. #12356 / #12337 chờ user chốt ⓘ tiêu đề nhiều dòng (đụng header chung `SidebarMenu.vue`). Plan: `product-import-list`, `bc-so-sanh-bh-thoi-gian-khu-vuc`, `bc-phan-cong-phong-thuong-hieu`, `bc-so-luot-sc-bd-khach-hang`.
+
+## BC theo dõi giữ hàng: nút Gia hạn / Hủy giữ trong popup mở tab mới — SỬA LOCAL worktree gop_db, CHƯA commit (2026-11-30, @junfoke)
+Plan: `.plans/gop-db/bao-cao-theo-doi-giu-hang/plan.md`.
+
+## DM Lĩnh vực kinh doanh KH: chỉ hiện / cho Xóa khi chưa khoá + chưa có dữ liệu liên kết — ĐÃ PUSH gop_db (api `c9f76d858`, client `cb9051715`) (2026-11-30, @junfoke)
+Plan: `.plans/gop-db/customer-scope-list-page-standard/plan.md`. Không migration.
+
+## Phiếu giao công tác: mở không kèm `?type=` bỏ qua lọc phạm vi (TGĐ EP thấy phiếu Tân Phát) — ĐÃ PUSH gop_db (api `5fa19d812`), develop chưa có (2026-11-30, @junfoke)
+Plan: `.plans/gop-db/ho-tro-van-hanh/plan.md`. Chỉ deploy API.
+
+## Phản hồi #12091: ô chọn cấp BC tổng hợp nhu cầu làm dịch vụ tràn cột — ĐÃ PUSH `task_12091` (client `57c9a55a9`) + develop `119f5eadc`, CHƯA gop_db (2026-11-30, @junfoke)
+Plan: `.plans/gop-db/bao-cao-nhu-cau-dich-vu/plan.md`.
+
+## #12330 #12332 #12333 #12334 #12347 QA Giao chỉ tiêu KD theo NV / PB — ĐÃ PUSH develop (api `0a133947a`, client `17c776506`), CHƯA gop_db (2026-11-30, @junfoke)
+Plan: `.plans/gop-db/giao-chi-tieu-kinh-doanh/plan.md`. Component mới `V2BaseLazySelect`. Không migration.
+
+## #12307 #12312 #12315 #12320–#12324 QA (badge trạng thái, mã phiếu tiền tố công ty, 2 BC so sánh số liệu BH) — ĐÃ PUSH develop (api `3cc3b9d75`, client `f78038f0a`), CHƯA gop_db (2026-11-30, @junfoke)
+Plan: `chuyen-xe-khac`, `phieu-bao-hang-thua-thieu-nhap-kho`, `ho-tro-van-hanh` (#12315), `bc-so-sanh-bh-thoi-gian-khu-vuc`. Helper mới `withCompanyCodePrefix()`.
+
 ## #12288 #12290 #12291 #12317 #12318 QA Giao chỉ tiêu KD theo PB + #12295 #12296 Phân chia thị trường (+ phản hồi #12291, #12288) — ĐÃ PUSH develop (client `3aae0bd06`, `67535911b`, `15e311194`; api `cfe51f524`, `30a96fc30`, `63aabe212`), CHƯA gop_db (2026-11-26, @junfoke)
 Plan: `.plans/gop-db/giao-chi-tieu-kinh-doanh/plan.md` · `.plans/gop-db/division-market-employee/plan.md` (kèm testcase #11695 tab "25. PPTT theo nhân viên"). Không migration.
 
@@ -177,9 +198,10 @@ Tài liệu: `.plans/gop-db/tu-khai-chan-gui-khong-thay-doi/plan.md`.
 ## #12215 BC số lượt SC-BD 1 khách hàng (phân cấp công ty, tùy chỉnh cột, bỏ làm tròn) — ĐÃ PUSH develop (api `0e7c6a3a1`, client `4074d86c5`) (2026-11-18, push 19/11, @junfoke)
 Plan: `.plans/gop-db/customer-scope-list-page-standard/plan.md` · `.plans/gop-db/bc-so-luot-sc-bd-khach-hang/plan.md`.
 
-## Đăng ký khách hàng — bổ sung luồng đăng ký / gia hạn / duyệt TP→BGĐ — ĐANG LÀM (spec + plan DUYỆT 26/11; Task 1/8 code xong, chờ hỏi chạy migration) (2026-11-26, @junfoke)
-Phản hồi QA 23/11 (không task). Spec: `docs/superpowers/specs/gop-db/2026-11-26-dang-ky-khach-hang-bo-sung-design.md`.
-Tóm tắt: `.plans/gop-db/presale-customer-registers/design.md` mục "Giai đoạn 2"; plan 8 task cùng thư mục. Worktree `dang-ky-khach-hang` (từ develop), chưa commit.
+## Đăng ký khách hàng — bổ sung luồng đăng ký / gia hạn / duyệt TP→BGĐ — ĐÃ MERGE develop (api 9870ae3f7, client 568df4a2d), CHƯA gop_db (2026-11-30, @junfoke)
+Phản hồi QA 23/11 (không task). Spec: `docs/superpowers/specs/gop-db/2026-11-26-dang-ky-khach-hang-bo-sung-design.md`; plan `presale-customer-registers/plan.md` (Giai đoạn 2).
+Nhánh `dang-ky-khach-hang` đã push (worktree `.worktrees/dang-ky-khach-hang` 2 repo). Rà soát độc lập: sửa 4 lỗi quan trọng (phạm vi tab Phiếu, khoá trạng thái khi duyệt/từ chối, lộ SĐT người liên hệ, deep-link). 61 test PASS; verify Playwright 1366 đủ luồng + bản merge (dữ liệu test đã xoá). Merge gỡ conflict với #12349 (giữ ô lọc KH select2, tìm nhanh bỏ số báo giá; cột Nguồn sắp xếp được).
+Deploy: migration 4 file `Modules/Assign/Database/Migrations/2026_11_29_00000{1..4}` (3 bảng + cột `configs.customer_register_notify_days`) · `permission:catalog-sync` (3 mã mới: 2 mã duyệt + `presale.dang_ky_khach_hang.view`) · lịch `assign:remind-customer-register-expiry` 07:30 · admin cấp mã ở `/admin/roles`. ERP không đổi.
 
 ## Phản hồi QA 23/11 — 2 báo cáo so sánh số liệu BH: popup chi tiết ô số + giá trị gồm phụ lục — ĐÃ MERGE develop (api f466a38c8, client d9e13c2b2), CHƯA gop_db (2026-11-23, @junfoke)
 Nhánh `fix/bc-so-sanh-popup-chi-tiet` (từ `origin/develop`, worktree `.worktrees/bc-so-sanh-popup` 2 repo), api `3208dfc10`, client `73eb621ce` + `fc7402553` (ngắt dòng số HĐ dài — popup dòng TỔNG hết tràn ngang 1366px, verify bằng ảnh).

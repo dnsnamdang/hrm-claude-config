@@ -48,3 +48,6 @@ Blocked:
 - [x] Verify trình duyệt 1366px (ô Hà Nội BC1 = 3.105 HĐ; ô Tháng 8 BC2 = 594 HĐ; popup vừa khung) + commit api `3208dfc10`, client `73eb621ce`
 - [x] Verify giao diện bằng ảnh 1366px (sửa popup dòng TỔNG tràn ngang, client `fc7402553`)
 - [x] Lên develop 23/11 (api `f466a38c8`, client `d9e13c2b2`)
+
+## Ngày 30/11/2026 (@junfoke)
+- [x] 30/11/2026 — QA #12320 #12321 (BC so sánh số liệu BH theo khu vực theo thời gian) + #12322–#12324, #12342: ghi chi tiết ở plan `bc-so-sanh-bh-thoi-gian-khu-vuc/plan.md` mục Ngày 30/11/2026 (2 BC dùng chung popup và service). Api `3cc3b9d75`, client `f78038f0a` (develop).

@@ -380,3 +380,6 @@ Blocked: (trống)
 
 ## Ngày 03/11/2026 (@junfoke)
 - [x] 03/11/2026 — Lỗi #11960: danh sách Phiếu nhập hàng vỡ giao diện khi sắp xếp (cột co giãn theo dữ liệu) → đặt bề rộng cố định mọi cột (đo 4 lần sắp xếp liên tiếp không đổi); BE thêm khoá phụ cho thứ tự ổn định khi trùng giá trị (`ProductImportService`). Commit api `de4cfded3`, client `ee75050e6` (develop).
+
+## Ngày 30/11/2026 (@junfoke)
+- [x] 30/11/2026 — Lỗi #12346: [ERP => HRM] - Phiếu nhập hàng — chi tiết phiếu gắn link Số hợp đồng (loại 11/15) và phiếu THCPNK, mở ERP ở tab mới (HRM chưa có 2 màn này, giống cột Số hợp đồng ngoài danh sách). Sửa local worktree develop `pages/finance/product-imports/_id/index.vue`, **CHƯA commit**.

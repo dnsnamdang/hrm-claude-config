@@ -27,3 +27,6 @@ Phạm vi (user chốt): chỉ cột **SL đặt / SL duyệt**, cho nhập cả
 
 ## Ngày 26/11/2026 (@junfoke)
 - [x] 26/11/2026 — Fix phản hồi #12195: HĐ nhập khẩu khu "3. Hàng bảo hành" và "4. Hàng thừa thiếu" chưa nhập được số lẻ (ô đổi giá trị thành số mỗi lần gõ ⇒ mất dấu "."; BE `min:1`) ⇒ ô SL dùng directive `qty-input`, setter làm tròn 2 số lẻ + chặn trần (`BuyContract2ProductGuarantee`, `BuyContract2ProductDiscrepancy`), BE `min:0.01` cả tạo lẫn sửa (`BuyContract2Controller`); cột "Chưa lập HĐ" cả 3 khu hiện đủ phần lẻ (trước `number:0`). DB đã decimal(…,2), không migration. Kiểm bằng script (browser bị khoá), chưa xem màn thật. `69afee89a3` (`task_12195`) → merge `develop_02` `4f290a421a` (đã push).
+
+## Ngày 30/11/2026 (@junfoke)
+- [x] 30/11/2026 — Đưa #12195 lên prod ERP (QA đã check OK): merge nhánh `task_12195` (3 commit) vào `gop_db` trong worktree tạm, không xung đột, lint PHP + `app.directive.js` OK ⇒ merge `17d8567787` (đã push). **Deploy prod phải chạy `php artisan migrate`** (`2026_11_17_120000_change_qty_to_decimal_on_inland_order_request_new_and_buy_contract_new`).

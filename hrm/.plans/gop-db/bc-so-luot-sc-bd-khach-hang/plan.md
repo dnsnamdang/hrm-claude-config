@@ -38,3 +38,6 @@ Blocked:
   - Cột NCC giữ nguyên theo user: HRM hiện "Tân Phát" là đúng (ERP so nhầm mã nên ghi "Khác") — đã soạn câu trả lời QA.
   - File: FE 4 file `pages/sale/warranty-repair-by-customer-report/`; BE `WarrantyRepairByCustomerReportService`, `...PrintService`, `WarrantyRepairByCustomerReportExport`. Kiểm local 2 khách hàng (1366px, In chọn cột, Excel).
 - [x] 19/11/2026 — Commit + push #12215 lên `develop`: api `0e7c6a3a1`, client `4074d86c5` (đi kèm 2 commit chặn gửi tự khai `55585ddb1` / `57eb9a078`). Câu trả lời QA (#12215 cột NCC, #12218) đã soạn để user dán Redmine.
+
+## Ngày 30/11/2026 (@junfoke)
+- [ ] 30/11/2026 — Lỗi #12337 #12338: [ERP => HRM] BC số lượt sửa chữa - bảo dưỡng cho 1 KH — đã đọc yêu cầu + ảnh; #12337 cần ⓘ tiêu đề nhiều dòng (cùng câu hỏi header chung với #12356), đang chờ user chốt. Chưa sửa.

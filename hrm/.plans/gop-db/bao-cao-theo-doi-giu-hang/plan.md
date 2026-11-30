@@ -2675,3 +2675,6 @@ Vừa hoàn thành: mockup bản 9 + kiểm chứng trình duyệt. Lỗi đã t
 Đang làm dở: chờ user duyệt mockup.
 Bước tiếp theo: user duyệt → viết `docs/superpowers/specs/gop-db/2026-09-12-bao-cao-theo-doi-giu-hang-design.md` rồi lên plan code.
 Blocked:
+
+## Ngày 30/11/2026 (@junfoke)
+- [x] 30/11/2026 — Xử lý yêu cầu "Báo cáo theo dõi giữ hàng, xử lý link ở nút Hủy giữ, Gia hạn": 2 nút trong popup chi tiết (`HoldListModal.vue`) mở màn lập phiếu ở TAB MỚI (`window.open`), tab báo cáo giữ nguyên popup / bộ lọc / "Hàng giữ của tôi"; tooltip thêm "ở tab mới". Bấm thật bản cũ trên dev-hrm (màn đích nhận `prepick_detail_id` đúng). Sửa ở worktree `gop_db` hrm-client, **CHƯA commit** (chờ user chốt).

@@ -16,3 +16,6 @@ Vừa hoàn thành: fix #11850 (3 ý), PHP lint + compile template/script FE OK,
 Đang làm dở: —
 Bước tiếp theo: user mở trình duyệt kiểm `/warehouse/exc-shortage-imports/create`
 Blocked:
+
+## Ngày 30/11/2026 (@junfoke)
+- [x] 30/11/2026 — Lỗi #12312: [ERP => HRM] - Phiếu báo hàng thừa, thiếu nhập kho (thiếu trạng thái) ⇒ thêm badge trạng thái cạnh mã phiếu trên tiêu đề màn Chi tiết + Sửa (chỉ FE). Kiểm trình duyệt màn Chi tiết hiện "Chờ xử lý" (màn Sửa chưa mở thử). Client `f78038f0a` (develop, đã push).

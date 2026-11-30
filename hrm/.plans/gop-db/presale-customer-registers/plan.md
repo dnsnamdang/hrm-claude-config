@@ -78,11 +78,11 @@
 - `CustomerRegisterHistory` action: `register`, `request`, `tp_approve`, `bgd_approve`, `reject`, `change_expiry`, `remind` (hằng `ACTION_*`).
 - Cấu hình `customer_register_notify_days` (label "Thông báo hết hạn đăng ký khách hàng", unit "ngày", integer, mặc định 3). **Store: chờ user chốt ở Step 4** — đề xuất cột mới `configs.customer_register_notify_days` (unsignedSmallInteger nullable default 3; ERP không đọc ⇒ không đổi hành vi ERP) để đi đúng `store => 'config'` của registry (có sẵn lịch sử, hẹn ngày). User không cho thêm cột vào `configs` ⇒ dùng `general_regulations` (bảng HRM), ô vẫn hiện ở tab Báo giá – Hợp đồng.
 
-- [ ] **Step 1:** Test `CustomerRegisterSchemaTest`: `test_tables_exist`, `test_request_next_code_format` (`/^YCDK-\d{4}-\d{5}$/`), `test_statuses_have_standard_colors`, `test_catalog_has_two_approve_codes` (kind approve, platforms ['hrm']), `test_registry_has_notify_days_field`.
-- [ ] **Step 2:** `php vendor/bin/phpunit Modules/Assign/Tests/Feature/CustomerRegisterSchemaTest.php` → FAIL.
-- [ ] **Step 3:** Viết migration, entity, catalog, registry, `data.js` (`num('Thông báo hết hạn đăng ký khách hàng', 'ngày', 3)` ngay dưới "Thời gian đăng ký khách hàng").
-- [ ] **Step 4:** **HỎI USER** (danh sách bảng/cột + store cấu hình) → chạy migration local, `php artisan permission:catalog-sync --dry-run`, rồi chạy thật.
-- [ ] **Step 5:** Test → PASS. Commit `feat(presale): bảng phiếu yêu cầu / liên kết / lịch sử đăng ký KH + 2 mã duyệt + cấu hình nhắc hết hạn`.
+- [x] **Step 1:** Test `CustomerRegisterSchemaTest`: `test_tables_exist`, `test_request_next_code_format` (`/^YCDK-\d{4}-\d{5}$/`), `test_statuses_have_standard_colors`, `test_catalog_has_two_approve_codes` (kind approve, platforms ['hrm']), `test_registry_has_notify_days_field`.
+- [x] **Step 2:** `php vendor/bin/phpunit Modules/Assign/Tests/Feature/CustomerRegisterSchemaTest.php` → FAIL.
+- [x] **Step 3:** Viết migration, entity, catalog, registry, `data.js` (`num('Thông báo hết hạn đăng ký khách hàng', 'ngày', 3)` ngay dưới "Thời gian đăng ký khách hàng").
+- [x] **Step 4:** **HỎI USER** (danh sách bảng/cột + store cấu hình) → chạy migration local, `php artisan permission:catalog-sync --dry-run`, rồi chạy thật.
+- [x] **Step 5:** Test → PASS. Commit `feat(presale): bảng phiếu yêu cầu / liên kết / lịch sử đăng ký KH + 2 mã duyệt + cấu hình nhắc hết hạn`.
 
 ### Task 2: Service lõi — đăng ký trực tiếp hoặc tạo phiếu
 
@@ -99,9 +99,9 @@
 - `::setExpiry(int $registerId, Carbon $newDate): void` — điểm sửa DUY NHẤT `expired_date`; lịch sử `change_expiry` (cũ → mới).
 - `CustomerRegisterHistoryService::log(?int $registerId, ?int $requestId, string $action, $old = null, $new = null, ?string $note = null): void`; `::forRegister(int $registerId): array` (mới → cũ; thiếu dòng `register` ⇒ thêm dòng suy từ `created_at` + `employee_id`, note "Đăng ký từ ERP").
 
-- [ ] **Step 1:** Test: `test_default_days_registers_directly` (1 dòng bảng chung, `expired_date = today + N`, `employee_id = auth()->id()`, có lịch sử register); `test_custom_days_creates_pending_request_without_register`; `test_blocks_when_other_employee_active`; `test_blocks_when_self_active`; `test_blocks_when_pending_request_exists`; `test_org_customer_requires_contact`; `test_org_customer_other_contact_is_allowed`; `test_synced_quotation_writes_firm_quotation_id`; `test_project_source_writes_link_row`; `test_quotation_status_closed_cannot_register` (status 5 ⇒ `can = false`); `test_double_submit_creates_one_row`.
-- [ ] **Step 2:** FAIL. **Step 3:** cài đặt. **Step 4:** PASS.
-- [ ] **Step 5:** Commit `feat(presale): service đăng ký khách hàng — ghi trực tiếp / tạo phiếu, chặn trùng y ERP`.
+- [x] **Step 1:** Test: `test_default_days_registers_directly` (1 dòng bảng chung, `expired_date = today + N`, `employee_id = auth()->id()`, có lịch sử register); `test_custom_days_creates_pending_request_without_register`; `test_blocks_when_other_employee_active`; `test_blocks_when_self_active`; `test_blocks_when_pending_request_exists`; `test_org_customer_requires_contact`; `test_org_customer_other_contact_is_allowed`; `test_synced_quotation_writes_firm_quotation_id`; `test_project_source_writes_link_row`; `test_quotation_status_closed_cannot_register` (status 5 ⇒ `can = false`); `test_double_submit_creates_one_row`.
+- [x] **Step 2:** FAIL. **Step 3:** cài đặt. **Step 4:** PASS.
+- [x] **Step 5:** Commit `feat(presale): service đăng ký khách hàng — ghi trực tiếp / tạo phiếu, chặn trùng y ERP`.
 
 ### Task 3: Gia hạn + duyệt TP → BGĐ + Từ chối
 
@@ -120,9 +120,9 @@
 - `pendingQuery()` — khuôn `ProspectiveProjectExtensionService::pendingQuery`.
 - Mỗi bước ghi lịch sử + thông báo (`NotificationMeta::build`, skill `notification-convention`): tạo phiếu → TP phòng; TP duyệt → BGĐ; BGĐ duyệt / Từ chối → người tạo.
 
-- [ ] **Step 1:** Test: `test_extension_only_owner_and_active`; `test_one_pending_extension_per_register`; `test_tp_cannot_approve_other_department`; `test_full_flow_register_request_inserts_on_bgd` (sau TP: 0 dòng bảng chung; sau BGĐ: 1 dòng, `expired_date = today + days`); `test_bgd_blocked_when_other_registered_meanwhile`; `test_extension_of_expired_register_counts_from_today`; `test_extension_when_register_deleted_by_erp`; `test_reject_requires_reason_and_ends_flow`; `test_history_rows_written_each_step`.
-- [ ] **Step 2:** FAIL. **Step 3:** cài đặt. **Step 4:** PASS.
-- [ ] **Step 5:** Commit `feat(presale): phiếu đổi thời hạn / gia hạn đăng ký KH — duyệt TP → BGĐ`.
+- [x] **Step 1:** Test: `test_extension_only_owner_and_active`; `test_one_pending_extension_per_register`; `test_tp_cannot_approve_other_department`; `test_full_flow_register_request_inserts_on_bgd` (sau TP: 0 dòng bảng chung; sau BGĐ: 1 dòng, `expired_date = today + days`); `test_bgd_blocked_when_other_registered_meanwhile`; `test_extension_of_expired_register_counts_from_today`; `test_extension_when_register_deleted_by_erp`; `test_reject_requires_reason_and_ends_flow`; `test_history_rows_written_each_step`.
+- [x] **Step 2:** FAIL. **Step 3:** cài đặt. **Step 4:** PASS.
+- [x] **Step 5:** Commit `feat(presale): phiếu đổi thời hạn / gia hạn đăng ký KH — duyệt TP → BGĐ`.
 
 ### Task 4: API, phạm vi xem, cột mới ở danh sách
 
@@ -138,10 +138,10 @@
 - `GET /assign/customer-register-requests` (lọc `status`, `type`, `created_by`, `pending_mine=1`, `keyword`; phạm vi: của mình ∪ `pendingQuery()` ∪ phạm vi quyền Xem), `GET /export`, `GET /{id}`, `GET /{id}/histories`, `POST /{id}/approve` (chọn bước theo status), `POST /{id}/reject` `{reason}`. Resource có `can_approve`, `can_reject`, `status_text`, `status_color`.
 - Phạm vi quyền Xem: `master_data.khach_hang_da_dang_ky.view` hiện `scopes => []`. Kiểm thêm `scopes [2,3,4]` có đổi kết quả `can()` bên ERP / grant hiện có (scope NULL) không. Không đổi ⇒ thêm vào mã cũ. Có đổi ⇒ DỪNG, báo user, dùng mã HRM mới `presale.dang_ky_khach_hang.view` (scopes [2,3,4], platforms ['hrm']).
 
-- [ ] **Step 1:** Kiểm vụ quyền Xem như trên; ghi kết luận vào plan.
-- [ ] **Step 2:** Test: `test_list_without_permission_shows_only_mine`; `test_list_with_company_scope_shows_company`; `test_list_row_has_status_and_source`; `test_quotation_register_info_org_customer_returns_contacts_and_suggestion`; `test_register_endpoints_return_mode`; `test_request_list_pending_mine`; `test_approve_endpoint_picks_step_by_status`; `test_approve_403_without_permission`; `test_request_resource_flags_by_step`; `test_quotation_list_flag_only_for_creator_and_status_4_7`.
-- [ ] **Step 3:** FAIL. **Step 4:** cài đặt (gồm cờ `can_register_customer` trên resource danh sách / chi tiết báo giá + dự án TKT, nạp gộp 1 lần theo trang — không N+1). **Step 5:** chạy toàn bộ test Task 2–4 → PASS.
-- [ ] **Step 6:** Commit `feat(presale): API đăng ký / gia hạn / duyệt đăng ký KH + phạm vi xem danh sách`.
+- [x] **Step 1:** Kiểm vụ quyền Xem như trên; ghi kết luận vào plan. **Kết luận 30/11:** thêm scopes vào mã cũ không đổi `can()` bên ERP nhưng 36 vai trò đang có mã (scope NULL) sẽ tụt về "chỉ của mình" trên HRM ⇒ user chốt: mã cũ GIỮ NGUYÊN = xem tất cả; thêm mã HRM `presale.dang_ky_khach_hang.view` (scopes 2,3,4); không mã = của mình.
+- [x] **Step 2:** Test: `test_list_without_permission_shows_only_mine`; `test_list_with_company_scope_shows_company`; `test_list_row_has_status_and_source`; `test_quotation_register_info_org_customer_returns_contacts_and_suggestion`; `test_register_endpoints_return_mode`; `test_request_list_pending_mine`; `test_approve_endpoint_picks_step_by_status`; `test_approve_403_without_permission`; `test_request_resource_flags_by_step`; `test_quotation_list_flag_only_for_creator_and_status_4_7`.
+- [x] **Step 3:** FAIL. **Step 4:** cài đặt (gồm cờ `can_register_customer` trên resource danh sách / chi tiết báo giá + dự án TKT, nạp gộp 1 lần theo trang — không N+1). **Step 5:** chạy toàn bộ test Task 2–4 → PASS.
+- [x] **Step 6:** Commit `feat(presale): API đăng ký / gia hạn / duyệt đăng ký KH + phạm vi xem danh sách`.
 
 ### Task 5: Nhắc hết hạn hằng ngày
 
@@ -152,8 +152,8 @@
 
 **Interfaces — Produces:** `assign:remind-customer-register-expiry {--dry-run} {--register=}`. Chọn đăng ký `today <= expired_date <= today + N` (N = cấu hình theo công ty của người đăng ký, thiếu ⇒ 3), CHƯA có lịch sử `remind` với `new_value.expired_date` = hạn hiện tại ⇒ chuông + push cho `employee_id`, deep-link `/assign/report/customer-registers?register_id={id}`, ghi lịch sử `remind`. Ghi chú: tên KH, hạn, "Gửi gia hạn sớm — yêu cầu đang chờ duyệt không giữ hạn".
 
-- [ ] **Step 1:** Test: `test_reminds_within_window_once`; `test_reminds_again_after_extension`; `test_skips_expired_and_far_registers`; `test_catch_up_run_still_reminds`.
-- [ ] **Step 2:** FAIL. **Step 3:** cài đặt. **Step 4:** PASS. **Step 5:** commit `feat(presale): nhắc hết hạn đăng ký khách hàng hằng ngày`.
+- [x] **Step 1:** Test: `test_reminds_within_window_once`; `test_reminds_again_after_extension`; `test_skips_expired_and_far_registers`; `test_catch_up_run_still_reminds`.
+- [x] **Step 2:** FAIL. **Step 3:** cài đặt. **Step 4:** PASS. **Step 5:** commit `feat(presale): nhắc hết hạn đăng ký khách hàng hằng ngày`.
 
 ### Task 6: FE — popup đăng ký ở Báo giá và Dự án TKT
 
@@ -164,9 +164,9 @@
 **Interfaces — Consumes:** API Task 4. Props `{ visible: Boolean, sourceType: 'quotation'|'prospective_project', sourceId: Number }`, emit `saved({ mode })`.
 Popup: Số báo giá / Mã dự án, Khách hàng, Người đăng ký (chỉ đọc); Người liên hệ (`V2BaseSelectInModal` bắt buộc khi KH tổ chức + nguồn báo giá, điền `suggested_contact_id`; nguồn dự án chỉ đọc); Thời hạn (ngày) số nguyên ≥ 1 điền `default_days`, dòng xám "Khác {default_days} ngày phải qua Trưởng phòng → BGĐ duyệt"; Ghi chú bắt buộc ≤ 255. Nút "Đăng ký" (thành "Gửi duyệt" khi khác mặc định). Toast: "Đăng ký khách hàng thành công" / "Đã gửi yêu cầu duyệt thời hạn đăng ký".
 
-- [ ] **Step 1:** Cài đặt; nút ẩn khi `!can_register_customer`, danh sách và chi tiết cùng cờ.
-- [ ] **Step 2:** Playwright (`playwright-b`, 1366px, chờ ≥ 3s): báo giá Trúng thầu của mình có nút; KH tổ chức bỏ trống người liên hệ ⇒ đỏ ô; đăng ký mặc định ⇒ dòng mới ở danh sách đăng ký; đổi 45 ngày ⇒ phiếu ở tab Phiếu yêu cầu; dự án TKT đăng ký được. Chụp và XEM ảnh. Đóng browser.
-- [ ] **Step 3:** Commit 2 repo `feat(presale): nút Đăng ký khách hàng ở báo giá và dự án TKT`.
+- [x] **Step 1:** Cài đặt; nút ẩn khi `!can_register_customer`, danh sách và chi tiết cùng cờ.
+- [x] **Step 2:** Playwright (`playwright-b`, 1366px, chờ ≥ 3s): báo giá Trúng thầu của mình có nút; KH tổ chức bỏ trống người liên hệ ⇒ đỏ ô; đăng ký mặc định ⇒ dòng mới ở danh sách đăng ký; đổi 45 ngày ⇒ phiếu ở tab Phiếu yêu cầu; dự án TKT đăng ký được. Chụp và XEM ảnh. Đóng browser.
+- [x] **Step 3:** Commit 2 repo `feat(presale): nút Đăng ký khách hàng ở báo giá và dự án TKT`.
 
 ### Task 7: FE — danh sách 2 tab, Gia hạn, Duyệt, Lịch sử, In, Excel
 
@@ -181,19 +181,27 @@ Popup: Số báo giá / Mã dự án, Khách hàng, Người đăng ký (chỉ �
 - Tab Phiếu yêu cầu: cột theo spec §5.7, sort Ngày tạo giảm dần, lọc Trạng thái / Loại / Người tạo / "Chờ tôi duyệt"; hành động Xem, Duyệt (`can_approve`), Từ chối (`can_reject`, popup lý do bắt buộc), Lịch sử; In + Xuất Excel; cấu hình cột `columnScreenKey` mới `customer_register_requests`.
 - Popup Gia hạn: Khách hàng, Hạn hiện tại, Số ngày gia hạn (≥ 1, bắt buộc), Hạn mới dự kiến (chỉ đọc, `max(hạn, hôm nay) + số ngày`), Lý do (bắt buộc); nút "Gửi duyệt".
 
-- [ ] **Step 1:** Cài đặt.
-- [ ] **Step 2:** Playwright đủ luồng: NV gửi gia hạn → TK quyền TP duyệt → TK BGĐ duyệt ⇒ hạn đổi + lịch sử đủ; Từ chối có lý do; In xem trước; Xuất Excel đọc lại file; không quyền Xem chỉ thấy của mình; deep-link `?register_id=`. Cấp quyền tạm rồi gỡ. Chụp + XEM ảnh 2 tab, 3 popup, bản in ở 1366px. Đóng browser.
-- [ ] **Step 3:** Commit 2 repo `feat(presale): danh sách đăng ký KH — tab phiếu yêu cầu, gia hạn, duyệt, lịch sử, in`.
+- [x] **Step 1:** Cài đặt.
+- [x] **Step 2:** Playwright đủ luồng: NV gửi gia hạn → TK quyền TP duyệt → TK BGĐ duyệt ⇒ hạn đổi + lịch sử đủ; Từ chối có lý do; In xem trước; Xuất Excel đọc lại file; không quyền Xem chỉ thấy của mình; deep-link `?register_id=`. Cấp quyền tạm rồi gỡ. Chụp + XEM ảnh 2 tab, 3 popup, bản in ở 1366px. Đóng browser.
+- [x] **Step 3:** Commit 2 repo `feat(presale): danh sách đăng ký KH — tab phiếu yêu cầu, gia hạn, duyệt, lịch sử, in`.
 
 ### Task 8: Rà soát cuối + tài liệu
 
-- [ ] Đối chiếu ngang 2-3 màn HRM cùng loại (skill `erp-to-hrm-screen` Bước 5b), ghi "đã bám màn X ở khối Y".
-- [ ] Tự kiểm: grep HTML thô trong file FE mới rỗng; `toLocaleString('vi-VN')` cho số rỗng.
-- [ ] Toàn bộ test `Modules/Assign/Tests/Feature/CustomerRegister*` PASS.
-- [ ] ERP không đổi: `git -C TanPhatDev status` sạch; đăng ký mới từ HRM hiện ở ERP `CustomerRegister::searchByFilter` (script đối chiếu).
-- [ ] Ghi chú deploy: migration (3 bảng + cột cấu hình nếu chốt), `permission:catalog-sync`, lịch `assign:remind-customer-register-expiry`, admin cấp 2 mã duyệt.
-- [ ] Cập nhật spec nếu lệch, STATUS, checkpoint. **Hỏi user** trước khi merge / push.
+- [x] Đối chiếu ngang 2-3 màn HRM cùng loại (skill `erp-to-hrm-screen` Bước 5b), ghi "đã bám màn X ở khối Y".
+- [x] Tự kiểm: grep HTML thô trong file FE mới rỗng; `toLocaleString('vi-VN')` cho số rỗng.
+- [x] Toàn bộ test `Modules/Assign/Tests/Feature/CustomerRegister*` PASS.
+- [x] ERP không đổi: `git -C TanPhatDev status` sạch; đăng ký mới từ HRM hiện ở ERP `CustomerRegister::searchByFilter` (script đối chiếu).
+- [x] Ghi chú deploy: migration (3 bảng + cột cấu hình nếu chốt), `permission:catalog-sync`, lịch `assign:remind-customer-register-expiry`, admin cấp 2 mã duyệt.
+- [x] Cập nhật spec nếu lệch, STATUS, checkpoint. **Hỏi user** trước khi merge / push.
 
 ## Ngày 26/11/2026 (@junfoke) — tiến độ Giai đoạn 2
 - [x] 26/11/2026 — Hoàn thiện spec Giai đoạn 2 (Phương án A: ERP giữ nguyên, phiếu chờ duyệt ở bảng mới HRM; đăng ký từ báo giá HRM Đã duyệt/Trúng thầu, KH tổ chức bắt buộc chọn người liên hệ; từ dự án TKT chưa Đóng/Kết thúc; khác thời hạn mặc định hoặc gia hạn ⇒ duyệt TP → BGĐ; nhắc hết hạn trước 3 ngày; màn danh sách 2 tab) — agent đọc kiểm, user chốt 2 câu hỏi và DUYỆT spec; viết plan 8 task (phần "Giai đoạn 2" ở trên).
-- [ ] 26/11/2026 — Thực thi plan trong session (executing-plans + TDD), worktree `dang-ky-khach-hang` (tách `develop`, 2 repo): Task 1 code xong (migration 3 bảng, entity, 2 mã quyền duyệt, ô cấu hình), 4/5 test qua, test còn lại chờ tạo bảng ⇒ **dừng hỏi user trước khi chạy migration** local. Chưa commit.
+- [x] 26/11/2026 — Thực thi plan trong session (executing-plans + TDD), worktree `dang-ky-khach-hang` (tách `develop`, 2 repo): Task 1 code xong (migration 3 bảng, entity, 2 mã quyền duyệt, ô cấu hình), 4/5 test qua, test còn lại chờ tạo bảng ⇒ **dừng hỏi user trước khi chạy migration** local. Chưa commit.
+
+## Checkpoint — 2026-11-30 (Giai đoạn 2)
+
+- **Vừa hoàn thành:** Task 1–7 (api 9 commit, client 3 commit trên nhánh `dang-ky-khach-hang`, chưa push); 56 test PASS; Playwright đủ luồng, dữ liệu test đã xoá. Quyết định lệch plan: xem ledger `Ruling:` (feature catalog "Đăng ký khách hàng", mã xem HRM riêng, lịch sử theo khuôn SystemInfoSection, tab Đăng ký giữ inline, cột "Số báo giá" → "Nguồn").
+- **Bước tiếp theo:** Task 8 — rà soát độc lập toàn nhánh, sửa phát hiện, hỏi user merge/push.
+- **Blocked:** không.
+- **Cập nhật cuối ngày 30/11:** rà soát độc lập xong (0 nghiêm trọng, 5 quan trọng → sửa 4 + 1 giữ có lý do, 7 nhỏ để sau — ledger `.superpowers/sdd/plan/progress.md`). ĐÃ MERGE develop (api `9870ae3f7`, client `568df4a2d`). Còn: lên gop_db khi user yêu cầu; 7 điểm nhỏ.
+

@@ -23,6 +23,7 @@
 
 ## Hoàn thành
 
+- [#12195 lên prod: SL thập phân luồng Mua hàng](12195-mua-hang-sl-thap-phan/plan.md) — @junfoke 2026-11-30. Merge `task_12195` → `gop_db` `17d8567787` (đã push). **Deploy prod chạy `php artisan migrate`.**
 - [Phiếu kiểm kê theo mặt hàng: In / Excel hiện Model dưới tên hàng, Excel tự giãn dòng, hết N+1 (47s → <1s)](ho-tro-sql-du-lieu-prod/plan.md) — @junfoke 2026-11-26. gop_db `7d16e22d07`, `d011cf47b9`, `22b778c41d` (đã push).
 - [#12195 phản hồi: HĐ nhập khẩu khu Hàng bảo hành / Hàng thừa thiếu nhận SL thập phân](12195-mua-hang-sl-thap-phan/plan.md) — @junfoke 2026-11-26. `69afee89a3` (`task_12195`) → develop_02 `4f290a421a`. Chưa xem màn thật.
 - [Hỗ trợ prod: PYCXG-02936 người duyệt trống (PXG mới Lưu); TP không thấy phiếu YC xuất giữ của NV kiêm nhiệm TPE (phiếu ghi phòng chính, không phòng kiêm nhiệm) — người khác xử lý tiếp](ho-tro-sql-du-lieu-prod/plan.md) — @junfoke 2026-11-26. Không sửa code.

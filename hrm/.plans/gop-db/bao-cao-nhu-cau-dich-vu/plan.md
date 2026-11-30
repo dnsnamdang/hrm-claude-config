@@ -2154,3 +2154,6 @@ Vừa hoàn thành: toàn bộ 15 task + review cuối + e2e (API 21/21 · UI 16
 Bước tiếp theo: deploy theo checklist ở STATUS.md (migrate 2 file 2026_10_05_* · INSERT tay quyền 1660/1661 + cache:clear · backfill --dry-run rồi chạy thật · gán quyền cho role). Sau deploy: kiểm ca e2e 15 (lập báo giá từ phiếu CCTT) trên môi trường có dữ liệu.
 Blocked:
 
+
+## Ngày 30/11/2026 (@junfoke)
+- [x] 30/11/2026 — Xử lý lỗi user báo trên dev-hrm (sau #12091): ô chọn cấp ở cột "Thị trường / Khu vực KD / Khách hàng" của Báo cáo tổng hợp nhu cầu làm dịch vụ đè sang cột Người liên hệ (nhãn dài hơn mà bảng không nới) ⇒ `DemandTable.vue` nới min-width bảng 1480px → 1620px. Đo cả 31 màn có ô chọn cấp trên tiêu đề cột ở 1326px: chỉ màn này tràn. Client `57c9a55a9` (`task_12091`) → merge develop `119f5eadc` (đã push).

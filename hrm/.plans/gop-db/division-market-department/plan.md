@@ -55,3 +55,6 @@ Blocked:
   - #12264 In / Excel 1 phiếu: có tên người duyệt; Excel có ảnh tiêu đề công ty, dưới "Người lập" ghi tên người xuất (phiếu ERP cũ không lưu người duyệt ⇒ trống).
   - #12256: code lọc "theo Công ty" đúng; local tài khoản Thu Huyền có vai trò Super Admin ở TPE nên thấy cả tổng công ty ⇒ đề nghị QA kiểm vai trò tài khoản trên dev.
   - Nghiệm thu local bằng Playwright + xem ảnh (popup, Lưu nháp, chặn Duyệt, Hủy duyệt có lý do, lịch sử, in, Excel); phiếu thử id 51 đã xoá.
+
+## Ngày 30/11/2026 (@junfoke)
+- [x] 30/11/2026 — Hỗ trợ: "phiếu Đang tạo mà có nút Duyệt" — không phải lỗi: phiếu chỉ có 2 trạng thái Đang tạo / Đã duyệt (giống ERP `show_form.blade.php`), Đang tạo chính là chờ duyệt; người có quyền duyệt cùng công ty thấy nút. Đã đưa 3 hướng (thêm bước Gửi duyệt / đổi tên trạng thái / ẩn nút ở chi tiết), chờ user chọn.

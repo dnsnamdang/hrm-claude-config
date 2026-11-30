@@ -53,3 +53,6 @@ Blocked: không có.
   - Import bỏ bắt buộc Nhóm khách hàng (file mẫu bỏ dấu `*`, mẫu cũ vẫn nhận; có nhập thì tên nhóm phải tồn tại).
   - SĐT bàn của tổ chức kiểm định dạng như SĐT cá nhân (bắt đầu 0, 10–12 số) ở FE (rule `phone_number`), BE và import.
   - Api `c71048b87`, client `ac05172af` (develop, đã push).
+
+## Ngày 30/11/2026 (@junfoke)
+- [x] 30/11/2026 — Xử lý lỗi user báo (không task): Danh mục lĩnh vực kinh doanh khách hàng mọi dòng đều hiện icon Xóa ⇒ BE thêm cờ `is_can_delete` (đang hoạt động + chưa có dữ liệu liên kết ở 5 bảng: khách hàng, lĩnh vực KD của KH, ứng dụng, dự án triển vọng, giải pháp; 1 subquery, 2 query/trang); API xóa chặn theo cùng cờ (báo "đã bị khóa" / "đã có dữ liệu liên kết") và gỡ liên kết loại hình cha khi xóa; FE chỉ hiện icon Xóa khi cờ bật, giống màn Loại hình hoạt động KH. Local: 206 lĩnh vực, 147 ẩn Xóa. Api `c9f76d858`, client `cb9051715` (gop_db, đã push; không migration). Chưa mở màn kiểm FE.
