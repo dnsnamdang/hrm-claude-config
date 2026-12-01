@@ -1764,3 +1764,28 @@ Vừa hoàn thành: Task 3.9 — rà soát bộ lọc (cascade ở cả màn bá
 Đang làm dở: (không)
 Bước tiếp theo: chờ user nghiệm thu UI. Nếu làm tiếp thì theo thứ tự: (1) Xuất Excel bảng theo dõi + danh sách popup, (2) bản In (2 lựa chọn: in bảng theo dõi / in danh sách chi tiết), (3) SRS + testcase.xlsx. Khi deploy: chạy 2 migration + insert thủ công quyền 1179–1181 rồi gán role (`role_has_permissions` cần `company_id`) + bật cron `assign:close-expired-customer-demands`.
 Blocked: (không)
+## Tài liệu SRS (01/12/2026) @khoipv
+
+Xuất lại SRS theo chuẩn hiện hành (form 2026-09-24 + màn báo cáo + chuẩn 04/11 + BRIEF_SRS_DETAIL), thay bản form cũ 08/2026.
+Ảnh menu ghi dòng 131 "Thêm mới Báo cáo kết quả chăm sóc khách hàng tiềm năng" — khớp màn `/assign/report/potential-customer-care`.
+
+- [x] Đọc code FE (index + 8 component, V2BaseReportModal, panel meeting, bộ lọc) + BE (service, controller, print, 2 export, cron #11377, đóng tay #11386, Catalog quyền)
+- [x] Đổi `gen_srs.py` cũ → `gen_srs_cu.py`; viết `gen_srs.py` mới → `SRS - Báo cáo kết quả chăm sóc khách hàng tiềm năng.docx` (ghi đè bản cũ)
+- [x] Chụp ảnh dev-hrm (DNS Admin, kỳ Năm nay) → `kqcskh_shots/` (41 ảnh + 30 icon), script `_capture/capture.js`, chặn mọi request ghi: 0 lọt; đã xoá file lưu đăng nhập
+- [x] Đối soát số dev (chỉ GET): Năm nay Tổng 501 = 0 kỳ trước + 501 phát sinh = tiêu đề 4 phần = 501 dòng popup; Bị đóng 58 = 27 + 31; KPI 5.4% / 46.6% / 53.4%; ô Hết hạn 31 → popup 31; dòng Dịch vụ ô tô 438 → popup 438, cột Chuyển đổi 24 → popup 24; chip Dịch vụ ô tô 438 / 501; Quý này 293 + 158 = 451
+- [x] Selfcheck SrsDoc khớp bản mẫu; 11 chức năng, 110 trang; metrics ui 16.5 · ev 5.7 · evch 995 · intro 1621; Phần 5 bảng 4 cột 8 màn
+
+Lệch design.md so với code (ghi theo code): hạn tự đóng = T + N theo Lĩnh vực (#11377) thay cho ngày dự kiến triển khai (quyết định 3, 4); thêm đóng tay (#11386); bảng 4 phần (thêm "Theo khách hàng"); cấp 2 Thị trường = Khu vực kinh doanh (#12091) thay Phường/xã; Phòng ban theo hồ sơ người chủ trì (07/10/2026).
+
+Nghi lỗi code (chưa sửa, báo user):
+1. Chữ ⓘ ô "Hết hạn, đã đóng" còn ghi "Hạn theo dõi = ngày dự kiến triển khai" — luật đang chạy là T + N (#11377) và gồm cả đóng tay.
+2. Kỳ không có nhu cầu: bảng không hiện dòng nào và không có chữ "Không có nhu cầu nào trong kỳ đang xem." (BE luôn trả 4 phần rỗng nên điều kiện `!sections.length` không bao giờ đúng).
+3. Popup mở từ phần Theo khách hàng có 2 cột trùng tên "Phòng ban chủ trì" (nhóm cột dept + customer khác khoá).
+4. Chữ ⓘ ô Tiêu chí theo dõi ghi "đủ 3 tiêu chí" nhưng Tất cả hiện 4 phần.
+5. 2 file Excel không có letterhead công ty, tên trang tính mặc định "Worksheet".
+
+### Checkpoint — 01/12/2026 11:50
+Vừa hoàn thành: SRS mới (11 chức năng, 110 trang, selfcheck qua)
+Đang làm dở: (không)
+Bước tiếp theo: user xem SRS; quyết định có sửa 5 điểm nghi lỗi ở trên không
+Blocked:

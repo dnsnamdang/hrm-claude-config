@@ -19,6 +19,12 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
+## Báo cáo khách hàng theo nhân viên kinh doanh (port ERP) — ĐÃ PUSH develop (api `4c72469f4`, client `10e385c77`), CHƯA gop_db; e2e 11/11 (2026-12-01, @khoipv)
+- Plan: `.plans/gop-db/bao-cao-khach-hang-theo-nvkd/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-01-bao-cao-khach-hang-theo-nvkd-design.md`. Khuôn: màn anh em BC KH theo thời gian chăm sóc (đã sửa nhẹ service màn đó để kế thừa). Deploy: `permission:catalog-sync`.
+
+## #12305 [ERP => HRM] Đồng bộ tên nút "Lưu và Gửi duyệt" (Bán hàng) — ĐANG LÀM, chưa commit (2026-12-01, @khoipv)
+- Plan: `.plans/gop-db/12305-dong-bo-ten-nut-gui-duyet/plan.md`. Đã sửa 49 file (Bán hàng + các phân hệ khác + 3 footer dùng chung); chờ user kiểm trình duyệt.
+
 ## Tiền hỗ trợ cơm: phiếu công tác kỹ thuật cách Nơi xuất phát ≥ 5km không tính + thiết lập 'không ăn cơm' chọn thêm danh sách nhân sự — HOÀN THÀNH, ĐÃ PUSH gop_db (api `246ab4087`, client `7cf8fc83a`) + ĐÃ DEPLOY PROD tpe 30/11 (2026-11-30, @cuong61n) → [plan](rice-tien-com-ct-kythuat-5km/plan.md)
 
 ## Sửa phiếu ăn dài ngày theo yêu cầu NSHC (xoá suất từ 01/12 của Trương Văn Long + Phạm Trí Dũng, đổi nơi ăn của Nguyễn Văn Chinh sang "Tại phòng BGĐ") + fix phiếu khách dài ngày quá hạn hiện Hết hiệu lực (api `5a794b01c`) — ĐÃ XỬ LÝ DỮ LIỆU + DEPLOY PROD 30/11 → .plans/gop-db/rice-sua-phieu-dai-ngay-301126/plan.md (2026-11-30, @cuong61n)

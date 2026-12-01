@@ -446,3 +446,28 @@ Blocked:
 5. **Token `.auth/user.json` hết hạn sau ~1 ngày** → toàn bộ ca fail với `element(s) not found` ở `.rsum-tb`. Làm mới: `npx playwright test --project=setup --no-deps`.
 6. **Bộ e2e `assign` không chạy full được**: project `api-setup` fail (`Table 'hrm_erp.hrm_employees' doesn't exist`) vì nó chạy `e2e_provision.php` trên **checkout chính** `hrm-api` đang dirty ở nhánh `permiss_manager`. Phải dùng `--no-deps`.
 7. **Quyền của màn**: chỉ `Xem báo cáo kết quả meeting theo thị trường theo tổng công ty` được gán (role 100002, company_id=1). 2 quyền còn lại (theo công ty / theo phòng ban) **chưa gán cho role nào** → chưa test được 2 tier đó.
+
+## Tài liệu SRS (01/12/2026) @khoipv
+
+Xuất LẠI SRS theo chuẩn hiện hành (form 2026-09-24 + quy định màn báo cáo + chuẩn 04/11: Mục lục trang riêng căn giữa, Phần 5 bảng 4 cột).
+Nguồn: code nhánh `develop` cả 2 repo (đã có cấp Khu vực kinh doanh #12091). Dòng 129 ảnh user: "Thêm mới Báo cáo meeting thị trường và xóa dữ liệu cuộc họp".
+
+- [x] Đổi tên generator cũ (form 2026-08-28, chưa có cấp KVKD) → `gen_srs_cu.py` (giữ lại, không xóa)
+- [x] Chụp ảnh dev-hrm (DNS Admin, `mbm_shots/_capture/capture.js`, headless, phiên đăng nhập riêng — đã xóa `.dev_state.json`): 25 ảnh màn + 15 icon; MỌI yêu cầu ghi bị chặn ở trình duyệt — log "TỔNG yêu cầu ghi bị chặn: 0"; Cài đặt bộ lọc chỉ mở rồi Esc, không bấm Lưu; không bấm Sửa
+- [x] Đối soát dev (chỉ GET, kỳ Tất cả): Số meeting 2.174 = N phân trang = 2.174 dòng Excel = Hoàn thành 1.672 + Hủy 502 = tổng Theo thị trường (31 tỉnh, 0 lệch) = tổng Theo KVKD (68 cặp) = tổng Theo phòng chủ trì; Tỷ lệ 76.9% khớp tính tay; Dự án 2 = 2 dự án khác nhau; KH mới 1.521 = số KH khác nhau (kỳ trống); kỳ Năm nay: KH mới 49; ô Hà Nội 357 = tổng khi lọc Hà Nội 357
+- [x] `gen_srs.py` → `SRS - Báo cáo kết quả meeting theo thị trường.docx`: 10 chức năng, 69 trang, selfcheck "khớp bản mẫu" (Menu 10, Quy tắc chung 10, bảng giao diện {7:7, 8:3}, bảng cách lấy dữ liệu 4, bảng popup 1, mục đích popup 4); Phần 4 BR-01…BR-09; Phần 5: 9 màn tham chiếu
+- [x] Kiểm: màn KHÔNG có chức năng xóa — "xóa dữ liệu cuộc họp" của dòng 129 không thuộc màn này (ghi ở Phần 1)
+
+Lệch design / nghi lỗi (KHÔNG sửa code):
+- Design ghi 3 cấp Thị trường ▸ KH ▸ Meeting — code nay 4 cấp (thêm Khu vực kinh doanh, #12091); quyền đã chuyển sang mã Catalog `presale.bao_cao_ket_qua_meeting_theo_thi_truong.view` (mức 2/3/4), không còn 3 quyền seeder
+- File Excel vẫn phẳng 16 cột, thiếu cột Phòng chủ trì, không logo/tiêu đề (design đã ghi tồn đọng)
+- Mức V2/V3 cộng "meeting mình tạo" nhưng KHÔNG cộng "meeting mình là thành phần" → người có quyền phòng ban có thể thấy ít meeting của chính mình hơn người không quyền
+- Số "N khách hàng · M meeting" trên dòng nhóm chỉ đếm trên trang đang xem (dev trang 2: Hà Nội "9 KH · 20 meeting" trong khi ô Hà Nội = 357)
+- KH mới với kỳ Tất cả = mọi KH của tập (1.521) — không phải "mới"
+- Mã dự án TKT chuyển màn trên tab hiện tại (mất bộ lọc), khác panel/“Xem chi tiết” mở tab mới; Xuất Excel lỗi không có thông báo (tải bằng link)
+
+### Checkpoint — 2026-12-01
+Vừa hoàn thành: SRS màn Báo cáo kết quả meeting theo thị trường theo chuẩn hiện hành (selfcheck khớp bản mẫu).
+Đang làm dở: không.
+Bước tiếp theo: user soát SRS, quyết đẩy Drive; quyết có xử lý các điểm nghi lỗi ở trên không.
+Blocked:

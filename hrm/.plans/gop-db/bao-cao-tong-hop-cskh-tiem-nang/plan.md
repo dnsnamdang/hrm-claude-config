@@ -128,3 +128,17 @@ Vừa hoàn thành: Phase 6 T25→T29 (Bộ phận, Ngân sách dự kiến, b�
 Đang làm dở: —
 Bước tiếp theo: deploy production · chạy e2e potential-customer-tracking{,.api} khi user yêu cầu (spec đã sửa, biên dịch được)
 Blocked: —
+
+## Tài liệu SRS (01/12/2026) @khoipv
+
+- [x] Đọc lại code hiện tại (develop, con của gop_db) + skill srs-documenter / report-styles; đổi `gen_srs.py` cũ (form 05/10) thành `gen_srs_cu.py`
+- [x] Chụp ảnh mới trên dev-hrm (DNS Admin, phạm vi Tổng công ty) → `bcthcskhtn_shots/` (21 ảnh + 12 icon) bằng `_capture/capture.js`; chặn mọi request ghi: **0 lọt**, 39 GET của màn; đã xoá file lưu đăng nhập
+- [x] Viết `gen_srs.py` theo chuẩn hiện hành (Mục lục trang riêng căn giữa, Phần 5 bảng 4 cột, bảng Cách lấy dữ liệu, bảng popup, Mục đích thiết kế popup, Các biến thể) → `SRS - Báo cáo tổng hợp chăm sóc khách hàng tiềm năng.docx`: 86 trang, 9 chức năng, Phần 5: 11 màn; selfcheck khớp bản mẫu
+- [x] Đối soát dev 01/12/2026 11:20: TỔNG 445 NC · 22 DA = popup 445/445 dòng và 22 dòng; Giá trị NC 100,230,329,572,880 khớp khối tổng hợp / dòng TỔNG / popup; tổng 10 phòng = TỔNG; 5 ô tiến trình 8+1+2+1+10 = 22
+- Ghi nhận (chưa sửa code): ⓘ tiêu đề bộ lọc còn ghi “Phòng ▸ Sales ▸ Khách hàng” (thiếu cấp Bộ phận); panel meeting khối Dự án TKT nhãn “Giá trị HĐ dự kiến” nhưng hiện Ngân sách dự kiến; dòng điều kiện bản in / Excel không ghi ô Tỉnh/TP, Khu vực kinh doanh; Hạn theo dõi trên bản in / Excel ghi “(còn -N ngày)” khi quá hạn (màn ghi “quá hạn N ngày”)
+
+### Checkpoint — 2026-12-01
+Vừa hoàn thành: xuất lại SRS theo chuẩn hiện hành (gen_srs.py mới, ảnh dev mới)
+Đang làm dở: —
+Bước tiếp theo: user duyệt SRS; nếu cần thì sửa các điểm ghi nhận ở trên (hỏi trước)
+Blocked:

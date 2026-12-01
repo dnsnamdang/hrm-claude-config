@@ -5448,3 +5448,29 @@ khoảng trắng thừa ~50vh.
       (không phải root của con) → không mang `data-v` của form cha → rule chết từ khi đổi sang V2BaseTableScroll
       (08-22). Sửa: bọc `::v-deep`.
 - File: FE `pages/finance/bill-payment-requests/components/BillPaymentRequestDetailTable.vue`.
+
+### #12308 — Thiếu xuất Excel danh sách (2026-12-01, tester)
+
+Màn `/finance/bill-payment-requests` chỉ có Xuất Excel từng phiếu, toolbar không có nút xuất CẢ DANH SÁCH.
+Làm theo khuôn màn Phiếu kế toán (`bill-adjust-depts`, #11306): nút Xuất Excel → popup chọn cột
+(`ExportFieldsModal`, tick sẵn cột đang hiện) → FE tải theo trang `export-rows` + dựng file `exportListFile`.
+
+- [x] **R1** BE: `exportColumns()` + `exportRows()` ở `BillPaymentRequestService`, 2 route `export-columns` /
+      `export-rows` (đặt TRƯỚC `/{id}`), lọc theo đúng bộ lọc + chế độ (`mode` all/mine/pending/approved) như lưới.
+- [x] **R2** FE: nút Xuất Excel trên toolbar + `ExportFieldsModal` + `exportFieldsMixin` + `runExport()`.
+- [x] **R3** Verify: smoke test endpoint + compile FE.
+- Kết quả verify (local, Super admin): `export-columns` 14 cột; `export-rows` mode=all 13 = lưới 13; lọc loại chi 1:
+  9 = lưới 9; mode=pending 0 = lưới 0; chia trang limit=5 x 3 trang ra 13 mã không trùng, STT chạy liên tục;
+  ô Số tiền kiểu số (220 INR, 16.512.112 VNĐ). FE parse template + script OK. CHƯA mở trình duyệt bấm thử.
+- Ghi chú: file có thêm cột "Loại tiền" (tick sẵn ngay sau Số tiền) vì ô Số tiền trong file là số, không kèm mã tiền.
+  Thêm `orderBy id` khoá phụ khi chia trang (sắp mặc định `created_at` không duy nhất).
+- File: BE `Services/BillPaymentRequestService.php` (`exportColumns`, `exportRows`), `Controllers/V1/
+  BillPaymentRequestController.php`, `Routes/api.php`; FE `pages/finance/bill-payment-requests/index.vue`.
+
+### Checkpoint — 2026-12-01
+Vừa hoàn thành: #12308 xuất Excel danh sách Phiếu đề nghị thanh toán.
+Đang làm dở: không.
+Bước tiếp theo: mở trình duyệt bấm Xuất Excel → chọn cột → mở file kiểm logo, cột tiền, STT.
+Blocked:
+
+- [x] Commit + push develop 01/12/2026: #12308 hrm-api de6d7337d, hrm-client 514d2b793

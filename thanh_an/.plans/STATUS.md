@@ -5,6 +5,9 @@
 
 ## Đang làm
 
+- **BC tổng hợp nhu cầu mua (`/supply/reports/purchase-demand`) — thêm phân trang** — @khoipv — Bắt đầu 01/12/2026 — Phân trang theo mã hàng ở BE (cắt sau khi tính KPI, hàm bọc riêng, không đụng hàm dùng chung với 2 popup chọn hàng); FE `V2BasePagination`, tick chọn giữ qua trang, Excel xuất toàn bộ.
+  - Plan: [.plans/bc-nhu-cau-mua-phan-trang/plan.md](bc-nhu-cau-mua-phan-trang/plan.md)
+
 - **Báo cáo Thẻ kho (Sổ kho S12-DN, theo `bc_the_kho.html`) — đợt 1: Nhập mua + Xuất bán** — @khoipv — Bắt đầu 30/11/2026 — Đọc `stock_ledgers`; 1 mã × 1 kho × kỳ; chế độ Theo thời gian / Theo lô-date; popup xem nhanh chứng từ, in, xuất Excel. Quyền giống BC tồn kho (G1), giả định G1–G8 ghi trong plan. **30/11: code BE + FE xong** (test node 26/26 + in 8/8, BE rollback 17/17). Còn: `php artisan migrate` (cột `column_customizations.warehouse_stock_card`), build client, test tay trên trình duyệt, user xác nhận G1–G8.
   - Plan: [.plans/bao-cao-the-kho/plan.md](bao-cao-the-kho/plan.md) · Spec: [docs/superpowers/specs/2026-11-30-bao-cao-the-kho-design.md](../docs/superpowers/specs/2026-11-30-bao-cao-the-kho-design.md)
 

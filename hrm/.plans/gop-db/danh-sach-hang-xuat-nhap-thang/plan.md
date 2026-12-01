@@ -104,3 +104,12 @@ Vừa hoàn thành: #12180 (T26–T30)
 Đang làm dở: — (CHƯA commit)
 Bước tiếp theo: user mở trình duyệt kiểm màn /finance/import-direct-stocks → commit (chỉ các file trên).
 Blocked:
+
+## Phase 7 — #12137 phản hồi 26/11 (01/12/2026, @khoipv): "vẫn thiếu tooltip giải thích ý nghĩa màn"
+Tester khoanh ô trống NGAY SAU tên màn trên thanh đầu trang — ⓘ của T23 đang nằm ở tiêu đề "Bộ lọc danh sách" nên không thấy.
+- [x] T31. FE `index.vue`: thêm computed `pageTitleInfo` (PageTitleMixin → ⓘ cạnh tên màn trên topbar, khuôn `supplier-debt-details`),
+      bỏ `ReportInfoTip` ở `#title-suffix` bộ lọc cho khỏi trùng 2 chỗ
+- Verify T31: PageTitleMixin có watcher `pageTitleInfo` → commit store, topbar `SidebarMenu.vue` vẽ ⓘ + b-popover; parse template + babel OK.
+  CHƯA mở trình duyệt (user tự kiểm). File: hrm-client `pages/finance/import-direct-stocks/index.vue` (CHƯA commit).
+
+- [x] Commit + push develop 01/12/2026: #12137 T31 hrm-client e934543a4

@@ -2536,3 +2536,21 @@ THAY quyết định 13/09 (dùng `expected_contract_amount`, không lấy estim
 - [x] E2E: API ca 9 viết lại (mọi dự án mang đúng ngân sách, kể cả Thất bại; tổng dòng = tổng popup) — ĐỎ trên code cũ; UI ca 11 mới (tên cột bảng + popup, bấm số ra đủ dự án, tổng khớp)
 - [x] Chạy: API 11/11 · UI 10/10 (bỏ ca 4 đỏ sẵn). Verify MCP: Chu Khương Duy (PTB ô tô 1) 6 dự án = 26,200,000,000, popup đúng từng dự án; TỔNG công ty 4,514,524,868,875 = tổng 8 phòng
 - [x] Commit api `41514e88a` · client `26dcc2ee0`; merge về `gop_db` (kèm merge origin/gop_db trước) và **ĐÃ PUSH 05/10/2026**: api `214bcfd1b` · client `b64df8d05`
+
+---
+
+## Tài liệu SRS (01/12/2026) @khoipv
+
+Lượt xuất SRS theo dòng 135 ảnh user ("Xây dựng báo cáo kết quả thực hiện dự án tiền khả thi") — CHỈ SRS, nhánh `develop` (con `gop_db`) cả 2 repo, không sửa code.
+
+- [x] Đọc code FE (`index.vue`, `ResultSummaryBlocks`, `ResultTrackingTable`, `ProjectListModal`, `DrillNum`, `InfoTip`, `format.js`) + BE (`ProspectiveProjectResultReportService`, `…PrintService`, Controller, 2 Export, `ProjectRowResource`, blade in/Excel, Catalog `presale.bao_cao_ket_qua_du_an_tkt.view`)
+- [x] Chụp ảnh dev-hrm (DNS Admin, `kqtkt_shots/_capture/capture.js`): 27 ảnh màn + 20 icon; chặn mọi yêu cầu ghi — **0 lọt**; mọi API màn là GET. Ảnh 06_excel / 08_excel_list dựng lại từ file Excel THẬT tải về
+- [x] Đối soát dev (`_capture/doisoat.js`, chỉ GET): Tân Phát · Năm nay · 3 tiêu chí — **431 phép kiểm, 0 sai** (TỔNG = dải; lập trước 0 + lập trong 23 = 23; 23 = 21 + 2 (0 + 2); cha = tổng con; số bảng = số dòng popup ở 66 nút × 5 chỉ tiêu). Excel bảng theo dõi 1 TỔNG + 14 nút = đủ mọi cấp
+- [x] `gen_srs.py` → `SRS - Báo cáo kết quả thực hiện dự án TKT.docx`: 8 chức năng, 89 trang, selfcheck khớp bản mẫu; metrics ui 17.0 · ev 6.2 · evch 1026 · intro 2114; Phần 5: 8 màn
+- [x] Ghi lệch design ↔ code và nghi lỗi (không sửa) — xem báo cáo lượt này
+
+### Checkpoint — 2026-12-01
+Vừa hoàn thành: SRS báo cáo kết quả thực hiện dự án TKT (8 chức năng, 89 trang, selfcheck pass)
+Đang làm dở: —
+Bước tiếp theo: user mở Word cập nhật mục lục / duyệt nội dung; quyết định có sửa 2 điểm nghi lỗi (Xóa lọc không về "Chỉ <cấp gốc>", ô Khách hàng không thu theo công ty)
+Blocked:

@@ -2157,3 +2157,24 @@ Blocked:
 
 ## Ngày 30/11/2026 (@junfoke)
 - [x] 30/11/2026 — Xử lý lỗi user báo trên dev-hrm (sau #12091): ô chọn cấp ở cột "Thị trường / Khu vực KD / Khách hàng" của Báo cáo tổng hợp nhu cầu làm dịch vụ đè sang cột Người liên hệ (nhãn dài hơn mà bảng không nới) ⇒ `DemandTable.vue` nới min-width bảng 1480px → 1620px. Đo cả 31 màn có ô chọn cấp trên tiêu đề cột ở 1326px: chỉ màn này tràn. Client `57c9a55a9` (`task_12091`) → merge develop `119f5eadc` (đã push).
+
+---
+
+## Tài liệu SRS (01/12/2026) @khoipv
+
+Yêu cầu: xuất lại SRS theo chuẩn hiện hành (ảnh danh sách dòng 132 "nhu cầu thị trường dịch vụ — Thêm mới Báo cáo nhu cầu thị trường dịch vụ"). Chỉ SRS.
+
+- [x] Đọc code hiện hành nhánh develop (FE `pages/assign/report/service-demand/**`, BE `ServiceDemandReport*`, Catalog `presale.php`, Meeting::canView, cron + notifier)
+- [x] Chụp ảnh dev-hrm (DNS Admin, kỳ Năm nay) → `bcncdv_shots/` (+ icons/, uml/, _capture/capture.js); chặn mọi request ghi: 0 lọt
+- [x] Ảnh `01f_fake_states.png` GIẢ LẬP trên trình duyệt (dev chỉ có nhu cầu Đang theo dõi): Đã lập báo giá / Đã lập hợp đồng / Đóng / báo giá nháp, mã BG-MINHHOA-xx, HD-MINHHOA-xx
+- [x] Viết `gen_srs.py` (form chuẩn + màn báo cáo: Cách lấy dữ liệu, Danh sách popup, Mục đích thiết kế popup, Các biến thể; Mục lục trang riêng; Phần 5 bảng 4 cột) → `SRS - Báo cáo tổng hợp nhu cầu làm dịch vụ.docx`
+- [x] Selfcheck SrsDoc: khớp bản mẫu. 90 trang, 8 chức năng, 33 ảnh, Phần 5: 6 màn
+- [x] Metrics: ui 13.5 dòng/chức năng · ev 5.8 · evch 1344 · intro 1774
+- [x] Đối soát dev 01/12/2026: 341 nhu cầu = 341 Đang theo dõi (4 ô trạng thái cộng = 341) = dòng TỔNG = 341 dòng popup "Tất cả nhu cầu"; dòng Hà Nội 44 = popup tỉnh 44; khu vực Hà Nội-2 = 7 = popup 7
+- [x] Ghi nhận lệch / nghi lỗi (KHÔNG sửa code): (1) mở panel meeting từ BẢNG CHÍNH không hiện khối "Nhu cầu làm dịch vụ" — `index.vue` `findNeedByMeeting()` còn duyệt `groups[].customers` trong khi #12091 đổi sang `groups[].areas[].customers`; (2) chữ ⓘ khối lọc + PrintOptionsModal + tiêu đề cột bản in còn ghi "Tỉnh / thành phố ▸ Khách hàng" (thiếu Khu vực KD); ⓘ "Phạm vi theo dõi" không nhắc Khu vực KD; (3) Excel báo cáo ghi số dòng TỔNG / tỉnh ở 3 cột cuối, màn ghi ở cột Meeting; (4) dev: nhiều nhu cầu "quá hạn 28 ngày" vẫn Đang theo dõi → lịch tự đóng 01:25 chưa chạy trên dev; (5) design 2 cấp Tỉnh ▸ KH, code 3 cấp (+KVKD, #12091) và quyền đã đổi sang 1 mã Catalog `presale.bao_cao_tong_hop_nhu_cau_lam_dich_vu.view` (mức 3/4) thay 2 quyền 1660/1661
+
+### Checkpoint — 2026-12-01 11:59
+Vừa hoàn thành: SRS màn Báo cáo tổng hợp nhu cầu làm dịch vụ (gen_srs.py + docx + ảnh bcncdv_shots)
+Đang làm dở: không
+Bước tiếp theo: user xem SRS; quyết định có sửa lỗi panel meeting mở từ bảng chính (findNeedByMeeting) và chữ ⓘ thiếu Khu vực KD không
+Blocked:

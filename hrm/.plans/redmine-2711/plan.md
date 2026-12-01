@@ -36,3 +36,9 @@ Vừa hoàn thành: cột người #12298 đổi sang `employeeOptionLabel()` (T
 Đang làm dở: —
 Bước tiếp theo: gop_db KHÔNG cherry-pick — gop_db chưa có các màn này (order-requests, firm-warranty, inland, delivery-cost-asking, customer-debt-overdue, sales-income-summary bản mới…); đợi port cả màn sang gop_db.
 Blocked: —
+
+## Check 01/12/2026
+- [x] Check lỗi dev popup "Chi tiết phát sinh bán hàng" (/sale/sale-by-product-report): `file_put_contents(.../storage/framework/cache/data/d2/59/...): Failed to open stream: No such file or directory` — KHÔNG phải lỗi code. `SaleByProductReportService::allItems()` (#12209, 30/11) dùng `Cache::remember` (CACHE_DRIVER=file).
+  - Nguyên nhân: thư mục `cache/data/d2` thuộc user `erp_tpe` (do cron chạy 03:15 hằng ngày bằng `erp_tpe` tạo ra, quyền 755), web PHP-FPM chạy `www-data` không thuộc nhóm `erp_tpe` → không tạo được `d2/59`. Ổ đĩa 51%, inode 15% — không liên quan. `chmod g+w` + `g+s` không ăn vì www-data không trong nhóm.
+  - Đã xử lý trên server dev (user chạy): `sudo chown -R www-data:erp_tpe storage/framework/cache/data` → popup chạy lại OK.
+  - Còn mở (tránh tái diễn): cho `www-data` vào nhóm `erp_tpe` (`usermod -aG` + restart php-fpm) HOẶC chuyển cron 03:15 sang chạy bằng `www-data`. Chưa chốt.

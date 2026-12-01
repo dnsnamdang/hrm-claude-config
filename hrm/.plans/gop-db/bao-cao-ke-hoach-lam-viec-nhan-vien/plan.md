@@ -1665,3 +1665,27 @@ phân quyền 3 cấp Công ty/Phòng ban/Bộ phận + bắt buộc chọn 1 c�
 **Blocked:** không có. 2 điểm đã nêu để user duyệt lại khi bắt đầu Task 3: (1) "Tạm dừng" của Task
 rơi vào nhóm *Dừng / Huỷ / Từ chối* theo `WorkItemStatusGroup` thay vì *Đang thực hiện* như mockup;
 (2) task/issue chưa đặt hạn lấy `created_at` làm mốc thay vì bị loại khỏi báo cáo.
+
+## Tài liệu SRS (01/12/2026) @khoipv
+
+Xuất lại SRS theo chuẩn hiện hành (form 2026-09-24 + quy định màn báo cáo + chuẩn 04/11 + độ chi tiết 31/10). Dòng 133 ảnh
+"kế hoạch và kết quả làm việc theo nhân viên — Xây dựng báo cáo kế hoạch và kết quả làm việc theo nhân viên" khớp màn
+`/assign/report/employee-work-performance`.
+
+- [x] Đọc code hiện tại (nhánh develop cả 2 repo) + design.md / design-phase4.md / gen_srs cũ; ghi lệch thiết kế vào Phần 1
+- [x] Đổi `gen_srs.py` cũ (form 13/10) → `gen_srs_cu.py` (giữ lại, không chạy)
+- [x] Chụp ảnh mới trên dev http://hrm-crm.eteksofts.com (DNS Admin) → `bckhlv_shots/` (32 ảnh + 27 icon), script `_capture/capture.js`,
+      chặn mọi yêu cầu ghi: 0 lọt (mọi API của màn là GET)
+- [x] Viết `gen_srs.py` mới → `SRS - Báo cáo kế hoạch & kết quả làm việc theo nhân viên.docx` (96 trang, 8 chức năng, selfcheck khớp bản mẫu)
+- [x] Đối soát số trên dev (kỳ Quý này) giữa khối tổng hợp, dòng TỔNG, popup, bản in, Excel
+
+Số liệu: metrics ui 15.9 / ev 5.4 / evch 1,095 / intro 1,914; Phần 5 có 9 màn; quyền `assign.bao_cao_ke_hoach_ket_qua_lam_viec.view`
+mức Công ty / Phòng ban / Bộ phận. Đối soát dev Quý này: Tổng 1,220 = Meeting 857 + P. công tác 363 = 668 + 1 + 352 + 199; popup
+Tổng 1,220, Meeting 857, P. công tác 363, Quá hạn 352, PHÒNG THIẾT BỊ Ô TÔ 2 = 75; Excel dòng TỔNG 1,220 / 668; Excel danh sách
+P. công tác 363 dòng. Nghi lỗi (chưa sửa): Excel bảng theo dõi ghi STT phân cấp thành số (1.10 hiện 1.1, trùng dòng 1.1).
+
+### Checkpoint — 01/12/2026 12:30
+Vừa hoàn thành: SRS mới của Báo cáo kế hoạch & kết quả làm việc theo nhân viên (gen_srs.py + docx + ảnh bckhlv_shots)
+Đang làm dở: không
+Bước tiếp theo: user duyệt SRS; nếu cần thì sửa lỗi STT Excel (EmployeeWorkPerformanceExport ghi STT dạng chữ)
+Blocked:

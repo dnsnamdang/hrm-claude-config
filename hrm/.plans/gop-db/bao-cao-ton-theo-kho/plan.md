@@ -93,3 +93,24 @@ Vừa hoàn thành: xác nhận phản hồi #12173 đã được xử lý trong
 Đang làm dở: —
 Bước tiếp theo: deploy dev → QA test lại popup chi tiết Báo cáo tồn theo kho
 Blocked:
+
+## Phản hồi #12173 (QA 28/11/2026) — popup "Mặt hàng còn tồn" → Xuất Excel lâu (~6.000 dòng) @khoipv
+
+- [x] Đo 01/12 (local, Super admin, TPE đủ kho, đến 31/01/2027, `metric=products&d_in_stock=1`, 6.256 dòng × 9 cột):
+      `itemList` 6s · dựng HTML 0,1s · **Excel 28,1s**. Nguyên mẫu (chưa sửa code): bỏ style inline `<td>` thân bảng → 10,9s;
+      bỏ thêm `data-format` từng ô → 4,2s. Nguyên nhân: `DrillListPrinter::table()` (DÙNG CHUNG mọi popup drill) gắn style + data-format
+      TỪNG Ô bản Excel (cùng bệnh #12173 lần 1)
+- [x] Sửa (user duyệt sửa hàm chung 01/12): `DrillListPrinter::table()` bản Excel để `<td>` trần (bỏ style + data-format), `excelData()`
+      thêm `BODY_ROWS` / `NUM_COLS`; `DrillListExport::styleTableBody()` (chỉ chạy khi có `BODY_ROWS`) kẻ viền mảnh cả bảng, STT căn giữa,
+      cột số căn phải + `#,##0`, ô số lẻ đổi `#,##0.##`. Bản in không đổi; Bán hàng theo hàng hoá / BH-SC-BD (tự dựng CHI_TIET) không đổi
+- [x] Kiểm: php -l; đo lại Excel **28,1s → 5,2s**; so 56.403 ô file cũ/mới = 0 khác (giá trị, kiểu, định dạng, căn, viền, đậm, wrap);
+      dữ liệu giả: số lẻ `#,##0.##`, nguyên `#,##0`, 0 → trống, rỗng → "Không có dữ liệu" có viền. Áp cho MỌI popup drill dùng `ServesDrillListPrint`
+- [ ] User mở trình duyệt bấm Xuất Excel ở popup (chưa kiểm trên trình duyệt / dev)
+
+### Checkpoint — 01/12/2026
+Vừa hoàn thành: phản hồi #12173 (28/11) — Excel popup bấm số nhanh 28s → 5s (local, 6.256 dòng)
+Đang làm dở: —
+Bước tiếp theo: user test popup "Mặt hàng còn tồn" → Xuất Excel; commit api (DrillListPrinter.php, DrillListExport.php) khi user bảo
+Blocked:
+
+- [x] Commit + push develop 01/12/2026: #12173 hrm-api 3df202264

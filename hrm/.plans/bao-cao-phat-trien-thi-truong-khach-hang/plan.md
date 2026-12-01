@@ -1298,3 +1298,27 @@ này KHÔNG nằm trong cây làm việc lúc này; muốn chạy lại test ph�
 2. Deploy theo `deploy.md` — lần này **BE có đổi** (service + controller + route + 1 export class +
    1 blade), không có migration mới.
 3. Xoá nhánh `tpe-bao-cao-phat-trien-thi-truong-kh` nếu không cần nữa (vẫn còn ở cả 2 repo).
+
+## Tài liệu SRS (01/12/2026) @khoipv
+
+Dòng 134 danh sách việc ("kế hoạch và làm việc thị trường và khách hàng" — "Xây dựng báo cáo kế hoạch và làm việc thị trường và khách hàng")
+= màn này (`/assign/report/customer-market-development`, menu CSKH trước bán › Báo cáo › Báo cáo thị trường). Chỉ SRS, viết theo CODE nhánh `develop`.
+
+- [x] Đọc brief + skill srs-documenter / report-styles, khuôn `gop-db/tong-hop-xuat-nhap-ton/gen_srs.py`
+- [x] Đọc code FE (index + 5 component + V2BaseReportModal / PrintModal / MeetingDrawer) + BE (Controller, Service, PrintService, 2 Export, 4 blade, Catalog quyền)
+- [x] Đổi `gen_srs.py` cũ (form 2026-08-28) → `gen_srs_cu.py`; viết `gen_srs.py` mới (14 chức năng, 2.1.6 cách lấy dữ liệu, 2.1.7 bảng popup, 5 popup có Mục đích thiết kế + Các biến thể, Phần 5 bảng 4 cột, Mục lục trang riêng)
+- [x] Chụp ảnh dev-hrm (DNS Admin, kỳ Năm nay) → `bcpttkh_shots/` (30 ảnh + 28 icon), `_capture/capture.js`; chặn mọi request ghi: 0 lọt; đã xoá file lưu đăng nhập
+- [x] Đối soát số dev (`_capture/doisoat.json`): TỔNG 2174 meeting = khối tổng hợp = tổng 34 dòng Thị trường = popup 2174; HT 1672, Huỷ 502 = Quá hạn 486 + Có lý do 16; KH 1521 (tổng dòng Thị trường 1668 — đếm khác nhau, đúng thiết kế); KH mới 157; Nhu cầu 503 từ 482 meeting, 100,261,544,543,193 đ; dòng Hà Nội 698 = tổng dòng con = popup 698
+- [x] Sinh `SRS - Báo cáo phát triển thị trường - Khách hàng.docx`: selfcheck khớp bản mẫu, 134 trang, ui 16.7 · ev 6.6 · evch 1231 · intro 1559
+
+Lệch design ↔ code (SRS viết theo code): bảng 10 cột (design 9 — thêm Số lượng KH 07/10); cây thêm cấp Khu vực kinh doanh (#12091); quyền đổi sang
+1 mã Catalog `presale.bao_cao_phat_trien_thi_truong_khach_hang.view` mức 2/3/4 (design: seeder 1187–1189); popup có 5 loại (design 3 biến thể); phân trang BE 50 dòng cấp 1.
+Nghi vấn code (chưa sửa): (1) khối Công ty – Phòng ban – Bộ phận – Nhân viên đổi giá trị không tự nạp, phải bấm Tìm kiếm (trái quy tắc report-styles #12313);
+(2) phạm vi Phòng ban / Công ty xét phòng ban / công ty GHI TRÊN meeting, còn cây xếp theo hồ sơ người chủ trì → có thể lệch; (3) không ghi nhớ bộ lọc khi F5;
+(4) file Excel báo cáo không có letterhead / tiêu đề / kỳ; (5) popup Số lượng KH xuất Excel tên `danh-sach-meeting.xlsx`; (6) mục menu không gate quyền, người không quyền vẫn xem dữ liệu của mình (đúng code, cần BA xác nhận).
+
+### Checkpoint — 01/12/2026
+Vừa hoàn thành: SRS form chuẩn mới cho Báo cáo phát triển thị trường - Khách hàng (gen_srs.py + docx + ảnh dev)
+Đang làm dở: không
+Bước tiếp theo: user rà SRS, quyết định có xử lý 6 nghi vấn code ở trên không; HDSD / testcase làm sau nếu được yêu cầu
+Blocked:
