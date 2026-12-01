@@ -1,0 +1,11 @@
+update employee_salary_histories set competency_id=25, updated_at='2026-09-18 09:35:41', updated_by=670 where id=2384;
+update employee_salary_histories set competency_id=25, updated_at='2025-09-24 15:19:59', updated_by=670 where id=2387;
+update employee_salary_histories set competency_id=25, updated_at='2026-04-06 09:19:39', updated_by=670 where id=2502;
+update employee_salary_histories set competency_id=25, updated_at='2026-04-07 17:25:26', updated_by=670 where id=2582;
+update employee_salary_histories set competency_id=25, updated_at='2026-05-05 14:44:41', updated_by=670 where id=2602;
+update employee_salary_histories set competency_id=25, updated_at='2026-05-07 17:14:03', updated_by=670 where id=2608;
+update employee_salary_histories set competency_id=25, updated_at='2026-08-10 15:24:13', updated_by=670 where id=2653;
+update employee_salary_histories set competency_id=25, updated_at='2026-10-06 17:35:04', updated_by=670 where id=2695;
+update employee_salary_histories set competency_id=25, updated_at='2026-10-01 16:11:48', updated_by=670 where id=2873;
+update employee_salary_histories set competency_id=25, updated_at='2026-10-01 16:15:32', updated_by=670 where id=2874;
+update employee_salary_histories set competency_id=25, updated_at='2026-11-28 09:48:36', updated_by=670 where id=3143;

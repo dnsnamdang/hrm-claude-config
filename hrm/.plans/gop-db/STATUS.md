@@ -30,6 +30,12 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Cột Tồn bán được / SL KM / SL lắp ráp / giá bán 4 màn danh sách hàng hoá: api `3bbb29328`, client `6c1994e84` (plan: `.plans/danh-sach-hang-hoa-cot-ton-gia/plan.md`). Chưa test trên gop_db.
 - Deploy: `permission:catalog-sync` → cấp mã mới ở `/admin/roles` → `rbac:grant-all-ke-toan-splits` (--dry-run → thật → --verify).
 
+## App: tạo/sửa Phiếu đi công tác bị chặn "…đã đăng ký cơm trong khoảng thời gian này" (NV Trương Văn Long) ⇒ thêm hộp thoại Xác nhận hủy cơm (Hủy cơm / Có ăn cơm) như web, hộp thoại tách thành component chung `RejectRiceDialog` — CODE + TEST XONG (iPhone 15 Pro, 9 ca + chạy lại sau hot restart), ĐÃ PUSH TPE_APP develop `0d782e3`, chưa merge tpe, cần build app (2026-12-01, @cuong61n) → [plan](dieu-tra-app-pct-chan-trung-com-011226/plan.md)
+
+## Đề nghị thanh toán công tác thiếu Đơn giá (NV TPSG gắn năng lực TPE) — popup lịch sử lương chỉ cho chọn cấp bậc/năng lực công ty NV khi tắt định biên — ĐÃ PUSH gop_db (api `d96dc70d6`) + ĐÃ DEPLOY PROD tpe 01/12; sửa dữ liệu prod 11 bản ghi lương (năng lực 25 → 171), còn 32 bản ghi chờ nhân sự TPSG duyệt (2026-12-01, @cuong61n) → [plan](dieu-tra-dntt-cong-tac-thieu-don-gia-011226/plan.md)
+
+## Redmine #12226 + #12073 (task HRM 146) Căn cứ tính giờ làm thêm theo cấu hình (theo đơn / theo chấm ra / cả hai) + hạn mức giờ làm thêm tối đa THEO NĂM + kiểm hạn mức tháng/năm khi lập/duyệt phiếu (gồm phiếu chờ duyệt, tách kỳ) + 2 báo cáo thêm cột còn lại — CODE + TEST XONG (PHPUnit 14/14 + Playwright :3002), chưa commit, prod cần migrate (2026-12-01, @cuong61n) → [plan](12226-can-cu-tinh-gio-lam-them/plan.md)
+
 ## Tiền hỗ trợ cơm: phiếu công tác kỹ thuật cách Nơi xuất phát ≥ 5km không tính + thiết lập 'không ăn cơm' chọn thêm danh sách nhân sự — HOÀN THÀNH, ĐÃ PUSH gop_db (api `246ab4087`, client `7cf8fc83a`) + ĐÃ DEPLOY PROD tpe 30/11 (2026-11-30, @cuong61n) → [plan](rice-tien-com-ct-kythuat-5km/plan.md)
 
 ## Sửa phiếu ăn dài ngày theo yêu cầu NSHC (xoá suất từ 01/12 của Trương Văn Long + Phạm Trí Dũng, đổi nơi ăn của Nguyễn Văn Chinh sang "Tại phòng BGĐ") + fix phiếu khách dài ngày quá hạn hiện Hết hiệu lực (api `5a794b01c`) — ĐÃ XỬ LÝ DỮ LIỆU + DEPLOY PROD 30/11 → .plans/gop-db/rice-sua-phieu-dai-ngay-301126/plan.md (2026-11-30, @cuong61n)
@@ -598,6 +604,10 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
   Trạng thái: CODE XONG Task 1-8 (01/12) trên nhánh `khai-bao-ctkm` tách origin/gop_db, CHƯA push — api `8a5c3aa7f` (worktree `.worktrees/khai-bao-ctkm`), client `96c1415e3` (worktree cùng tên), ERP `TanPhatDev` inner `647f851515` (chỉ đổi 2 link menu). 31 test BE xanh; Playwright 2 tài khoản đạt; review toàn nhánh xong (đã sửa 4 lỗi). Test UI toàn bộ 01/12 chiều (3 TK: tạo/duyệt/không quyền, S3 giả lập): đạt, sửa thêm 4 lỗi FE (popup Từ chối nhân đôi, ô phạm vi chi tiết trống, API gọi 2 lần khi về trang 1, cột cắt chữ). Chờ user quyết push/merge. Không có task Redmine (chuyển đổi).
   Deploy: migrate 2 bảng `hrm_combo_category_requests|histories` (Modules/Finance 2026_12_01_00000{1,2}); catalog-sync (mã mới `sale.khuyen_mai.approve` + `hrm` cho `sale.khuyen_mai.manage`); cấp quyền ở /admin/roles; ERP deploy sau HRM.
   Spec: docs/superpowers/specs/gop-db/2026-12-01-khai-bao-ctkm-design.md | Tóm tắt: design.md cùng thư mục
+
+- chat / **#110 Chat gửi danh thiếp (tham khảo Zalo)** → @cuong61n → .plans/gop-db/chat-gui-danh-thiep/plan.md
+  Trạng thái 01/12: BE + web xong, đã test Playwright trên :3002 (chưa commit, nằm trong worktrees/gop_db-api + gop_db-client). App xong code + test tự động ở worktree chat-danh-thiep-app (feature/chat-danh-thiep), chưa chạy simulator.
+  Bước tiếp theo: user chốt màu thẻ app + chạy simulator; commit/push khi user cho phép.
 
 - finance / **#12319 Mã công ty đứng đầu mã phiếu (28 nơi sinh mã các màn @khoipv)** → @khoipv → .plans/gop-db/12319-ma-cong-ty-dau-ma-phieu/plan.md
   Trạng thái: ĐÃ PUSH develop 30/11 (api `80a55c422`), chưa tạo phiếu thật qua trình duyệt. Cùng đợt push: #12335 (migration `2026_11_30_000001`), #12339, #12326/#12331, #12341, #12350, #12329.
@@ -2941,6 +2951,8 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
   **#13 Quy chế thưởng năm (port ERP "Cấu hình thưởng cuối năm công ty") — ✅ HOÀN THÀNH + ĐÃ COMMIT/PUSH gop_db**
   (24/09/2026): slice độc lập ĐÃ XONG và ĐÃ đẩy remote (khác phần còn lại của feature cha còn chờ QA/commit).
   Chi tiết đầy đủ chuyển xuống mục **## Hoàn thành** — hrm-api `bd3366c07` / hrm-client `4fbe1fc1f`
+
+- **PCT chờ duyệt lộ phiếu mọi công ty** — @cuong61n · `.plans/gop-db/pct-cho-duyet-lo-phieu-cac-cty/plan.md` · hrm-api `279e72452` · đã deploy PROD 01/12
 - dong-bo-form-xuat-nhap → @namdangit → .plans/gop-db/dong-bo-form-xuat-nhap/plan.md
   Đồng bộ màn Tạo/Sửa/Chi tiết 8 luồng xuất nhập (YCXH, ĐNXK, PXH, YCNH, ĐNNK, PNK, PXBHM, YCXBHM) về khuôn chi tiết
   PXG-02188 bằng component mới `V2BaseFormCard`; BE 5 resource trả `status_color`. Spec:

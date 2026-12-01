@@ -177,3 +177,12 @@ Mặc định tạm cho 2 câu user chưa trả lời: (a) dùng bảng assignee
 - [x] 30/11 Màu badge: mọi trạng thái "Chờ…/Đợi…/Gửi…duyệt" dùng chung #D97706 (`Support/ApprovalStatusColor`, áp ở Resource + Tổng quan); không đổi màu màn gốc.
 - [x] 30/11 Icon hành động "Xem & duyệt": `ri-file-search-line` → `ri-file-check-line`.
 - [ ] Chờ: commit + merge develop + build dev (chưa được yêu cầu đẩy).
+
+## Hợp đồng bán hàng vào phê duyệt + skill hướng dẫn đăng ký luồng duyệt mới 01/12/2026 — @cuong61n
+- [x] 01/12 Kiểm "hợp đồng bán hàng" đã có ở hộp chờ duyệt chưa: loại `contract` (HĐ dự án TKT) đã có, dev có 1 HĐ Chờ TP duyệt khớp 1 dòng inbox. Đọc 3 file testcase của anh Nam (Danh sách/Lập/Sửa): quyền duyệt khớp Definition.
+- [ ] Phát hiện: bấm Duyệt ở danh sách HĐ sang màn Duyệt `/assign/contracts/{id}/support-accounting`, inbox đang mở màn chi tiết → chờ user đồng ý đổi `handler_path` + tăng version.
+- [ ] Phụ lục bổ sung/giảm (Phase 40, gop_db) chưa xử lý: nhánh chưa gộp gop_db; PLG duyệt ở `/assign/contract-annexes/decrease/{id}` → chờ user đồng ý gộp gop_db.
+- [x] 01/12 Viết skill `approval-center-register` (làm MỚI hoặc SỬA luồng duyệt phải rà lại Trung tâm phê duyệt, có bảng "sửa gì → rà gì" + bẫy) + dòng CLAUDE.md; user duyệt, đã đẩy hrm-claude-config main (commit 6e5a4daf). Bản nháp trong .plans đã xoá.
+- [x] 01/12 Gộp Trung tâm phê duyệt vào `gop_db` (user yêu cầu): API gộp `origin/gop_db` (1 xung đột `Issue.php` — giữ cả 2 dòng `use`), test ApprovalCenter/Assign 91 pass + Sale 12 + schedule 1 pass; client gộp sạch. Đã đẩy `origin gop_db`: api `f3c123bb3`, client `8fe1696dc` (fast-forward) + nhánh `feature/approval-center`. Chưa build prod (hỏi trước).
+- [ ] Tiếp: giờ nhánh đã chứa Phase 40 (phụ lục) → đổi handler_path HĐ sang `support-accounting`, tách loại Phụ lục bổ sung/giảm (chờ user đồng ý).
+- [x] 01/12 Build PROD (user yêu cầu, `~/build_tpe.sh` trên hrm-prod): backend migrate 4 bảng approval_inbox_*, permission:catalog-sync, queue:restart ok; frontend build + pm2 restart `hrm-client-tpe`, deploy client `8fe1696dc`, api gop_db mới nhất. Web `/approval-center/inbox` 200; schedule:list có `approval-inbox-ensure` (mỗi phút) + `approval-inbox:backfill` (15 phút). Hộp thư tự nạp 4.713 phiếu / 669.735 người duyệt. Log: ~/build_tpe_20261201_pheduyet.log.

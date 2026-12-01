@@ -53,3 +53,10 @@ Kết quả kiểm (ngày 2026-07-24, NV rice #1809 vốn được tính tiền)
 - [x] FE build prod xong, pm2 hrm-client-tpe online, deployed client `7cf8fc83a` / api `246ab4087`; /rice/setting 200, config prod đọc được 5/40 km
 
 Trạng thái: ĐÃ DEPLOY PROD 30/11/2026. Lệnh rice:store-rice-subsidy tự chạy theo lịch — từ lần chạy tới, phiếu công tác kỹ thuật ≥5km tính từ nơi xuất phát sẽ không được tính tiền cơm.
+
+## Phase 7 — Điều tra "đã thiết lập tính tiền cơm mà báo cáo không tính" (01/12/2026, user chuyển tin nhắn của chị Lý)
+- [x] 01/12 Đọc code: ô "0-H" ở Báo cáo cơm chi tiết = đăng ký cơm thường bị HUỶ (status_regular=2), không phải tiền cơm; tiền hỗ trợ hiện bằng dòng "(TC)" lấy từ `rice_registration_rice_supports`, bảng này chỉ do lệnh `rice:auto-store-rice-subsidy` ghi, lịch 02:00 hằng ngày (RiceKernel), quét từ đầu tháng tới hôm nay, bỏ qua ngày có `timesheet_summaries.labour_day <= 0`
+- [x] 01/12 Đối chiếu PROD (chỉ đọc qua tinker): thiết lập "Nhân sự được tính tiền cơm khi không đăng ký" lưu 30/11 15:45 (13 NV kho LN/KTCN, gồm Nguyễn Văn Thường 11510112, Bùi Văn Phát 12010253); lần chạy 01/12 02:01 đã sinh (TC) 36,000 cho 24/11, 26/11 của 2 người này ⇒ thiết lập theo DS nhân sự ĐANG ăn trên prod
+- [x] 01/12 Ngày 01/12: 2 người đã huỷ cơm (đủ ĐK) nhưng labour_day ngày 01/12 hiện = 0 (ngày chưa kết thúc/chưa tổng hợp công) ⇒ chưa có (TC). Các ngày 02–08/12 là ngày tương lai, chưa tính. Không phải lỗi — 02:00 ngày 02/12 job tự tính lại 01/12 nếu ngày đó có công
+- [x] 01/12 Ghi nhận: thiết lập chức vụ cty TPE bị lưu lại 09:40 01/12 (không có "Nhân viên Kho hàng") — không ảnh hưởng vì NV kho được tính qua DS nhân sự đích danh
+- [ ] Sáng 02/12 kiểm lại báo cáo: ngày 01/12 của các NV trong DS đã hiện (TC) chưa
