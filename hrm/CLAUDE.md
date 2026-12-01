@@ -191,6 +191,7 @@
   - Không đổi `code` của mã đã lên prod. Bỏ quyền thì gỡ khỏi Catalog, sync sẽ đặt `deprecated_at`, không xoá.
   - **Màn chuyển đổi từ ERP**: dùng lại mã ERP có sẵn trong Catalog (thêm `hrm` vào `platforms`), chỉ tạo mã mới khi chức năng chưa có mã.
 - **Middleware checkPermission**: các route thao tác dữ liệu (store, update, destroy, approve, toggle,...) phải gắn middleware `checkPermission:<mã>`; nhiều mã nối bằng `|`, có 1 mã là qua. FE ẩn nút không thay được kiểm ở BE.
+- **Làm hoặc SỬA luồng duyệt thì PHẢI rà lại Trung tâm phê duyệt cùng đợt** (chốt 01/12/2026): màn có bước Duyệt / Không duyệt / Từ chối / Xác nhận do người khác người lập bấm — kể cả khi chỉ đổi trạng thái, cấp duyệt, quyền, route màn duyệt — phải đăng ký / cập nhật `*Definition` ở `Modules/ApprovalCenter` và chạy `approval-inbox:verify`. Thiếu thì phiếu âm thầm vắng hoặc lệch người ở hộp chờ duyệt, không có lỗi nào báo. Bảng "sửa gì → rà gì" + bẫy: `.claude/skills/approval-center-register/SKILL.md`
 - **Người ký / người duyệt chứng từ → "Chức danh", KHÔNG "Chức vụ"** (#11932, user chốt 30/10/2026): mọi màn có ô chức vụ của người ký/duyệt (khi chuyển đổi từ ERP hoặc làm mới) lấy **chức danh HRM** — bảng `titles` qua `employee_infos.employee_role_id` — KHÔNG lấy nhóm quyền `roles` (`signer_role_id`/`approver_role_id` của ERP), KHÔNG lấy `working_positions`. 1 chức danh thì tự chọn, nhiều thì cho chọn; lưu `{signer|approver}_title_id` + `_title_name` (snapshot lúc lưu); bản in in chức danh. Dùng `App\Helper\SignerTitleHelper` (BE) + `utils/signer-title.js` + API `human/titles/by-employee/{id}` (FE). Chi tiết + màn mẫu: `.claude/skills/erp-to-hrm-screen/SKILL.md` mục "Bẫy hay dính khi port".
 
 **Skills tự động:** Trước khi thực hiện bất kỳ task nào, quét `.claude/skills/` → đọc tên thư mục → nếu task khớp với tên skill thì đọc `SKILL.md` tương ứng và follow hướng dẫn bên trong. Ví dụ: yêu cầu "tạo SRS" → đọc `.claude/skills/srs-documenter/SKILL.md`, yêu cầu "fix bug" → đọc `.claude/skills/bug-fixer/SKILL.md`.
@@ -383,6 +384,7 @@ Nếu có → đọc trước khi viết code.
 | Khi làm gì                                          | Đọc skill nào                                |
 | --------------------------------------------------- | -------------------------------------------- |
 | **Chuyển/port màn từ ERP sang HRM** (dựng lại màn theo mẫu ERP) | `.claude/skills/erp-to-hrm-screen/SKILL.md` |
+| **Làm MỚI hoặc SỬA luồng Duyệt / Không duyệt / Từ chối / Xác nhận** (trạng thái, cấp duyệt, quyền, route màn duyệt) — phải đăng ký / rà lại loại phiếu ở Trung tâm phê duyệt `/approval-center/inbox` | `.claude/skills/approval-center-register/SKILL.md` |
 | **Thêm / sửa / đổi tên / bỏ QUYỀN** (Catalog `app/Support/Permissions/Catalog`, mã quyền, `permission:catalog-sync`) | `.claude/skills/permission-seeder/SKILL.md` |
 | Tạo/sửa button (nút bấm) trên FE hrm-client         | `.claude/skills/button-convention/SKILL.md`  |
 | Tạo/sửa modal, popup, dialog trên FE hrm-client     | `.claude/skills/modal-popup/SKILL.md`        |
