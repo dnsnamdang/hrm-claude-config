@@ -36,3 +36,11 @@ Nguồn: ERP `FirmQuotation*` (form.blade "Chương trình khuyến mãi", class
 - Nhập vượt trần → báo đỏ dưới ô "Tối đa N lần", GIỮ NGUYÊN số user gõ, chặn lưu (hasFormatError). KHÁC ERP (ERP tự kẹp về trần) — theo CLAUDE.md "không tự sửa giá trị user nhập". Placeholder ô = "Tối đa N".
 - Trần mỗi dòng tính từ quỹ SL mua trừ phần các DÒNG KHÁC đã dùng, nên cột "SL được tặng" đứng yên khi nhập vượt (trước đây nhảy 22 → 44).
 - Màn Sửa báo giá: mã KM chỉ hiện (và nhập SL mua) khi hàng thuộc mã có trong báo giá; bỏ ô tích cho xem mã không có hàng (user chọn 11/11/2026, khác ERP). Màn Xem giữ ô "Chỉ hiện mã đã áp dụng".
+
+## Quyết định đã chốt — Giao diện màn Sửa / Xem báo giá theo tab (24/11/2026, user chỉnh dần)
+- Khối sản phẩm = thanh tab V2BaseTabNavigation (khuôn tab màn HĐ): **Chi tiết** (BOM: "Chi tiết — sửa giá") / **Tổng hợp theo VAT** (mỗi mức VAT 1 tab con V2BaseMiniTab) / **CTKM** / **Files**; tab có số đếm, tab lỗi đỏ, Lưu tự mở tab chứa ô lỗi. Tổng hợp giá trị + Thanh toán ở dưới, hiện ở mọi tab.
+- Nút trên thanh tab chỉ còn icon vuông 30px, `v-b-tooltip` trễ 1s (`tooltipTip()`), có aria-label; chỉ hiện ở tab Chi tiết.
+- Thông tin chung chia 3 cột (lưới `.q-info-grid`, nhãn 138px), thứ tự: Mã · Báo giá mẫu · BOM mẫu / Dự án · Khách hàng · Nhóm ngành / MST · Địa chỉ · SĐT / Người liên hệ · Email · Nhu cầu / Địa chỉ giao hàng · Giao hàng (ngày) · Hiệu lực / Loại tiền tệ · Bảng giá · Bảo hành. Màn Xem hàng 1 = Mã · Ngày lập · Người lập; Bảng giá tách ô riêng; Ghi chú yêu cầu trải hết hàng.
+- FileAttachmentTable (dùng chung): prop tuỳ chọn `compactHeader` (user cho sửa 24/11) — bỏ dòng tiêu đề thẻ + "N file", nút + ở tiêu đề cột Tên tài liệu; chỉ báo giá bật.
+- Cột Mã, cột Nhóm chi phí không xuống dòng; tab Files: Tên tài liệu 45% / File đính kèm 30%.
+- Phiên chỉnh UI dần: KHÔNG chạy e2e sau mỗi lần sửa, chỉ chạy khi user chốt (memory chinh-ui-dan-khong-e2e-toi-khi-chot).

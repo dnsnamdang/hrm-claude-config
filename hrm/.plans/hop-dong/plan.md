@@ -1708,6 +1708,7 @@ Bước tiếp theo: user báo commit 4 fix 17/11 (wt-hd-dieu-kien-duyet); rà d
 Blocked:
 
 ## Đợt 4 — Phụ lục điều chỉnh điều khoản (mục 13) — BRAINSTORM, chưa design, chưa code
+- (25/11, từ Phase 38) Phụ lục phải giảm được SL quà KM của HĐ (không dưới đã xuất + đang xuất) — lối duy nhất để HĐ còn quà khách không nhận thanh lý được.
 Khảo sát 18/11 (đọc code ERP + đếm DB rehearsal):
 - ERP HĐ hãng (`FirmContract`, bảng `firm_contracts`): phụ lục nằm chung bảng theo `type` — PL bổ sung (2, 1.141 dòng), PL giảm (3, 1.067 dòng),
   HĐDA PLBS/PLG (5/6), HĐNT PLBS (9), DHNT PLG (10). Đều là phụ lục HÀNG HOÁ / giá trị, không phải điều khoản.
@@ -1720,6 +1721,10 @@ Khảo sát 18/11 (đọc code ERP + đếm DB rehearsal):
   tính lại cảnh báo, lịch sử — lớn hơn nhiều.
 - [ ] Câu hỏi đang chờ user (hỏi mở): khi HĐ đã hiệu lực, khách thường cần phụ lục điều chỉnh những điều khoản gì, và mong hệ thống làm gì sau khi phụ lục được duyệt?
 - Liên quan: mục 1 (ghi chú nội bộ mã hàng ở phụ lục), điều kiện V/IX chuyển BGĐ cho phụ lục (design-phase31).
+- 27/11 user chốt: "khảo sát thật kỹ ERP ⇒ làm đủ các loại phụ lục như ERP". Khảo sát xong 4 báo cáo `khao-sat-phu-luc-erp/01..04` (PLBS · PLG · các loại khác · hạ nguồn); controller tự kiểm lại canAdditionAnnex (FirmContract.php:1417), PLBS lập từ báo giá mới (FirmContractAdditionAnnexesController.php:156), duyệt PLG trừ thẳng SL dòng HĐ cha (FirmContractAnnexService.php:535).
+  Loại áp HRM: A PLBS (type 2+5, 1.354) · B PLG (3+6+10, 1.187) · C PLBS kiểu nguyên tắc (9, 628 — chỉnh giá, không cộng giá trị). PL điều khoản/HĐ dịch vụ/bảng cũ: 0 dòng ⇒ bỏ.
+  [x] Đã chốt 27/11: Q1 chỉ PLBS + PLG (bỏ loại C) · Q2 cùng luồng duyệt HĐ HRM, KH đã ký ⇒ Có hiệu lực ngay · Q3 tab "Phụ lục" ở chi tiết HĐ + 1 menu "Phụ lục hợp đồng" chung · Q4 lưu chung `hrm_contracts` + `type` + `parent_contract_id` (phương án 1).
+  [ ] Thiết kế `design-phase40-phu-luc.md` (viết 27/11) — builder check xong; 28/11 chốt thêm Q6 báo giá PLBS cùng dự án TKT · Q7 thu tiền/công nợ gộp HĐ gốc theo giá trị sau PL — user DUYỆT thiết kế 28/11 (+ chốt phụ lục chỉ hàng cấp cha). [x] Plan Phase 40 ở cuối file (28/11) — chờ user duyệt plan + chọn cách chạy. Chưa code.
 
 ### Checkpoint — 2026-11-18 (wrap up)
 Vừa hoàn thành: cờ "Sửa mẫu in" HĐ 3443 rehearsal 0 → 1 (phương án 1, không đụng code); khảo sát ERP cho đợt 4 Phụ lục.
@@ -1736,3 +1741,614 @@ Blocked: —
 - Đã chạy 1 migration vào rehearsal (user cho phép): `2026_10_26_000001_add_demand_delivery_address_to_quotations_table`. Rehearsal còn 36 migration chờ khác.
 - Ghi nhận: `allocated_discount_amount` GG tổng lưu số lẻ (3.729.784,57…), tổng vẫn đúng 10.000.000.
 - Ghi nhận: sao chép báo giá không giữ Người liên hệ (phải chọn lại khi gửi duyệt) — lỗi màn báo giá, chưa sửa.
+
+### Checkpoint — 2026-11-20 (gom code HĐ về gop_db-xuat-hang-cha-con, CHƯA push)
+- wt-hd-dieu-kien-duyet: commit 4 fix 17/11 — api `6607f912c`, client `cc2d25353` (nhánh gop_db-hd-dieu-kien-duyet).
+- wt-hop-dong-ban (gop_db-xuat-hang-cha-con): commit Phase 30 (api `aaac2cf4d`, client `7b83eb461`) → merge origin/gop_db-xuat-hang-cha-con
+  (xung đột contract-form.scss: giữ cả CSS cây Phase 30 + .hd-delivery-title Phase 34) → merge gop_db-hd-dieu-kien-duyet
+  (xung đột ContractController: giữ cả 2 use). HEAD api `ede855d09`, client `686b2e23a`, hơn origin 4 commit mỗi repo.
+- Migration index Task 3 `2026_11_10_000001_add_contract_indexes_for_export_progress.php` để ngoài commit (untracked) — hỏi riêng.
+- Kiểm: PHPUnit 6 bộ HĐ 32 ca xanh (rehearsal); Nuxt 3060 build OK; Playwright: xem/sửa/tạo/danh sách mở được, tab Giao hàng có Kế hoạch giao hàng,
+  HĐ 734 có tab Xuất hàng (export-progress 200, 12 dòng cây), Lịch sử; 0 pageerror, 0 API ≥400.
+- Server: API :8060 (php -S, DB rehearsal) + client :3060 cho wt-hop-dong-ban; đã tắt :8061/:3061.
+Bước tiếp theo: user cho push → tách nhánh đợt giảm giá từ đây; việc 1 = đóng/mở 2 card Thông tin HĐ / Các bên ký kết.
+
+## Đợt giảm giá — việc 1: đóng/mở 2 khối trên (20/11, user "theo đề xuất") — nhánh gop_db-hd-giam-gia (wt-hd-giam-gia, chỉ hrm-client), CHƯA commit
+- edit.vue (Tạo + Sửa) + index.vue (Xem): `secCollapsed {info, parties}` mặc định mở, bấm cả header; mũi tên `.hd-sec__toggle`; thân `v-show`.
+  edit.vue: scrollToFirstError mở khối đang thu gọn có lỗi (dò DOM `[data-hd-sec]`), chưa chọn báo giá ⇒ mở khối Thông tin.
+  CSS `.hd-sec--toggle` trong contract-form.scss.
+- Đo Playwright (:3060 wt-hd-giam-gia, API :8060): header 36px, cursor pointer; thu gọn khối = 38px, khối dưới lên 276→120 (xem) / 226→120 (sửa);
+  mở lại khớp kích thước cũ; mũi tên offsetLeft không đổi; Lưu có lỗi ⇒ khối có lỗi tự mở + trong khung nhìn, khối không lỗi giữ đóng;
+  Tạo: chưa chọn BG ⇒ mở khối Thông tin; đã chọn BG ⇒ mở cả 2 (lỗi Số HĐ + 3 ô Bên A). 0 pageerror, 0 request ghi. e2e: không chạy (task nhỏ).
+Bước tiếp theo: user báo ⇒ commit + merge vào gop_db-xuat-hang-cha-con.
+
+---
+
+# Phase 37 — Giảm giá trên HĐ theo logic Báo giá — Implementation Plan (20/11/2026, CHƯA code)
+
+> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development hoặc superpowers:executing-plans. Checkbox `- [x]`.
+
+**Goal:** HĐ (Tạo/Sửa) sửa được giảm giá cả 2 phương thức đúng logic màn Báo giá; GG tổng sửa được khoản GG + phân bổ, chặn gửi duyệt khi lệch; sửa lỗi mất GG phân bổ vận chuyển.
+**Architecture:** BE mở `ContractService` nhận thêm khoản GG / GG dịch vụ / GG vận chuyển, một accessor duy nhất cho "GG vận chuyển thực" dùng ở mọi nơi đọc; FE thêm 1 component khối khoản GG + util phân bổ thuần (không đụng màn Báo giá).
+**Tech Stack:** Laravel 8 / PHP 7.4 (PHPUnit, DB rehearsal), Nuxt 2 / Vue 2 (V2Base*), Playwright MCP.
+**Spec:** `HRM/.plans/hop-dong/design-phase37-giam-gia-tong-hd.md` (user duyệt 20/11).
+**Nhánh / worktree:** `gop_db-hd-giam-gia` — `websites/wt-hd-giam-gia/hrm-client` (đã có) + `wt-hd-giam-gia/hrm-api` (tạo mới, copy vendor `cp -Rc`). Xong ⇒ merge `gop_db-xuat-hang-cha-con`.
+
+## Global Constraints
+- KHÔNG kiểm quyền giảm giá trên HĐ; điều kiện sửa = `canEditLines` (FE) / `isEditableStatus()` + người lập (BE) hiện có.
+- Không đổi phương thức GG trên HĐ; không đụng màn Báo giá / `QuotationService`.
+- Chỉ dòng CHA hàng hoá (`parent_id` null) có ô GG; dòng con chỉ đọc.
+- Khớp phân bổ: `abs(X − Y) < 1`. Câu chặn gửi duyệt: "Tổng phân bổ giảm giá ({X}) chưa khớp tổng giảm giá ({Y}). Vui lòng phân bổ lại trước khi gửi duyệt." (số định dạng `number_format($x)` chuẩn `,`).
+- Câu lỗi dòng: "GG không được lớn hơn đơn giá bán" · "GG (%) phải trong 0–100%" · "GG vận chuyển không được lớn hơn chi phí" (copy báo giá).
+- % khoản GG quy tiền: base = Σ(giá bán × SL) HH cha + DV/CP + `shipping_cost` (không cộng vượt trội), làm tròn 2 số lẻ.
+- Migration chỉ VIẾT; chạy vào DB phải hỏi riêng (pretend + tên file).
+- Số hiển thị chuẩn quốc tế (`toLocaleString('en-US')` / `number_format`).
+
+## Review Focus
+1. HĐ GG tổng có phí vận chuyển mà báo giá phân bổ cho VC ⇒ lập HĐ tổng phải bằng tổng báo giá (Task 1 test `test_lap_hd_giu_gg_phan_bo_van_chuyen`).
+2. Xoá hết khoản GG (Y = 0) nhưng còn phân bổ dòng > 0 ⇒ gửi duyệt phải bị chặn, không coi là khớp (Task 3 test `test_khong_con_khoan_gg_ma_con_phan_bo`).
+3. HĐ method 1 sửa GG(%) = 100 ở dòng giá 0 ⇒ không chia 0, không NaN (Task 6 Playwright đo).
+4. Lưu nháp khi lệch rồi mở lại form ⇒ số phân bổ giữ nguyên số user gõ, không bị tự phân bổ lại (Task 7 đo).
+5. HĐ cũ trước deploy (cột VC mới = 0) ⇒ tổng, bản in, HTHT không đổi (Task 1 test `test_hd_cu_khong_doi_tong`).
+
+---
+
+### Task 1 (BE + migration viết, chưa chạy): GG phân bổ vận chuyển
+**Files:** Create `database/migrations/2026_11_20_000001_add_shipping_allocated_discount_to_hrm_contracts.php`; Modify `Modules/Assign/Entities/Contract/Contract.php` (fillable, cast `decimal:2`), `ContractService.php` (createFromQuotation header, `recomputeTotals`), `ContractPrintService.php:189`, `ContractSupportAccountingService.php:128`, `Modules/Finance/Services/ServiceAccounting/HrmContractServiceAccountingSource.php`, `DetailContractResource.php:113,194`; Test `Modules/Assign/Tests/Feature/ContractShippingDiscountTest.php`.
+**Interfaces — Produces:** cột `hrm_contracts.shipping_allocated_discount` decimal(18,2) default 0 (after `shipping_discount`); accessor `Contract::getShippingDiscountTotalAttribute(): float` = `shipping_discount + (discount_method == 2 ? shipping_allocated_discount : 0)`; Resource trả `shipping_allocated_discount` (che khi `hide_price`).
+- [x] Test (fail trước): `test_lap_hd_giu_gg_phan_bo_van_chuyen` (BG method 2, shipping_cost 1,000,000, shipping_allocated 100,000 ⇒ HĐ `shipping_allocated_discount` 100,000, `total_after_vat` = BG); `test_hd_cu_khong_doi_tong` (HĐ method 1 shipping_discount 50,000 ⇒ recompute không đổi); `test_ban_in_va_htht_dung_gg_vc_thuc`.
+- [x] Code: 4 nơi đọc đổi sang `$contract->shipping_discount_total`; `recomputeTotals` dùng accessor.
+- [x] Chạy test + 6 bộ HĐ cũ (ContractPrintVariablesTest, ContractProfitAnalysisTest, ContractServiceAccountingFlagsTest, ContractSupportAccountingSplitCostTest, ContractHthtStepFlowTest, ContractParentAssemblyTest) xanh. ⚠ Cần cột trên rehearsal ⇒ HỎI chạy migration trước bước này.
+
+### Task 2 (BE): Nhận khoản GG + GG dịch vụ + GG vận chuyển khi Tạo/Sửa
+**Files:** Modify `ContractStoreRequest.php`, `ContractUpdateRequest.php`, `ContractService.php` (create 4b, update 2b, `setLineAdjustment`, `assertLinesNonNegative`); Test `ContractDiscountEditTest.php`.
+**Interfaces — Produces:** payload thêm
+`discounts[]: {discount_type_id:int, input_mode:'percent'|'amount', percent_value:?num, amount_value:num}` (thay toàn bộ, chỉ method 2; giữ `sort_order` theo thứ tự mảng);
+`service_adjustments[]: {service_item_id (update) | source_service_item_id (create), discount_percent, discount_amount, allocated_discount_amount}`;
+`shipping_discount:num` (method 1), `shipping_allocated_discount:num` (method 2).
+Private: `replaceDiscounts(Contract, array): void`, `applyServiceAdjustments(Contract, array, bool $bySource, int $userId): void`.
+Rule: `discounts.*.discount_type_id required|integer`, `input_mode required|in:percent,amount`, `percent_value nullable|numeric|min:0|max:100`, `amount_value required|numeric|min:0`; svc như line_adjustments; shipping `nullable|numeric|min:0`. Chỉ khai `rules()`.
+- [x] Test: method 2 gửi 2 khoản ⇒ thay khoản cũ, `amount_value` lưu đúng; method 1 gửi `discounts` ⇒ bỏ qua; svc method 1 % ↔ ₫ lưu, method 2 allocated lưu; GG dòng svc > đơn giá ⇒ 422 `service_adjustments`; shipping_discount > shipping_cost ⇒ 422 `shipping_discount`; tổng recompute đúng.
+- [x] Code + chạy test xanh.
+
+### Task 3 (BE): Chặn gửi duyệt khi phân bổ lệch
+**Files:** Modify `ContractService.php` (`submit` cộng `discountAllocationErrors`), Test thêm vào `ContractDiscountEditTest.php`.
+**Interfaces — Produces:** `public function discountAllocationErrors(Contract $c): array` → `['discount_allocation' => [câu chuẩn]]` hoặc `[]`; Y = Σ `hrm_contract_discounts.amount_value`, X = Σ allocated HH cha + Σ allocated svc + `shipping_allocated_discount`. Chỉ method 2.
+- [x] Test: khớp ⇒ gửi được; lệch 1,270,215 ⇒ 422 đúng câu; lệch 0.5 ⇒ qua; Y=0 & X>0 ⇒ chặn; method 1 ⇒ không xét; báo đồng loạt cùng lỗi Phase 31.
+
+### Task 4 (BE): Lịch sử
+**Files:** Modify `SystemLogService.php` (contractLogsFor) / `ContractHistoryService.php`, test thêm `ContractHistoryLogTest.php`.
+- [x] Ghi meta cũ → mới: "Giảm giá tổng đơn hàng" (danh sách khoản: tên loại + thành tiền), "GG vận chuyển", "GG dịch vụ: <tên>"; ẩn giá ⇒ bỏ ô tiền (như 17/11).
+- [x] Test: sửa khoản GG ⇒ 1 dòng lịch sử có field + old/new; không đổi ⇒ không ghi.
+
+### Task 5 (FE): Util phân bổ
+**Files:** Create `hrm-client/utils/discountAllocation.js`.
+**Interfaces — Produces:** `allocateByRatio(total:number, lines:[{key, base}]) → {[key]: number}` (xu, Largest Remainder — copy thuật toán `quotations/_id/edit.vue:2508-2530`); `discountRowAmount(row, base) → number` (copy `qdAmountValue`).
+- [x] Đo nhanh bằng node: total 10,000,000 / 4 dòng HĐ 10503 ⇒ đúng 4 số `autoAllocationMap` báo giá 553 (3,729,784.57 · 1,907,859.40 · 901,115.95 · 3,461,240.08), tổng = total.
+
+### Task 6 (FE): GG mặt hàng (method 1) trên form HĐ
+**Files:** Modify `pages/assign/contracts/_id/edit.vue` (cột GG(%) thành ô nhập, ô ₫; dòng DV/CP có ô; thêm dòng "Chi phí vận chuyển" khi `shipping_cost > 0` với cặp %/₫; payload `service_adjustments`, `shipping_discount`; validate trước Lưu, lỗi dưới ô — touched).
+- [x] Copy `onDiscountPercentInput`/`onDiscountAmountInput`/`isItemDiscountInvalid`/`isDiscountPercentRangeInvalid` (đổi tên không xung đột), không import từ màn Báo giá.
+- [x] Playwright HĐ 10502: sửa % ⇒ ₫ đổi đúng; ₫ > đơn giá ⇒ đỏ + Lưu không gọi API; lưu ⇒ DB khớp; Review Focus 3.
+
+### Task 7 (FE): GG tổng (method 2) trên form HĐ
+**Files:** Create `pages/assign/contracts/components/ContractOrderDiscountBlock.vue` (props `discounts`, `discountTypes`, `base`, `allocated`, `editable`; emit `update:discounts`, `auto-allocate`, `clear-allocation`); Modify `edit.vue` (cột "GG phân bổ tự động" + "Phân bổ GG / Còn: X" ở HH cha, DV/CP, VC; nạp `discount_types/getAll?quotation_id=`; payload `discounts`, `service_adjustments.allocated`, `shipping_allocated_discount`; Gửi duyệt lệch ⇒ báo dưới khối + mở tab goods; `scrollToFirstError` thêm key `discount_allocation → goods`).
+- [x] Popup xác nhận Phân bổ tự động / Xóa phân bổ bằng `this.$confirm` (câu copy báo giá).
+- [x] Playwright HĐ 10503: thêm khoản 5% ⇒ Y đổi, "Còn" đỏ; Phân bổ tự động ⇒ ✓; sửa tay 1 dòng ⇒ chênh lệch; Lưu nháp lệch được; Gửi duyệt lệch ⇒ 422 hiện dưới khối; Review Focus 4.
+
+### Task 8 (FE): Màn xem HĐ
+**Files:** Modify `pages/assign/contracts/_id/index.vue` (khối khoản GG chỉ đọc khi method 2; dòng Chi phí vận chuyển dùng GG thực), `contract-form.scss`.
+- [x] Playwright: HĐ 10503 hiện khối + số khớp form; ẩn giá ⇒ `*****`.
+
+### Task 9: Kiểm toàn bộ + checkpoint
+- [x] PHPUnit toàn bộ `Modules/Assign/Tests/Feature/Contract*` xanh (đọc dòng tổng kết).
+- [x] Playwright 3 màn Tạo (từ BG 551/553 — cần BG trúng thầu mới chưa lập HĐ, tạo qua UI như 20/11) / Sửa / Xem, 0 pageerror.
+- [x] Checkpoint plan.md; báo user ⇒ commit + merge `gop_db-xuat-hang-cha-con` khi user báo.
+
+### Ledger Phase 37 (thực hiện inline, KHÔNG commit từng task — memory "user tự báo commit")
+- Task 1: complete — migration `2026_11_20_000001_add_shipping_allocated_discount_to_hrm_contracts` ĐÃ CHẠY vào rehearsal (user cho phép 20/11, --path, batch 472);
+  accessor `Contract::shipping_discount_total`; 5 nơi đọc (recomputeTotals, ContractPrintService::shipping, ContractSupportAccountingService::getAccountingInfo,
+  HrmContractServiceAccountingSource::canRequestShipping + shippingRow), Resource + maskPrices. Test ContractShippingDiscountTest 4/4 OK.
+  Ruling: ContractProfitAnalysisTest (1 fail test_hd_734_doi_chieu_tay) + ContractHthtStepFlowTest (4–6 fail) FAIL SẴN trên code gốc wt-hop-dong-ban — không do Phase 37; ghi ngoài luồng.
+- Task 2: complete — applyDiscountEdits() (discounts thay toàn bộ khi method 2 · service_adjustments theo service_item_id / source_service_item_id qua $serviceIdMap · shipping_discount|shipping_allocated_discount theo method), gọi ở create 4c + update 2b'; assertLinesNonNegative chặn DV (`service_adjustments`) + VC (`shipping_discount`); rule ở 2 Request. Test ContractDiscountEditTest 13/13 (gồm PUT API thật trên HĐ 10503).
+  Ruling: test gọi update() phải kèm code_input (thiếu ⇒ mã HĐ sinh lại trùng) — form thật luôn gửi, không đổi code.
+- Task 3: complete — discountAllocationErrors() public, gộp vào submit() cùng lượt lỗi Phase 31/34/35; lệch < 1 đ qua; Y=0 & X>0 chặn; method 1 bỏ qua.
+- Task 4: complete — ContractHistoryService snapshot thêm 'Giảm giá vận chuyển' (ô), KEY_DISCOUNTS 'Giảm giá tổng đơn hàng' (bảng), dòng DV vào 'Điều chỉnh giá hàng hoá'; ẩn giá bỏ cả bảng khoản GG + ô VC. ContractHistoryLogTest 5/5.
+  Toàn bộ Contract*: chỉ 3 bộ không xanh — HthtStepFlow (6E+1F) + ProfitAnalysis (1F) GIỐNG HỆT code gốc; ViewSupportAccountingFlag 1E chỉ khi chạy chuỗi, chạy riêng 3/3 OK (chập chờn, gốc chạy riêng cũng OK).
+- Task 5: complete — utils/discountAllocation.js (allocateByRatio, discountRowAmount); đo node: 4 số khớp BG 553 (3,729,784.57 · 1,907,859.4 · 901,115.95 · 3,461,240.08), tổng 10,000,000.00; total/base 0 ⇒ {}.
+- Task 6: complete — edit.vue GG mặt hàng: ô GG(%) ↔ GG(₫/đv) dòng cha HH + DV/CP, dòng "C — Chi phí vận chuyển" (%/₫); lỗi dưới ô (touched), còn lỗi không gọi API. Playwright HĐ 10502 (tạm shipping_cost 1,000,000): 10% ⇒ 6,250,000; 70,000,000 ⇒ 2 lỗi + 0 request; VC 10% ⇒ 100,000; PUT 200. Màn xem: VC 972,000 · GG 6,475,000.
+- Task 7: complete — ContractOrderDiscountBlock.vue + cột "GG phân bổ tự động" / "Phân bổ GG — Còn: X"; discountState() vào 3 chỗ snapshot "chưa lưu". Playwright 10503: mở không dirty; thêm 5% ⇒ 8,378,500, Còn đỏ; Phân bổ tự động ⇒ Còn 0; sửa tay ⇒ −1,145,215; Gửi duyệt ⇒ lỗi dưới khối, 0 request; Lưu nháp lệch PUT 200; mở lại giữ 8,000,000, không dirty.
+  Ruling: màn Tạo dòng từ báo giá không có `id` ⇒ khoá phân bổ 'P'+id trùng 'Pundefined' (đo thấy 744,331 cả 4 dòng) ⇒ đổi allocKey dùng `_key`; đo lại đúng 4 số.
+- Task 8: complete — index.vue: khối khoản GG chỉ đọc (0 input/0 nút) khi GG tổng & không ẩn giá; GG VC thực trong tổng hợp.
+- Task 9: PHPUnit 22 bộ Contract*: 19 OK; HthtStepFlow (6E+1F) + ProfitAnalysis (1F) = gốc; Guarantee/ViewSupportAccounting chập chờn khi chạy chuỗi, chạy lặp 3 lần OK. HĐ 10502/10503 khôi phục số gốc (174,090,600 / 170,175,600); còn dòng lịch sử của các lần lưu thử.
+- Final review (subagent opus, chỉ đọc): 0 Critical, 2 Important, 9 Minor. Tự kiểm lại trong code trước khi sửa.
+  Final: fixed I-1 HĐ "Không GG" sửa được giảm giá — BE applyDiscountEdits return sớm khi method ∉ {1,2}; FE cờ canEditDiscount + hasDiscountMethod, payload không gửi khoá GG — test_hd_khong_gg_khong_ghi_giam_gia RED→GREEN; Playwright HĐ 3443: 0 ô GG, 9 ô vượt trội giữ, không dirty.
+  Final: fixed I-2 GG VC GG tổng lệch luật Báo giá — accessor method 2 CHỈ shipping_allocated_discount (method khác ⇒ shipping_discount, HĐ cũ không đổi); index.vue cùng luật — test_method_1_bo_qua_cot_phan_bo_van_chuyen RED→GREEN.
+  Final: fixed (nâng Minor#1 ⇒ Important theo tác động) Gửi duyệt từ màn Xem chỉ lệch phân bổ không có lối đi — contractSubmitErrors thêm discount_allocation; Playwright 10503 tạm lệch: 422 ⇒ toast có "Phân bổ giảm giá tổng" ⇒ sang Sửa, lỗi dưới khối. Đã khôi phục 10503.
+  Final: fixed Minor#8 docblock lệch chỗ (do chính đoạn chèn, chỉ chuyển vị trí).
+  Suite sau fix: 10 bộ HĐ liên quan OK (ApproveGuards 71, DiscountEdit 14, Shipping 4, HistoryLog 5, …).
+  Final: minor (deferred): #2 discounts.*.discount_type_id thiếu exists ⇒ id sai ra 500 thay 422.
+  Final: minor (deferred): #3 lịch sử khoản GG khoá theo vị trí ⇒ xoá khoản giữa ghi thành "sửa + xoá".
+  Final: minor (deferred): #4 màn Lập đổi báo giá GG tổng khác không nạp lại danh mục loại GG; bỏ chọn báo giá không reset khối GG.
+  Final: minor (deferred): #5 khoản % gửi amount_value đã lưu, không tính lại theo base HĐ.
+  Final: minor (deferred): #6 dòng hàng GG mặt hàng gửi % tính lại từ ₫ (làm tròn 2 số lẻ); discount_input_mode không lưu.
+  Final: minor (deferred): #7 FE luôn gửi service_adjustments ⇒ mọi lần lưu chạy assertLinesNonNegative (HĐ cũ có GG DV/VC sai sẵn bị chặn lưu); N+1 nhẹ mỗi dòng DV.
+  Final: minor (deferred): #9 FE chặn GG ₫ > đơn giá, BE chặn theo đơn giá + vượt trội (FE chặt hơn, không sai số).
+
+  **21/11 — user bảo "sửa lỗi" ⇒ sửa cả 7 minor (chưa commit):**
+  Minor: fixed #2 — rule `exists:discount_types,id` (+ `discounts.*.id`) ở Store/UpdateRequest — test_minor1_loai_gg_khong_ton_tai_bao_422 RED(200)→GREEN(422).
+  Minor: fixed #3 — Sửa đồng bộ khoản GG theo id (syncOrderDiscounts; Lập vẫn tạo mới vì id là của báo giá), FE mapOrderDiscounts giữ id, lịch sử khoá `d-<id>` — test_minor2_khoan_gg_cap_nhat_theo_id + phase37_xoa_khoan_gg_giua_chi_ghi_xoa RED→GREEN; Playwright HĐ 10503: xoá khoản giữa ⇒ id 80/157 giữ, lịch sử chỉ "Khoản 2 đã xoá".
+  Minor: fixed #4 — loadQuotation reset discountTypeOptions; onSelectQuotation(null) reset khối GG. Playwright màn Lập: 549→547 khối GG mất, 547→549 gọi lại getAll?quotation_id=549. Nhánh bỏ chọn chưa có nút trên UI (chỉ có "Đổi").
+  Minor: fixed #5 — BE tính lại amount_value của khoản % = round(base × % / 100, 2), base = Σ giá bán × SL HH cha + DV/CP + phí VC (như Báo giá) — test_minor4_khoan_phan_tram_tinh_lai_so_tien RED→GREEN.
+  Minor: fixed #6 — buildLineAdjustments gửi đúng discount_percent đang có (4 số lẻ như cột DB) thay vì lineDiscountPercent() làm tròn 2 — Playwright HĐ 10502 gõ 33.3333 ⇒ DB 33.3333.
+  Minor: fixed #7 — kiểm GG DV/VC chuyển vào applyDiscountEdits, chỉ xét dòng/ô THỰC SỰ đổi (isDirty), preload DV (hết N+1); assertLinesNonNegative về lại chỉ dòng hàng — test_minor6_du_lieu_cu_sai_khong_chan_khi_khong_sua_dong_do RED→GREEN.
+  Minor: fixed #9 — BE chặn GG ₫/đv dòng hàng > đơn giá bán (bỏ vượt trội) như FE + Báo giá, chỉ khi giá trị đổi (lineDiscountOverError, cả Lập + Sửa) — test_minor7_gg_dong_hang_vuot_don_gia_ban_bi_chan RED→GREEN.
+  Ruling: #9 căn BE theo FE/Báo giá (đơn giá bán) chứ không nới FE theo BE (đơn giá + vượt trội) — đồng nhất với Báo giá và câu lỗi đang hiện — nếu sai: dòng có vượt trội không giảm quá đơn giá gốc được.
+  Suite: 22 file Contract*Test — 20 OK, 2 fail có sẵn (HthtStepFlow 6E+1F, ProfitAnalysis 1F) y như trước. HĐ 10502/10503 đã khôi phục từ snapshot (174,090,600 / 170,175,600, status 3), xoá 3 dòng lịch sử thử 7033–7035.
+  Commit 21/11: gop_db-hd-giam-gia api 6ba873519 · client 5946f76d2 ⇒ merge --no-ff vào gop_db-xuat-hang-cha-con api b57f68ac2 · client ddd2ecf3e (đã push 21/11). ĐÃ DEPLOY dev hrm_crm 21/11, migration shipping_allocated_discount đã chạy (batch 457). Chi tiết vấn đề: design-phase37-giam-gia-tong-hd.md §7.
+
+## 21/11/2026 — Góp ý tester trên form Lập/Sửa HĐ (wt-hd-giam-gia, CHƯA commit)
+
+- Tràn tiêu đề cột bảng hàng: tiêu đề xuống dòng + khai bề rộng đủ 15 cột, 2 cột GG theo phương thức (GG tổng 124/136 · GG mặt hàng 96/124 · chỉ xem 64/104); màn Xem min-width 1558px.
+- Nút "Lịch sử" (user chốt 1a): góc phải hàng tab màn Xem + Sửa, mở CatalogHistoryModal (assign/system-logs); màn Xem giữ tab Lịch sử; < 1400px nút chỉ icon, chữ gợi ý co "…".
+- Bỏ icon người thừa trước CreatorInfoLine (component đã có icon) — màn Lập/Sửa/Xem.
+- Điều khoản thanh toán theo ERP FirmContract (user chốt "làm như erp"): màn Lập sẵn 1 đợt 100%; "Số tiền thanh toán" mặc định = "Số tiền", sửa được (amount null = theo %, gửi BE số đang hiện); rời ô % ⇒ thiếu thì điền/thêm đợt phần còn lại, vượt thì dòng vượt kéo về phần còn lại và BỎ các dòng sau (kể cả đã chọn điều kiện — đúng ERP); "Thêm đợt" điền % còn lại; giá trị HĐ đổi ⇒ số tiền thanh toán tính lại theo %.
+- Bên B "Tài khoản ngân hàng" chưa có thì thêm tại form (user chốt 1-1): nút ＋ cạnh ô chọn → popup `ContractCustomerBankModal` (Khách hàng chỉ đọc · Số TK* · Chủ TK · Ngân hàng* · Chi nhánh · Tỉnh/TP — như 1 dòng form Khách hàng). API mới `POST assign/contracts/customer-bank-accounts` (ContractCustomerBankAccountRequest + ContractService::addCustomerBankAccount): Lập gửi quotation_id (chỉ người lập BG), Sửa gửi contract_id (HĐ is_can_edit); khách suy ở BE; tên NH/chi nhánh lấy theo id; chi nhánh phải thuộc NH; cùng khách không trùng số TK; ghi lịch sử khách hàng (customer_history). Lưu xong ô HĐ tự chọn TK mới. Test `ContractCustomerBankAccountTest` 7/7. ERP không có chức năng này.
+- **21/11 ĐÃ COMMIT + MERGE + PUSH + DEPLOY hrm_crm** (user "deploy lên hrm-crm"): nhánh gop_db-hd-giam-gia api `1c02a9bbd` · client `37ac00781` ⇒ merge vào gop_db-xuat-hang-cha-con api `796d2f010` · client `1f6571082` (đã push). Không migration mới. Suite Contract*Test 21/23 OK (2 fail có sẵn HthtStepFlow, ProfitAnalysis). Kiểm cổng tester (chỉ xem): màn Xem HĐ 1 có nút Lịch sử + popup, 1 icon người tạo, bảng min-width 1558px, tiêu đề cột xuống dòng; màn Lập sẵn 1 đợt 100%; route POST customer-bank-accounts trả 401 khi không token (có route).
+- Màn Duyệt HĐ bước TP: dải cảnh báo "Hợp đồng cần Pháp chế duyệt sau Trưởng phòng (N lý do)" (user chốt phương án 1, 21/11) — khuôn dải BGĐ; lý do từ BE `legal_reasons` (DetailContractResource ← ContractService::legalApprovalReasons): "Người lập sửa lời văn mẫu in so với mẫu gốc" (so dãy chữ như lúc bật cờ, dàn trang không tính) · "Còn N ý kiến Pháp chế chưa Đạt từ lần duyệt trước" · cờ bật mà không rõ nguồn ⇒ "Hợp đồng được đánh dấu sửa mẫu in". Nút "Xem phần sửa" mở ContractTemplateDiffModal. Chỉ hiện khi approval_step = tp. Test ContractLegalReasonsTest 6/6 (RED đã kiểm). CHƯA commit (wt-hd-giam-gia).
+- Báo giá "Không GG" ⇒ HĐ tự chọn phương thức GG (user chốt 6 điểm, 21/11): ô "Giảm giá: Không GG / GG mặt hàng / GG tổng" ở hàng tab Chi tiết (form Lập/Sửa) khi `can_choose_discount_method` (BG nguồn discount_method null); BG đã chọn ⇒ HĐ giữ theo BG. Đổi khi có số GG ⇒ hỏi như Báo giá rồi xoá số của phương thức khác (FE + BE `ContractService::switchDiscountMethod`, gọi ở update bước 1b trước line_adjustments; Lập: discount_method = BG ?? chọn). HĐ cũ "Không GG" đã có GG dòng (HĐ 1 hrm_crm) ⇒ mở form hiện GG mặt hàng, giữ số. Lịch sử thêm trường "Phương thức giảm giá". Sửa luôn canEditLines [2,3] → [3,13] (khớp BE isEditableStatus — HĐ Không duyệt bị khoá Vượt trội). Test ContractDiscountMethodChoiceTest 7/7 (RED 6 trước). Suite 25 file: 23 OK, 2 fail có sẵn. CHƯA commit.
+- **21/11 tối ĐÃ COMMIT + MERGE + PUSH + DEPLOY hrm_crm** (user "ok, deploy lên hrm-crm"): gop_db-hd-giam-gia api `3b3b5c6c9` · client `95816cafb` ⇒ gop_db-xuat-hang-cha-con api `43ff81b5c` · client `cbd1f9fad` (đã push, không migration). Kiểm tester (tài khoản 13, chỉ xem): API HĐ 1 can_choose_discount_method=true, legal_reasons đúng; form Sửa HĐ 1 (Không duyệt) mở Vượt trội, hiện "Giảm giá: GG mặt hàng", dòng GC-GC-35SB:03 giữ 250,000 / 0.86% / 500,000, không "chưa lưu". Không tạo được token người lập (NV 34) — auto mode chặn giả danh NV khác.
+
+- 21/11/2026 — Màn Duyệt (support-accounting): người lập HĐ Không duyệt vào từ "Xem hỗ trợ hạch toán" chỉ thấy Bản in (design phase26 §5.2 dành vai creator cho lối "Xem ý kiến cần sửa", nhưng menu/nút HTHT 17/11 trỏ cùng màn). User chốt phương án 1: người lập thấy đủ tab HTHT (chỉ xem) · Bản in (kèm khung ý kiến + số) · Lãi lỗ; mở từ HTHT ⇒ tab HTHT, "Xem ý kiến cần sửa" ⇒ `?tab=print`. Ý kiến nạp sẵn khi vào màn (`preloadNotes`, panel dùng lại qua `preload`) để Gửi duyệt lại / "Còn N ý kiến chưa đánh dấu Đã sửa" đúng cả khi đang ở tab HTHT. Pháp chế giữ chỉ Bản in. Kiểm Playwright local HĐ 10503 tạm đặt Không duyệt + 1 ý kiến (đã trả lại dữ liệu). hrm-client `gop_db-hd-giam-gia`, CHƯA commit.
+- 21/11/2026 — ĐÃ DEPLOY hrm_crm: màn Duyệt người lập xem đủ tab (client 257dd79fb, merge gop_db-xuat-hang-cha-con 392983846), build Node 14 BUILD_EXIT=0, site 200.
+- 21/11/2026 — Popup Thêm/Sửa đợt giao (`ContractDeliveryBatchModal.vue`): bỏ nút "Lấy hết phần còn lại", thay bằng ô check all ở header cột chọn (đồng bộ bảng chọn khác). Tick ⇒ chọn mọi dòng còn SL (dòng mới tự điền SL còn lại, dòng đã gõ giữ số); bỏ tick ⇒ bỏ hết; chọn một phần ⇒ trạng thái lửng; dòng "đã xếp đủ" không tính. Kiểm Playwright local HĐ 10502 (không lưu). CHƯA commit.
+- 21/11/2026 — Điều khoản thanh toán: dấu * đỏ ở header Thanh toán / % thanh toán / Số tiền thanh toán / Điều kiện thanh toán; gửi duyệt bắt buộc 3 ô mới (BE `ContractPaymentScheduleService::submitErrors` + FE `paymentScheduleErrors` cùng khoá `process_payments.{i}.payment_type|amount_percent|amount`, lỗi dưới ô). % = 0 tính là thiếu. Ruling: Số tiền chỉ bắt khi giá trị HĐ > 0 (HĐ 0 đ thì số tiền luôn 0 — các test fixture total 0 vỡ nếu bắt). Lưu nháp không bắt. Test `test_gui_duyet_bat_buoc_loai_phan_tram_so_tien` RED→GREEN; 25 file Contract*: 23 OK, 2 lỗi có sẵn (HthtStepFlow, ProfitAnalysis). Playwright HĐ 10502 (chặn request ghi). CHƯA commit.
+- 21/11/2026 — Ô thông tin chỉ đọc copy được (user chọn phương án 1 — chỉ màn HĐ): `<input disabled>` trình duyệt không cho bôi đen ⇒ 31 ô màn Xem HĐ (`_id/index.vue`) + 12 ô khoá form Lập/Sửa (`_id/edit.vue`) đổi `disabled` → `readonly`; `contract-form.scss` cho ô readonly trong `.ff.is-disabled` nhận chuột, giữ màu khoá chung (#f1f5f9 / #475569 / #e2e8f0), con trỏ chữ, chặn viền hover + focus xanh của V2BaseFloatingField. Playwright: bôi đen + Cmd+C ra đúng chữ, gõ không đổi giá trị, form Sửa không dirty. Ngoài luồng: các màn khác (~107 file dùng `V2BaseInput disabled`) vẫn không copy được — làm đợt riêng nếu user muốn (sửa chung V2BaseInput). CHƯA commit.
+- 21/11/2026 — Nhóm ngành (user chốt): HĐ từ Dự án TKT kế thừa Nhóm ngành của dự án, không sửa; HĐ từ báo giá độc lập kế thừa Nhóm ngành của báo giá; báo giá độc lập bắt buộc chọn khi Gửi duyệt (Lưu nháp để trống được).
+  - Migration `hrm-api/database/migrations/2026_11_21_000001_add_scope_id_to_quotations.php` (thêm `quotations.scope_id` nullable + index) — ĐÃ CHẠY rehearsal local; hrm_crm chạy khi deploy.
+  - BE: `Quotation::scope()`/`industryScope()`; `QuotationService` create/copy/update lưu `scope_id` (có dự án ⇒ null, đổi sang dự án ⇒ xoá), `assertScopeSelectable` (chọn mới phải đang hoạt động, giữ giá trị cũ đã khoá được), `assertSubmittable` bắt buộc; Store/UpdateRequest `scope_id`; lịch sử báo giá "Nhóm ngành"; `DetailQuotationResource` + `DetailContractResource` trả `industry_scope_id/name`; lọc danh sách HĐ theo Nhóm ngành gồm cả HĐ từ báo giá độc lập (chỉ khi không lọc Ứng dụng). Test `QuotationIndustryScopeTest` 5 ca.
+  - FE: form báo giá hàng "Nhóm ngành *" (độc lập: select `assign/scopes/getAll` + include_ids; có dự án: chỉ đọc "(theo Dự án TKT)"), FE kiểm khi Gửi duyệt; màn xem báo giá; HĐ Lập/Sửa/Xem ô "Nhóm ngành" chỉ đọc cuối card Thông tin hợp đồng.
+  - Playwright local BG 551 (tạm đặt Đang tạo / gán Nhóm ngành, đã trả lại), HĐ 10502, BG 5 (có dự án). Chưa kiểm UI màn Lập HĐ (cùng nguồn API chi tiết báo giá — test BE đã phủ). Form Sửa HĐ: ô Nhóm ngành nằm 1 mình hàng 3 (card đủ 8 ô 2 hàng). CHƯA commit.
+- 21/11/2026 — ĐÃ DEPLOY hrm_crm: check all đợt giao + bắt buộc điều khoản thanh toán + ô thông tin HĐ copy được + Nhóm ngành. Commit api 075fdbfb2, 06649628a · client 359492ca6 (gop_db-hd-giam-gia); merge gop_db-xuat-hang-cha-con api 112d00c82 · client 06379fe9b. Migration `2026_11_21_000001_add_scope_id_to_quotations` đã chạy hrm_crm (còn 0 chờ). Client build Node 14 BUILD_EXIT=0, site 200. HĐ 1 hrm_crm (BG 495 độc lập) chưa có Nhóm ngành ⇒ ô trống.
+
+## 24/11/2026 — Rà soát đồng nhất BG ↔ HĐ: A6 + A7 + A9 (user "làm" 24/11) — nhánh gop_db-hd-dong-nhat-bg (wt-hd-giam-gia, tách origin/gop_db-xuat-hang-cha-con 18a6b4552 · c58a7398f), CHƯA commit
+- [x] A6 — `DetailContractResource`: không có quyền "Xem giá vốn hàng hoá" (`master_data.gia_von_hang_hoa.view`, cùng mã DetailQuotationResource) ⇒ `estimated_price` dòng hàng + dịch vụ = null (`maskCostPrices`); ẩn giá vẫn che hết như cũ. FE HĐ không dùng trường này (grep 0) ⇒ không màn nào đổi.
+- [x] A7 — `ContractStoreRequest:150` + `ContractUpdateRequest:158` `line_adjustments.*.discount_percent` thêm `max:100`.
+- [x] A9 — `pages/assign/contracts/_id/edit.vue`: `isLocked` = màn Sửa + `!item.is_can_edit` (cùng cờ middleware contractEditable) ⇒ dải `.hd-locked` (khuôn note-callout note-warning màn xem HĐ) "Hợp đồng đang ở trạng thái "X", không sửa được nữa." / "Chỉ người lập mới sửa được hợp đồng này." + link "Xem hợp đồng"; ẩn Lưu nháp / Gửi duyệt, giữ Quay lại.
+- Test: `ContractCostPriceVisibilityTest` 4/4 (RED 2 trước sửa: lộ giá vốn, 100.01 qua). Suite 27 file Contract*Test: 25 OK, 2 lỗi có sẵn y như trước (HthtStepFlow 6E+1F, ProfitAnalysis 1F). DB `hrm_erp_rbac_rehearsal` (export env — .env worktree là hrm_erp_21_10_prod).
+- API thật :8060 HĐ 734 NV13 (có quyền giá vốn) ⇒ vẫn trả giá vốn.
+- Playwright :3060/:8060 (bật tạm, đã tắt theo PID): HĐ 734 (st 19) khoá, chỉ "Quay lại", nền rgb(255,251,235); HĐ 3443 không khoá, đủ 3 nút; 3443 giả lập is_can_edit=false ⇒ "Chỉ người lập…"; màn Lập không khoá.
+- e2e mới `e2e/tests/assign/contracts-edit-locked.spec.ts` 4/4. `contracts-form-layout` 14/16 — 2 ca CŨ lỗi sẵn (ghi ngoài luồng).
+- A2 user chốt hướng 1 "Chỉ hiện đúng" (cột địa chỉ giao hàng chữ trên HĐ, kế thừa báo giá, sửa được; chia doanh số vẫn theo tỉnh KH) — cần migration ⇒ CHƯA hỏi phạm vi, CHƯA code.
+
+### Ghi nhận ngoài luồng (chưa sửa)
+- e2e `contracts-form-layout` P24-M2 tìm `.hd-tpl-readonly` — class đã bỏ từ Phase 27 (00f5275df) ⇒ ca test lỗi thời.
+- e2e `contracts-form-layout` P19-L1 khối tab top 524 > 520 ở 1512×773 — nghi do hàng Nhóm ngành (21/11), CHƯA kiểm xong.
+- (Đã xử lý) HRM CLAUDE.md "vào màn Sửa bằng URL trực tiếp thì chuyển về màn Chi tiết" ⇒ user chọn 2 (24/11): A9 đổi sang chuyển về Chi tiết.
+
+- [x] A9 đổi (user chọn 2, 24/11 — theo HRM CLAUDE.md): bỏ dải `.hd-locked`; `mounted()` nạp chi tiết xong mà `isLocked` ⇒ không nạp tiếp danh mục, toast warning `lockedReason` + `$router.replace('/assign/contracts/{id}')` (Back không về màn Sửa), sau `markFormPristine` nên không hỏi "chưa lưu".
+  e2e `contracts-edit-locked` viết lại 4/4 (K1 toast trạng thái + về Chi tiết · K2 ở lại · K3 "Chỉ người lập" + về Chi tiết · K4 màn Lập); thêm afterEach `unrouteAll` (route.fetch treo khi màn Chi tiết gọi lại API). `contracts-form-layout` 10/10 (trừ 2 ca cũ đã ghi). Server 3060/8060 bật lại rồi tắt theo PID.
+
+- [x] A2 (user "làm" 24/11, HĐ cũ chọn 1 "lấy từ báo giá khi đọc"):
+  - Migration `database/migrations/2026_11_24_000001_add_delivery_address_to_hrm_contracts.php` (thêm `hrm_contracts.delivery_address` varchar(500) nullable after customer_address, KHÔNG UPDATE) — `--pretend` = 1 câu ALTER; ĐÃ CHẠY lẻ `--path` vào `hrm_erp_rbac_rehearsal` (batch 474). hrm_crm / prod CHƯA chạy (chạy khi deploy). Lưu ý `.env` worktree APP_ENV=production ⇒ migrate cần `--force`.
+  - BE: `Contract::resolvedDeliveryAddress()` (cột HĐ ?? delivery_address báo giá nguồn, chỉ đọc lùi) dùng cho `DetailContractResource.delivery_address` + lịch sử "Địa chỉ giao hàng" (theo giá trị hiển thị ⇒ lưu lại HĐ cũ không đổi gì không ghi dòng); `ContractService` Lập: form gửi thì theo form, không gửi chép báo giá; Sửa: chỉ đổi khi payload có khoá; Store/UpdateRequest `nullable|string|max:500`.
+  - FE: edit.vue tab Giao hàng ô `form.delivery_address` sửa được (Lập: `quotation.delivery_address` từ API chi tiết báo giá đã gọi — không đụng ContractController/prefill; Sửa: từ API HĐ), > 500 ký tự báo dưới ô "Vui lòng nhập tối đa 500 ký tự." + tab Giao hàng đỏ, KHÔNG maxlength (cấm cắt chữ); index.vue ô chỉ đọc `item.delivery_address`.
+  - Test `ContractDeliveryAddressTest` 7/7 (RED 6 trước sửa). Suite Contract*Test 26/28 OK, 2 lỗi có sẵn như cũ.
+  - e2e mới `contracts-delivery-address.spec.ts` 4/4 (G1 Xem · G2 Sửa PUT gửi địa chỉ mới · G3 501 ký tự lỗi + tab đỏ + 0 PUT + giữ chữ · G4 Lập điền sẵn từ BG). Chạy chung edit-locked + delivery-address + form-layout 18/18 (trừ 2 ca cũ); detail-layout 7/7; history HIS-1, HIS-3 OK, HIS-2 trượt (xem ngoài luồng).
+  - Hệ quả cần báo user: HĐ cũ có báo giá nguồn KHÔNG có địa chỉ giao hàng (BG lập trước 26/10 — rehearsal HĐ 734, 3443) giờ hiện ô TRỐNG (trước hiện địa chỉ khách).
+- Ngoài luồng A2: biến in `DIA_CHI_GIAO_HANG` (`ContractPrintService:219`) vẫn lấy `customer_address` — file ngoài phạm vi đã duyệt, CHƯA sửa, hỏi user.
+- Ngoài luồng: e2e `contracts-history` HIS-2 (⋮ → Lịch sử ở màn danh sách) trượt 2/2 lần — `getByText('Lịch sử').last()` bấm không trúng dù menu đã mở (ảnh chụp có mục Lịch sử); màn danh sách KHÔNG nằm trong diff, CHƯA chạy đối chứng trên code gốc.
+
+- [x] 24/11 user chốt: (1) HĐ cũ mà BG không có địa chỉ giao hàng ⇒ GIỮ TRỐNG (prod chưa có HĐ nào); (2) "sửa" biến in ⇒ `ContractPrintService::commonVariables` `DIA_CHI_GIAO_HANG` = `e($c->resolvedDeliveryAddress())` (trước `customer_address`). Test thêm 3 ca vào `ContractDeliveryAddressTest` (10/10; RED 2 trước sửa). Print*/TemplateLayout/LegalNote OK; suite Contract*Test 26/28, 2 lỗi có sẵn. FE lấy biến qua API printVariables ⇒ không sửa FE. Biến cùng tên ở YCXH/xuất kho/HĐ dịch vụ là service riêng — không đụng.
+
+- [x] A3/A4 (user chốt 24/11: HĐ bán CHỈ lập từ báo giá VNĐ, báo giá ngoại tệ làm loại HĐ riêng; user "làm"):
+  - Mã tiền DB là "VNĐ" (id 1, chữ Đ) — code báo giá cũ so `!== 'VND'` (coi VNĐ là ngoại tệ, vô hại vì tỷ giá 1). Rehearsal 297/297 BG là VNĐ.
+  - BE: `Quotation::isVnd()` (chưa chọn tiền = VNĐ; chuẩn hoá Đ→D) + `Quotation::VND_CODES`; `ContractService::createFromQuotation` chặn 422 `quotation_id` "Chỉ lập được hợp đồng từ báo giá VNĐ"; `ContractController::selectableQuotations` chỉ BG VNĐ. Test `ContractVndOnlyTest` 4/4 (RED 3).
+  - FE: ẩn "Lập hợp đồng" với BG ngoại tệ ở cả danh sách (`quotations/index.vue` canCreateContract theo `currency_code`) và chi tiết (`_id/index.vue` dùng `isVndCurrency` có sẵn).
+  - A4: HĐ chỉ VNĐ ⇒ làm tròn 0 số lẻ đang đúng, không sửa.
+  - Kiểm: Contract*/Quotation*Test 32 file OK; lỗi: HthtStepFlow, ProfitAnalysis (có sẵn), QuotationDirectExportShowChildrenTest 2E (fixture ghi `role_has_permissions.company_id` — cột không còn trong schema rbac; test cũ, không liên quan). e2e mới `quotations-create-contract-vnd` 2/2 (giả lập USD bằng route.fulfill); chạy chung các bộ HĐ 20/20 (trừ 2 ca cũ); `quotation-unit-select*` 2 ca CHƯA chạy được (cần fixture provision ghi DB) — màn Sửa báo giá không đụng.
+- Ngoài luồng: e2e `QuotationDirectExportShowChildrenTest` fixture lỗi thời (role_has_permissions.company_id).
+
+- 24/11 user chốt A5/A11/A13: HĐ kế thừa đầy đủ từ BG nhưng **KM/quà ĐỂ SAU** (ERP có bảng KM riêng + luồng xuất hàng KM theo HĐ — cần design riêng); **báo giá tổng (A11) TẠM GÁC, làm sau**; A12/A13 chỉ cần **Bảo hành**, thời gian giao đã có tab Giao hàng.
+- [x] A13 Bảo hành (user "làm", chỉ đọc theo BG, không migration): `DetailContractResource.warranty_time` = `quotation.warranty_time` (cả khi ẩn giá). FE: ô "Bảo hành (tháng)" chỉ đọc cạnh Nhóm ngành (hàng cuối khối Thông tin hợp đồng) ở edit.vue (Lập: API chi tiết BG; Sửa: API HĐ; loại khỏi payload) + index.vue. Mẫu in không có biến bảo hành ⇒ không đụng bản in. Test `ContractWarrantyTimeTest` 3/3 (RED 2). e2e mới `contracts-warranty` 3/3 (đo cùng hàng Nhóm ngành: top bằng nhau, nằm bên phải; PUT không có warranty_time). Chạy chung 6 bộ e2e HĐ/BG 30/30 (trừ 2 ca cũ); Contract*Test 28/30, 2 lỗi có sẵn.
+
+### e2e 24/11 sau commit (user "chạy bộ e2e") — :3060/:8060 rehearsal, code = bản đã merge
+- 17 spec contracts-* (UI) + 7 spec báo giá. Kết quả gộp các lượt: mọi ca đạt TRỪ các ca lỗi CÓ TỪ TRƯỚC — đã chạy lại từng ca trên code GỐC (api 18a6b4552 · client c58a7398f, tạm `git checkout <gốc> -- .` rồi khôi phục HEAD) và lỗi y hệt: F12, F16, F33, F46, F47 (approval-flow), DLV-1, EXP-1, P23-L1/L2 (beforeAll lấy token rỗng), EX-1, EX-2, P19-L1, P24-M2, HIS-2, S5, quotation-unit-select ×2, product-picker (bố cục 1 tag, mẫu MISA, ẩn/hiện cây catalog, cây catalog dính đầu).
+- Lỗi DO ĐỢT NÀY (đã sửa spec): BGD-3 mock is_can_submit mà thiếu is_can_edit ⇒ A9 chuyển về Chi tiết (đúng thiết kế) ⇒ mock thêm status 3 + is_can_edit. GEB-4 chỉ trượt do tải (chạy lại 2 lượt đạt).
+- Spec cập nhật theo giao diện mới: quotations-promotion-tab (viết lại T1–T7, 7/7), bao-gia-bom-tu-chua (nhãn lưới, aria-label nút, tên tab; 9/9 trừ ca so mốc), temp-product-gallery / quotation-unpriced-warning / product-picker-filters (ô Loại tiền tệ theo lưới .q-ic), pages/QuotationEditPage.ts (chờ table.quotation-edit-table).
+- CÒN: ca "Số đo khớp mốc" (bao-gia-bom-tu-chua) cần chụp lại mốc MOC=1 vì bố cục đổi có chủ đích — chờ user.
+
+### Checkpoint — 2026-11-24 (ĐÃ COMMIT + MERGE + PUSH — origin gop_db-xuat-hang-cha-con api d0f13bb53 · client 63b15ef04; CHƯA deploy)
+Vừa hoàn thành: rà soát đồng nhất BG ↔ HĐ (A6, A7, A9, A2, A3, A13, A8) + giao diện tab báo giá (quotation-gap-0308 Phase 6). Commit nhánh gop_db-hd-dong-nhat-bg: api `38cb30cc2` · client `32c7ad167` (HĐ) + `fb78fa904` (báo giá) ⇒ merge --no-ff vào gop_db-xuat-hang-cha-con (worktree wt-hop-dong-ban): api `d0f13bb53` · client `63b15ef04`. CHƯA push, CHƯA deploy.
+Đang làm dở: —
+Bước tiếp theo: (đã push 24/11) deploy hrm_crm khi user báo — phải chạy migration `2026_11_24_000001_add_delivery_address_to_hrm_contracts`. e2e chưa chạy lại sau các lượt chỉnh UI báo giá (danh sách spec cần sửa: quotation-gap-0308/plan.md Phase 6). Rà soát còn nhóm B/C/D; để sau A5 (KM trên HĐ), A11 (báo giá tổng); A10 giữ nguyên.
+Blocked:
+
+## 24/11/2026 (tối) — CTKM: rà soát Báo giá + HĐ, sửa K3
+- [x] B16 (dòng "Tổng" bảng HĐ không cộng khu C vận chuyển) — user: note lại làm sau (`ra-soat-dong-nhat-bao-gia-hd.md`).
+- [x] Rà soát CTKM báo giá HRM ↔ ERP (chỉ đọc) — `ra-soat-ctkm-bao-gia.md` Phần I. User chốt: khai báo CTKM tạm để ERP; K11 BG không trừ SL quà; K3 phương án 1.
+- [x] K3 (user "1 làm"): hrm-api nhánh `gop_db-ctkm-cong-ty-dang-chon` (wt-hd-giam-gia, tách origin/gop_db-xuat-hang-cha-con d0f13bb53) — `QuotationPromotionService::context()` công ty = BG.company_id ?: CurrentCompany ?: công ty gốc; test `QuotationPromotionCompanyContextTest` 4/4 (RED 4/4), `QuotationPromotionCalculateTest` 10/10. CHƯA commit.
+- [x] Rà soát CTKM trên HĐ (A5, chỉ đọc) — `ra-soat-ctkm-bao-gia.md` Phần II.
+- [x] A5 — chốt lần lượt: (1) ✅ 25/11 user chọn 3 — CHO SỬA ĐẦY ĐỦ như Báo giá (thêm/bỏ chương trình, đổi lựa chọn quà; kiểm hiệu lực lúc sửa; phải xử lý KM đã xuất một phần) · (2) ✅ 25/11 user chọn 1 — BẢNG MỚI HRM theo khuôn BG: `hrm_contract_promotions` (JSON lựa chọn như quotation_promotions) + `hrm_contract_promotion_gifts` (mỗi dòng quà: SL tặng chốt + SL đã xuất); không đụng bảng ERP · (3) ✅ 25/11 user chọn 1 — LOẠI YCXH MỚI 22 "Xuất KM hợp đồng" nguồn hrm_contract_promotion_gifts, cách xuất/hạch toán như loại 15 (giá 0, kho KM, chỉ giá vốn); khai tên bên ERP như 20/21; thêm 22 vào chỗ lọc loại 15 (StockService, SL đang xuất, hạch toán) · (3b) KHÔNG CẦN HỎI — kiểm code 25/11: HĐ chỉ sửa được ở Đang tạo(3)/Không duyệt(13) (`Contract::isEditableStatus`), chỉ xuất hàng ở Có hiệu lực(6)/Đang thực hiện(19) (`EXPORTABLE_STATUSES`); về 13 chỉ từ các bước chờ duyệt (`reject`) hoặc Chờ KH ký (`cancel_approve`) ⇒ không có HĐ vừa có quà đã xuất vừa sửa được. Ghi lại cho Đợt 4 Phụ lục điều chỉnh (nếu phụ lục cho đổi KM) · (4) ✅ 25/11 user chọn 1 — in quà TRONG bảng `{CHI_TIET}` như ERP: dòng quà sau hàng bán, nhãn "Hàng khuyến mại", SL = SL tặng, cột giá trống, tổng không đổi; làm cả kiểu theo nhóm + tổng, đúng khi ẩn giá · (5) ✅ 25/11 user chọn 1 — CHẶN thanh lý như ERP (`checkPromotion`): còn quà SL tặng > đã xuất + đang xuất ⇒ báo lỗi kèm danh sách quà thiếu; khi design hỏi thêm cách đóng phần quà khách không nhận (tránh HĐ kẹt) · NGOÀI LUỒNG: `ContractService::liquidate` hiện không kiểm hàng BÁN chưa xuất hết — lệch với quà, chưa làm · (6) ✅ 25/11 user: CHẶN HẲN luồng lập HĐ hãng ERP từ báo giá HRM (ERP `HrmQuotationContractController` searchData/getDataForContract + FirmContractController nhận hrm_quotation_id). Hệ quả: BG ngoại tệ tạm không có đường lập HĐ (chờ loại HĐ ngoại tệ); HĐ hãng cũ đã lập từ BG HRM — cần chốt khi design (sửa/xem vẫn chạy?).
+
+- [x] 25/11 viết design A5 → `design-phase38-km-tren-hd.md` (6 câu đã chốt + nền code + DB/BE/YCXH 22/FE/in/ERP). Còn 5 câu §10 hỏi lần lượt trước khi viết plan; §10.1 ✅ chọn 3 (chặn như báo giá); §10.2 ✅ chọn 3 (không nút, để phụ lục Đợt 4); §10.3 ✅ chọn 1 (không ghi used_qty); §10.4 ✅ prod không có HĐ hãng từ BG HRM ⇒ chỉ chặn tạo mới; §10.5 ✅ theo quyền Sửa HĐ. ĐÃ CHỐT HẾT ⇒ plan Phase 38 ở cuối file.
+
+### Checkpoint — 2026-11-24 (wrap up, CTKM)
+Vừa hoàn thành: rà soát CTKM báo giá + HĐ; sửa K3 (công ty đang chọn) ở hrm-api nhánh gop_db-ctkm-cong-ty-dang-chon, test xanh.
+Đang làm dở: K3 chưa commit (Modules/Assign/Services/QuotationPromotionService.php + Tests/Feature/QuotationPromotionCompanyContextTest.php trong wt-hd-giam-gia/hrm-api). A5 đang chờ user trả lời câu 1.
+Bước tiếp theo: user trả lời câu 1 A5 ⇒ hỏi tiếp câu 2–6 ⇒ viết design A5. K3: chờ user báo commit + merge vào gop_db-xuat-hang-cha-con.
+Blocked:
+
+
+# Phase 38 — Khuyến mại trên HĐ HRM (A5) — Implementation Plan (25/11/2026, ĐÃ CODE — CHƯA commit)
+
+Design: `design-phase38-km-tren-hd.md`. Chưa có lệnh code — trước khi code hỏi riêng phạm vi (repo · nhánh · file · migration · DB).
+
+## Global Constraints
+- Nhánh dự kiến: hrm-api + hrm-client `gop_db-hd-khuyen-mai` tách từ `origin/gop_db-xuat-hang-cha-con` **sau khi K3 đã merge**
+  (Phase 38 dựa vào `QuotationPromotionService::context()` bản K3); ERP TanPhatDev nhánh riêng tách `origin/gop_db`.
+- Không đổi hành vi báo giá (test KM báo giá cũ phải xanh nguyên). Không ghi `used_qty`. Không thêm mã quyền.
+- Xuất KM loại 22 bám đúng loại 15 ở mọi chỗ (kho KM, giá 0, hạch toán chỉ giá vốn, trừ tồn KM).
+- Migration chạy lẻ `--path`, chỉ bản đã nêu, DB đích hỏi trước.
+
+## Review Focus
+- Mọi chỗ `XUAT_KM_HD_HANG` (≈25) đã có nhánh 22 tương ứng — grep đối chiếu 1-1.
+- Lưu HĐ: xoá–dựng dòng quà chỉ khi chưa có xuất (chốt phòng thủ BE).
+- Chương trình hết hiệu lực ⇒ chặn Lưu / Gửi duyệt (key lỗi `promotions.*`), Lập HĐ không chặn.
+- Ẩn giá / không quyền giá vốn: không lộ giá vốn quà.
+
+## Task 38.1 — DB (hrm-api)
+- [x] Migration `create_hrm_contract_promotions_table` (khuôn quotation_promotions, `contract_id` index)
+- [x] Migration `create_hrm_contract_promotion_gifts_table` (snapshot quà + take_qty + exported_qty, index contract_id)
+- [x] Migration `add_hrm_contract_promotion_gift_id_to_export_detail_tables` (4 bảng xuất, khuôn 2026_11_09_000001)
+- [x] Entity `ContractPromotion`, `ContractPromotionGift` (extends BaseModel) + quan hệ trên `Contract`
+
+## Task 38.2 — Lõi tính KM dùng chung (hrm-api)
+- [x] Tách trong `QuotationPromotionService` hàm nhận ngữ cảnh chung (ctx + lineQty + savedIds); báo giá gọi lại, không đổi kết quả
+- [x] Test hồi quy: `QuotationPromotionCalculateTest`, `QuotationPromotionCompanyContextTest` xanh nguyên
+
+## Task 38.3 — ContractPromotionService + luồng HĐ (hrm-api)
+- [x] `copyFromQuotation` (Lập HĐ: chép lựa chọn + dựng dòng quà; không chặn khi hết hiệu lực)
+- [x] `sync` (Sửa: validate như báo giá — hết hiệu lực ⇒ 422; Σ SL mua ≤ SL dòng HĐ; chốt BE từ chối khi đã có xuất)
+- [x] `forContract` (catalog + lựa chọn + `is_active` + lỗi cho FE) · `assertValid` khi Gửi duyệt · `remainingGifts`
+- [x] Ngữ cảnh: KH HĐ + `hrm_contracts.company_id`
+- [x] `ContractService` create/update (khoá `promotions`)/submit gọi service; lịch sử HĐ trường "Khuyến mại"
+- [x] Store/UpdateRequest `promotions` (array, nullable); `DetailContractResource` `promotions` + `promotion_gifts` (đã xuất/đang xuất/còn lại)
+- [x] API picker theo ngữ cảnh HĐ (`assign/contracts/promotion-categories[/{id}]?contract_id` hoặc nới route báo giá — chọn khi code)
+- [x] `liquidate` chặn khi còn quà (take − exported − exporting > 0) ⇒ 422 kèm danh sách
+- [x] Test `ContractPromotionTest` (chép từ BG, sửa thêm/bỏ/đổi, vượt SL, hết hiệu lực chặn Lưu/Gửi duyệt, chốt đã xuất, thanh lý chặn/qua)
+
+## Task 38.4 — YCXH loại 22 (hrm-api)
+- [x] Hằng `XUAT_KM_HOP_DONG = 22` ở ProductExportRequest / ProductExport / WarehouseExport / WarehouseExportRequest + TYPE_NAMES
+- [x] Nguồn tạo phiếu từ HĐ HRM: dòng quà còn lại, HĐ `EXPORTABLE_STATUSES` + người lập; chặn vượt; SL đang xuất động
+- [x] Đi cùng mọi nhánh loại 15: WarehouseExportRequest* (kho KM), ProductExportService (xuất xong cộng `exported_qty`, huỷ trừ lại),
+      ProductExportPostingService (chỉ giá vốn), StockService, Finance AccountingStockService, SellableStockReportService
+- [x] Test `ContractPromotionExportTest` (tạo/vượt/đang xuất/xuất xong/huỷ/tồn KM/hạch toán) + chạy lại Phase4Type15*Test
+
+## Task 38.5 — Bản in (hrm-api)
+- [x] `ContractPrintService`: phần "Hàng khuyến mại" trong `flatTable` + `groupedTables`, SL = take_qty, giá trống, đúng khi ẩn giá
+- [x] Test Print*: có/không có quà, ẩn giá
+
+## Task 38.6 — FE (hrm-client)
+- [x] edit.vue (Lập/Sửa): khối KM dùng lại `QuotationPromotionSection` + picker ngữ cảnh HĐ; lỗi `promotions.*` tại ô; khoá khi không sửa được
+- [x] index.vue (Xem): khối KM chỉ đọc + bảng Hàng tặng (đã xuất / còn lại)
+- [x] Tab Xuất hàng: khối quà + nút tạo YCXH 22 (ẩn khi không đủ điều kiện)
+- [x] Màn YCXH: hiển thị loại 22 (tên, nguồn HĐ HRM)
+- [x] Thanh lý: nhận 422 ⇒ hiện danh sách quà còn thiếu
+- [x] Playwright đo DOM + e2e mới `contracts-promotion.spec.ts` (+ ca không quyền), chạy lại toàn bộ bộ e2e HĐ
+
+## Task 38.7 — ERP (TanPhatDev)
+- [x] Khai tên loại 22 trong `ExportModel` (như 20/21)
+- [x] Chặn tạo HĐ hãng từ báo giá HRM: `HrmQuotationContractController@searchData/getDataForContract` trả lỗi, ẩn lối chọn trên form,
+      `FirmContractStoreRequest` từ chối `hrm_quotation_id` (sửa HĐ cũ giữ nguyên — prod không có)
+- [x] Kiểm màn ERP đọc phiếu xuất loại 22 (danh sách/chi tiết/báo cáo kho) hiện đúng tên
+
+## Task 38.8 — Deploy
+- [x] hrm_crm: 3 migration Task 38.1 + ERP; ghi checkpoint
+
+## Bổ sung sau review cuối (25/11)
+- [x] Fix wave: ERP chép hrm_contract_promotion_gift_id khi dựng lô PXK + HRM suy quà theo hàng+ĐVT khi lô thiếu (chặn giao quà 2 lần); form YCXH loại 22 (sửa nháp, chi tiết hiện HĐ/KH/kho KM); sửa ĐNXK gửi khoá quà; timeline Xuất hàng có loại 22.
+- [x] User chốt: in KM sau Dịch vụ, trước Vận chuyển (G2 xong); thanh lý giữ nguyên luồng.
+- [x] G1 (user chọn 1 + "làm"): KHÔNG có thao tác Huỷ PXH ⇒ chặn Không duyệt PXK loại 22 khi đã có PXH chốt (status 1/12/13): HRM `WarehouseExport::isPromotionPostedLocked()` + is_can_deny + deny 422 + flag nạp sẵn ở danh sách (không N+1); ERP `canDeny()`. ContractPromotionExportTest 24/24.
+- [x] NGOÀI LUỒNG (sửa trước khi lên prod): loại 15/20/21 vẫn có lỗ hổng PXH chốt xong PXK HRM còn ở 7 ⇒ kế toán Không duyệt ⇒ nhập lại/xuất lại ⇒ xuất + hạch toán 2 lần (ERP chốt PXH thì PXK → 1).
+- [x] Playwright :3060/:8060 (đã tắt): contracts-promotion 13/13, quotations-promotion-tab 7/7, bộ contracts-* chỉ còn lỗi có sẵn; sửa 3 lỗi FE (tích ô, popup tràn, cột ĐVT).
+
+### Checkpoint — 2026-11-25
+Vừa hoàn thành: Phase 38 code đủ 3 repo (worktree wt-hd-khuyen-mai, nhánh gop_db-hd-khuyen-mai: hrm-api / hrm-client / TanPhatDev), review từng task + review cuối + Playwright. 3 migration 2026_11_25_00000{1,2,3} đã chạy rehearsal (batch 490–492).
+Đang làm dở: —
+Bước tiếp theo: user báo commit + merge vào gop_db-xuat-hang-cha-con; deploy hrm_crm chạy 3 migration. K3 (nhánh gop_db-ctkm-cong-ty-dang-chon) vẫn chưa commit.
+Blocked:
+
+### 25/11/2026 — ĐÃ COMMIT + MERGE + PUSH + DEPLOY hrm_crm (Phase 38)
+- Commit nhánh gop_db-hd-khuyen-mai: api `b768eaf53` · client `9cb5c6d91` · ERP TanPhatDev `0abb5d384b` (ERP CHỈ commit, chưa merge/deploy — dặn thủ kho không lập PXK loại 22 trên ERP tới khi ERP cập nhật).
+- Merge --no-ff vào gop_db-xuat-hang-cha-con (wt-hop-dong-ban): api `e68e8882a` · client `9acfa0381`, đã push (user tự push).
+- hrm_crm: kéo từ dd671bde2/0a9da156c; chạy lẻ 4 migration `2026_11_24_000001_add_delivery_address_to_hrm_contracts` (A2 24/11, user duyệt thêm) + `2026_11_25_00000{1,2,3}`; còn 0 chờ; catalog-sync 0 thay đổi; route:cache; queue:restart; client build Node 14 BUILD_EXIT=0, pm2 reload; https://hrm-crm.eteksofts.com 200, API picker 401 (route có).
+- Còn: ERP chưa lên môi trường nào; lỗ hổng Không duyệt PXK loại 15/20/21 (ngoài luồng).
+
+## Thanh lý chỉ người lập (27/11/2026)
+
+User chốt: chỉ NGƯỜI LẬP hợp đồng mới được thanh lý (vẫn cần quyền "Thanh lý hợp đồng"). Lý do: dev hrm-crm user 34 (có quyền, khác phòng) thanh lý được HĐ id 7 của NV 13.
+Nhánh `gop_db-thanh-ly-nguoi-lap` (worktree `websites/wt-thanh-ly-nguoi-lap`, cả api + client) — CHƯA commit, chờ user báo merge.
+
+- [x] BE `ContractService::liquidate` chặn người không lập (Exception 403 "Chỉ người lập hợp đồng mới được thanh lý.") + `canLiquidate()` (người lập + quyền + Có hiệu lực)
+- [x] BE cờ `is_can_liquidate`: `ContractResource` thêm điều kiện người lập; `DetailContractResource` trả cờ (trước đây chi tiết không có)
+- [x] FE `pages/assign/contracts/_id/index.vue` `canLiquidate` đọc cờ BE (bỏ tự kiểm quyền); danh sách + chờ duyệt đã dùng cờ sẵn
+- [x] PHPUnit `ContractLiquidateCreatorTest` (2 ca) + chạy lại 38 bộ Contract* (36 OK; HthtStepFlow/ProfitAnalysis lỗi Y HỆT trên origin/gop_db — có sẵn)
+- [x] e2e: `contracts-dong-nhat-bg` thêm TL-1, DN-C8 + KM-8 (`contracts-promotion`) mock cờ `is_can_liquidate` thay cho skip; 13/13 + 13/13 + pending-approval 10/10; approval-flow: F12 lỗi tab "Hỗ trợ hạch toán" (không liên quan), F4/F21 chập chờn khi chạy cả bộ, chạy riêng qua
+- [x] Playwright tay (rehearsal, HĐ 10502): user 13 thấy nút ở chi tiết + icon ở danh sách; user 34 không thấy, gọi API → 403
+
+---
+
+# Phase 40 — Phụ lục hợp đồng (PLBS + PLG) — Implementation Plan (28/11/2026, CHƯA CODE)
+
+> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development (khuyên dùng) hoặc superpowers:executing-plans. Bước dùng checkbox `- [x]`.
+
+**Goal:** Lập, duyệt, in, xem PLBS (từ báo giá mới) và PLG (giảm phần chưa thực hiện) cho HĐ bán HRM. PLG có hiệu lực làm giảm phần còn phải thực hiện của chứng từ cha để HĐ thanh lý được.
+
+**Architecture:** Phụ lục là dòng `hrm_contracts` với `type` 2/3 + `parent_contract_id` + `root_contract_id`. PLBS dùng lại toàn bộ luồng HĐ (lập từ báo giá, dòng hàng, duyệt, in, YCXH, HTHT), rẽ nhánh theo `type`. PLG lưu dòng giảm ở bảng mới `hrm_contract_annex_decreases`, chỉ ghi vào cha (`decreased_qty`, `is_decreased`, `shipping_decreased`) lúc Có hiệu lực. Giá trị HĐ sau phụ lục tính động. Mọi nơi đọc `hrm_contracts` xếp 3 nhóm theo bảng kiểm `phase40-bang-kiem-noi-doc-hrm-contracts.md`.
+
+**Tech Stack:** Laravel 8 / PHP 7.4 (hrm-api, module Assign) · Nuxt 2 / Vue 2 (hrm-client) · PHPUnit · Playwright · ERP TanPhatDev (Laravel) cho các file đọc HĐ HRM.
+
+**Spec:** `design-phase40-phu-luc.md` (duyệt 28/11). Bảng kiểm nơi đọc: `phase40-bang-kiem-noi-doc-hrm-contracts.md` (133 file: hrm-api 115, ERP 18 — 9 file ERP tham chiếu trực tiếp).
+
+## Global Constraints
+- **Chưa có lệnh code.** Trước khi code hỏi riêng: repo · nhánh · file · migration · DB. Repo ERP hỏi phép riêng (Task 40.19).
+- Nhánh dự kiến: hrm-api + hrm-client `gop_db-phu-luc-hd` tách `origin/gop_db`, worktree `websites/wt-phu-luc-hd/`; ERP nhánh riêng tách `origin/gop_db`. Không dùng stash, không tự merge/push/deploy.
+- Hằng loại trên `Contract`: `TYPE_CONTRACT = 1`, `TYPE_PLBS = 2`, `TYPE_PLG = 3`. Scope tường minh `scopeOnlyContracts($q)` (`type = 1`), `scopeAnnexes($q)` (`type in (2,3)`). **KHÔNG global scope.**
+- Mã: PLBS `{mã HĐ gốc}_PLBS{n}`, PLG `{mã cha}_PLG{n}`; `n` = max `annex_seq` cùng họ của cha + 1, sinh trong transaction có `lockForUpdate()` dòng cha.
+- Phụ lục chỉ có **dòng cha** (user 28/11): form/in/giá trị/PLG chỉ dòng `parent_id IS NULL`. Dòng con PLBS vẫn chép từ báo giá (xuất/lắp nội bộ) nhưng ẩn ở phụ lục; dòng con không bao giờ ghi `decreased_qty`.
+- Trạng thái phụ lục chỉ: 3 · 13 · 2 · 14 · 15 · 16 · 17 · 6 · 18. **17 ⇒ 6 ngay trong request xác nhận KH ký.** Phụ lục "chưa kết thúc" = `[3,13,2,14,15,16,17]`.
+- Giá trị sau phụ lục = `root.total_after_vat + Σ PLBS(6).total_after_vat − Σ PLG(6).total_after_vat`. PLG lưu `total_after_vat` = **số dương** tiền giảm. Không có cột ghi đè kiểu `payed_cost`.
+- Giới hạn giảm: `qty_needed − decreased_qty − đã xuất − đang chờ xuất − Σ qty ở PLG khác chưa kết thúc cùng dòng`; kiểm ở lưu, gửi duyệt, chuyển Có hiệu lực; `qty > 0`, SL lẻ được; ≥ 1 dòng giảm.
+- Thu tiền / công nợ dồn HĐ gốc (Q7). Báo giá PLBS: cùng `project_id`, cùng khách, cùng người lập với HĐ gốc; trúng thầu, VNĐ, chưa lập HĐ/PL (Q6).
+- **Quyết của plan (mục 10 design):** PLG **miễn** điều kiện chuyển BGĐ VII (vượt giá trị) và IX (công nợ), chỉ xét VI (TP không đủ quyền duyệt). PLBS xét đủ như HĐ trên **giá trị của chính PLBS**. Route: PLBS dùng route HĐ (`/assign/contracts/...`), PLG + danh sách dùng `/assign/contract-annexes/...`. Form PLBS = trang HĐ hiện có ở chế độ phụ lục.
+- Không thêm mã quyền: dùng lại mã HĐ (`sale.hop_dong_du_an_tkt.view` 4 cấp, 3 mã duyệt TP/Pháp chế/BGĐ, "Xem hợp đồng ẩn giá").
+- Thông báo `[HDB]` theo `notification-convention`, tên đối tượng = mã phụ lục; link PLBS `/assign/contracts/{id}`, PLG `/assign/contract-annexes/decrease/{id}`.
+- FE theo skill: list-page, form-validate (báo đỏ dưới ô, giữ số user gõ), modal-popup, button-convention, unsaved-changes, print-page, V2Base*. Playwright đo DOM + chạy lại toàn bộ spec màn HĐ trước khi báo xong.
+- **Không commit từng task** (memory: user tự báo commit) — tiến độ ghi ledger SDD + đánh `[x]` ở đây.
+- Migration chạy lẻ `--path`, chỉ 4 bản đã nêu (40.1 ×3, 40.11 ×1), DB đích hỏi trước (dự kiến rehearsal `hrm_erp_rbac_rehearsal` để test).
+- Lệnh test BE (từ worktree): `cd hrm-api && DB_DATABASE=hrm_erp_rbac_rehearsal DB_DATABASE_SECOND=hrm_erp_rbac_rehearsal DB_DATABASE_TPE=hrm_erp_rbac_rehearsal vendor/bin/phpunit Modules/Assign/Tests/Feature/<File>.php`. Khuôn test: `ContractHthtStepFlowTest` (DatabaseTransactions, user 13, `DB::table('hrm_contracts')->insertGetId`). `ContractHthtStepFlowTest` + `ContractProfitAnalysisTest` đã lỗi sẵn trên origin/gop_db — không tính là hồi quy.
+
+## Review Focus
+1. Phụ lục lọt nhóm 1: danh sách HĐ, picker thu tiền/ĐNTT/ĐC công nợ/khai báo đầu kỳ, meeting, 3 lượt quét `ActivateSignedContractsCommand`, `warnExpiringContracts`, cảnh báo thu tiền/giao hàng ⇒ test 40.3.
+2. Hai PLG chờ duyệt cùng giảm 1 dòng vượt phần còn lại; YCXH lập xen giữa lúc PLG đang duyệt ⇒ test 40.4 + 40.6.
+3. Dòng cha có con đã lắp/đã chiếm: giảm cha vượt `sharedParentRemaining`; phần con còn xuất phải co theo cha ⇒ test 40.4.
+4. PLBS nháp / Không duyệt không đổi giá trị HĐ; YCXH PLBS hạch toán về HĐ gốc; lịch thu HĐ gốc tính theo giá trị sau phụ lục ⇒ test 40.2 + 40.9.
+5. Xoá PLBS trả báo giá về Trúng thầu và lập lại được (UNIQUE `quotation_id`); ẩn giá không lộ giá ở danh sách/chi tiết/in phụ lục ⇒ test 40.8 + 40.11 + 40.12.
+
+---
+
+## Phần A — Nền (hrm-api)
+
+### Task 40.1 — DB + entity + mã phụ lục
+**Files:**
+- Create `database/migrations/2026_11_28_000001_add_annex_columns_to_hrm_contracts.php`: `type` tinyint NOT NULL default 1 index · `parent_contract_id`, `root_contract_id` bigint nullable index · `annex_seq` int nullable · `value_before_adjustment`, `value_after_adjustment` decimal(20,2) nullable · `shipping_decreased` decimal(20,2) default 0.
+- Create `database/migrations/2026_11_28_000002_create_hrm_contract_annex_decreases_table.php`: cột design 6.2 + `created_by`/`updated_by` + timestamps; index `annex_id`, `(target_type, target_id)`.
+- Create `database/migrations/2026_11_28_000003_add_decrease_columns_to_hrm_contract_lines.php`: `hrm_contract_product_prices.decreased_qty` double default 0 · `hrm_contract_promotion_gifts.decreased_qty` decimal(12,2) default 0 · `hrm_contract_service_items.is_decreased` boolean default 0.
+- Create `Modules/Assign/Entities/Contract/ContractAnnexDecrease.php` (extends BaseModel, `snapshot` cast array).
+- Modify `Modules/Assign/Entities/Contract/Contract.php` (kể cả `getNextCode` l.297 đếm chỉ `onlyContracts()`).
+- Test `Modules/Assign/Tests/Feature/ContractAnnexModelTest.php`.
+
+**Interfaces (Produces):** `Contract::TYPE_*`; `scopeOnlyContracts`, `scopeAnnexes`; quan hệ `parent()`, `root()`, `annexes()` (hasMany `parent_contract_id`), `annexDecreases()` (hasMany `annex_id`); `isAnnex(): bool`, `isPlbs(): bool`, `isPlg(): bool`, `rootId(): int` (= `root_contract_id ?: id`); `const ANNEX_OPEN_STATUSES = [3,13,2,14,15,16,17]`; `static nextAnnexCode(Contract $parent, int $type): array` → `['code' => string, 'annex_seq' => int]` (gọi trong transaction đã khoá cha).
+
+- [x] Test `test_next_annex_code_plbs_and_plg`: cha `HĐ_X_01` có PLBS seq 1, 2 ⇒ PLBS mới `HĐ_X_01_PLBS3` seq 3; PLBS `HĐ_X_01_PLBS2` lập PLG đầu ⇒ `HĐ_X_01_PLBS2_PLG1`; PLG trên HĐ gốc và PLG trên PLBS đánh số độc lập.
+- [x] Test `test_only_contracts_scope_excludes_annexes`: thêm 1 HĐ + 1 PLBS + 1 PLG ⇒ `Contract::onlyContracts()->count()` tăng đúng 1.
+- [x] Test `test_get_next_code_counts_only_contracts`: có PLBS mã chứa prefix HĐ ⇒ STT `getNextCode` không nhảy.
+- [x] Chạy test ⇒ FAIL. Viết migration + entity. Chạy 3 migration lẻ `--path` (sau khi được phép). Chạy test ⇒ PASS → ghi ledger (không commit — user tự báo).
+
+### Task 40.2 — Giá trị sau phụ lục
+**Files:** Create `Modules/Assign/Services/ContractAnnexValueService.php`. Modify `Contract.php` (accessor). Test `ContractAnnexValueServiceTest.php`.
+**Interfaces:** `valueAfterAnnexes(Contract $root): float`; `valueBefore(Contract $annex): float` = giá trị gốc + các phụ lục Có hiệu lực **trước** phụ lục này (theo `effective_date`, rồi id) — vá L1; `snapshotOnActivate(Contract $annex): void` ghi `value_before_adjustment`/`value_after_adjustment`. Accessor `value_after_annexes`; ở danh sách dùng `withSum` có điều kiện, không gọi từng dòng.
+- [x] Test `test_draft_and_rejected_annex_do_not_change_value`: root 100tr; PLBS 20tr status 3; PLG 5tr status 13 ⇒ 100tr.
+- [x] Test `test_effective_annexes_add_and_subtract`: PLBS 20tr (6), PLG 5tr (6) ⇒ 115tr; thêm PLG trên PLBS 2tr (6) ⇒ 113tr.
+- [x] Test `test_value_before_counts_earlier_plg`: PLG1 5tr Có hiệu lực trước ⇒ `valueBefore(PLG2)` = 95tr.
+- [x] FAIL → implement → PASS → ghi ledger (không commit — user tự báo).
+
+### Task 40.3 — Chặn lọt nhóm 1 + lệnh lịch
+**Files:** mọi dòng nhóm 1 trong bảng kiểm (28 file hrm-api), tối thiểu:
+- `ContractController`: index / `scopedContractQuery`, for-meeting, export, pending-approval (chỉ HĐ; phụ lục có danh sách riêng 40.12).
+- `ContractService`: `warnExpiringContracts`, quét `EXPIRABLE_STATUSES`, đếm chờ duyệt.
+- `app/Console/Commands/Assign/ActivateSignedContractsCommand.php`: cả 3 lượt quét.
+- `ContractDeliveryPlanService` (cảnh báo giao hàng), `ContractPaymentScheduleService::warn` (l.287).
+- Picker HĐ ở Finance: BillIncomeRequest / BillPaymentRequest / BillAdjustDept / khai báo công nợ đầu kỳ; `RevenueStandardContractPicker`.
+- Ghi cột "Đã xử lý" vào bảng kiểm khi xong từng file.
+- Test `ContractAnnexNoLeakTest.php`.
+
+- [x] Mỗi điểm nhóm 1 một ca `test_<chỗ>_excludes_annexes` (danh sách HĐ, for-meeting, picker thu tiền, picker ĐC công nợ, picker khai báo đầu kỳ, pending-approval HĐ): HĐ + PLBS + PLG cùng KH/người lập ⇒ id phụ lục không có trong kết quả.
+- [x] Test `test_activate_command_skips_annexes`: PLBS status 17 + HĐ status 17 ⇒ lệnh chỉ đổi HĐ; PLBS 6 có YCXH ⇒ không `markInProgress`; PLBS có `execution_end_date` quá hạn ⇒ không `expire`.
+- [x] Test `test_warn_expiring_skips_annexes`.
+- [x] FAIL → thêm `onlyContracts()` tại chỗ → PASS → ghi ledger (không commit — user tự báo).
+
+## Phần B — PLG (hrm-api)
+
+### Task 40.4 — Giới hạn giảm
+**Files:** Create `Modules/Assign/Services/ContractAnnexDecreaseLimitService.php`. Modify `ProductExportRequestService::contractRemainingByLine` (l.1154) và `sharedParentRemaining` (l.1239): SL cha hiệu lực = `qty_needed − decreased_qty`; con = `min(SL con, (SL cha hiệu lực − lập tay) × định mức) − đã yêu cầu`. Modify `ContractPromotionService::remainingGifts` (l.362): trừ `decreased_qty`. Test `ContractAnnexDecreaseLimitTest.php`.
+**Interfaces:**
+- `limits(Contract $parent, ?int $excludeAnnexId = null): array` → `['product' => [lineId => float], 'gift' => [giftId => float], 'service' => [itemId => bool], 'shipping' => float]`.
+  - Hàng: chỉ dòng `parent_id IS NULL`; = `remaining_qty` của `contractRemainingByLine` − Σ PLG mở khác.
+  - Quà: `take_qty − decreased_qty − exported − đang xuất − Σ PLG mở khác`.
+  - Dịch vụ/chi phí: chọn được khi `exported = 0 AND is_decreased = 0` và không thuộc PLG mở khác.
+  - Vận chuyển: phí vận chuyển của cha − `shipping_decreased` − Σ PLG mở khác. Implementer tìm cờ "đã hạch toán vận chuyển"; không có ⇒ ghi Ruling vào ledger.
+- `assertWithin(Contract $parent, array $rows, ?int $excludeAnnexId): void` ném `ValidationException`: key `decreases.{i}.qty` câu "Vượt số lượng còn giảm được (còn {x})."; key `decreases.{i}.target_id` câu "Khoản đã hạch toán, không giảm được." hoặc "Chỉ giảm được hàng cấp cha.".
+
+- [x] Test `test_limit_subtracts_exported_pending_and_open_plg`: dòng 10, đã xuất 3, YCXH mở 2, PLG khác status 2 giảm 1 ⇒ còn 4; PLG đó status 13 ⇒ vẫn giữ (còn 4); status 18 ⇒ còn 5.
+- [x] Test `test_child_lines_not_decreasable_and_follow_parent`: dòng con trong payload ⇒ 422; cha 4 bộ, định mức con 2, đã lắp 1 bộ ⇒ cha giảm tối đa 3; sau `decreased_qty = 3` ⇒ dòng con còn xuất ≤ 2 trong `contractRemainingByLine`.
+- [x] Test `test_gift_limit_and_liquidate_unblocked_after_decrease`: quà tặng 5, đã xuất 2 ⇒ giảm tối đa 3; `decreased_qty = 3` ⇒ `liquidateBlockMessage` trả null.
+- [x] Test `test_fractional_qty_allowed_zero_rejected`: 0.5 qua; 0 ⇒ 422.
+- [x] FAIL → implement → PASS → chạy lại `ProductExportRequest*Test`, `ContractPromotion*Test` xanh → ghi ledger (không commit — user tự báo).
+
+### Task 40.5 — API PLG (tạo / sửa / xoá / xem)
+**Files:** Create `Modules/Assign/Services/ContractAnnexService.php`, `Modules/Assign/Http/Controllers/Api/V1/ContractAnnexController.php`, `Modules/Assign/Http/Requests/ContractAnnex/DecreaseAnnexRequest.php` (chỉ `rules()`), `Modules/Assign/Transformers/ContractAnnexDecreaseResource.php`. Modify `Modules/Assign/Routes/api.php` (route tĩnh đặt trước `/{id}`). Test `ContractAnnexDecreaseApiTest.php`.
+**Routes:** `GET /assign/contracts/{id}/annex-decrease-form` (dòng cha + giới hạn) · `POST /assign/contracts/{id}/annexes/decrease` · `GET /assign/contract-annexes/decrease/{id}` · `PUT /assign/contract-annexes/decrease/{id}` (middleware `contractEditable`) · `DELETE /assign/contract-annexes/{id}` (cả PLBS).
+**Interfaces:**
+- `ContractAnnexService::assertCanCreateAnnex(Contract $parent, int $type): void`: người gọi = `parent.created_by` (403); cha status ∈ `EXPORTABLE_STATUSES`; PLBS cần cha `type = 1`; PLG cần cha `type ∈ (1,2)` (422). Gọi ở form, lưu, gửi duyệt, kích hoạt.
+- `createDecrease(Contract $parent, array $data): Contract`: chép khách/người ký từ cha, `root_contract_id = parent.rootId()`, mã theo 40.1, dòng giảm có `snapshot`, `total_after_vat` dương theo đúng công thức dòng của `ContractService::recomputeTotals` (quà = 0).
+- `updateDecrease(Contract $annex, array $data): Contract`; `destroyAnnex(Contract $annex): void`.
+
+- [x] Test `test_only_creator_and_exportable_parent`: người khác ⇒ 403; cha status 3 ⇒ 422; cha là PLG ⇒ 422.
+- [x] Test `test_create_decrease_saves_rows_and_total`: 2 dòng hàng + 1 quà + 1 DV + vận chuyển ⇒ 5 dòng giảm, `total_after_vat` = tổng tiền dương, cha chưa đổi `decreased_qty`.
+- [x] Test `test_requires_at_least_one_row` (cả tạo và sửa).
+- [x] Test `test_update_and_delete_only_editable`: status 2 ⇒ sửa/xoá bị chặn.
+- [x] FAIL → implement → PASS → ghi ledger (không commit — user tự báo).
+
+### Task 40.6 — Phụ lục trong luồng duyệt + hiệu ứng Có hiệu lực
+**Files:** Modify `ContractService` (submit l.1004, approve l.1064, bgdReasons l.1320, confirmCustomerSigned l.1484, activateIfEffective l.1511), `ContractController::approve` (l.1300: PLG không ghi HTHT), `ContractNotificationService` (link theo loại), `ContractHistory::ACTION_LABELS` (thêm `annex_activated`). Thêm `ContractAnnexService::onActivated(Contract $annex): void`. Test `ContractAnnexApprovalFlowTest.php`.
+- Gửi duyệt PLG: bỏ các kiểm chỉ của HĐ (implements, execution terms, delivery plan, payment schedule, discount allocation, promotion submit); giữ `printTemplateErrors`; gọi lại `assertCanCreateAnnex` + `assertWithin`. PLBS: giữ kiểm như HĐ trừ execution terms/implements.
+- `bgdReasons`: PLG chỉ VI; PLBS đủ các lý do, giá trị = chính PLBS.
+- `confirmCustomerSigned` với phụ lục: 17 rồi **6 ngay** (`effective_date` = ngày ký), cùng transaction gọi `onActivated`:
+  - PLG: `lockForUpdate` dòng cha, `assertWithin` lần 3 (vượt ⇒ 422, rollback, giữ 16), ghi `decreased_qty` / `is_decreased` / `shipping_decreased`.
+  - Cả hai: `snapshotOnActivate`; ghi lịch sử lên **HĐ gốc** action `annex_activated`, meta `{annex_id, code}`.
+
+- [x] Test `test_plg_full_flow_tp_to_effective`: gửi → TP duyệt → Chờ KH ký → xác nhận ký ⇒ status 6, cha `decreased_qty` đúng, root có history `annex_activated`, thông báo link `/assign/contract-annexes/decrease/{id}`.
+- [x] Test `test_activation_rechecks_limit`: lúc Chờ KH ký có YCXH xuất hết dòng ⇒ xác nhận ký 422, status vẫn 16, cha không đổi.
+- [x] Test `test_reject_keeps_reason_in_history`: Không duyệt lý do "abc" ⇒ history note "abc".
+- [x] Test `test_plg_exempt_over_value_and_debt`: phòng `max_value_contract_mode = 1`, hạn mức nhỏ hơn giá trị PLG; KH vượt nợ ⇒ `bgdReasons(PLG)` không có VII/IX.
+- [x] Test `test_plbs_bgd_uses_own_value`: HĐ gốc vượt hạn mức, PLBS nhỏ ⇒ không có VII.
+- [x] FAIL → implement → PASS → chạy lại `ContractApproval*Test`, `ContractBgd*Test` → ghi ledger (không commit — user tự báo).
+
+### Task 40.7 — Ảnh hưởng HĐ gốc
+**Files:** Modify `ContractService::liquidate` (l.1752), `cancelApprove` (l.1269), `close` (l.1292); `ContractPromotionService::liquidateBlockMessage` (l.426) + `giftRows` (gom quà của PLBS Có hiệu lực cùng root); `ContractExportProgressService` (tab Xuất hàng gồm dòng PLBS, nhóm theo phụ lục, cột SL sau giảm). Test `ContractAnnexParentEffectsTest.php`.
+- [x] Test `test_liquidate_blocked_by_open_annex`: PLG status 2 ⇒ 422, câu nêu mã PLG; PLG status 18 ⇒ không chặn.
+- [x] Test `test_liquidate_counts_plbs_gifts`: quà PLBS chưa xuất ⇒ chặn; PLG giảm hết quà đó (6) ⇒ thanh lý được.
+- [x] Test `test_cancel_or_close_root_blocked_when_effective_annex`.
+- [x] Test `test_close_root_closes_open_annexes`: Đóng HĐ gốc hợp lệ ⇒ phụ lục chưa kết thúc chuyển 18 + history.
+- [x] Test `test_export_progress_includes_plbs_lines_and_effective_qty`.
+- [x] FAIL → implement → PASS → ghi ledger (không commit — user tự báo).
+
+## Phần C — PLBS (hrm-api)
+
+### Task 40.8 — Lập / sửa / xoá PLBS từ báo giá
+**Files:** Modify `ContractService::createFromQuotation` (l.143) nhận `?Contract $parent`; `ContractController::store` (l.1175) nhận `parent_contract_id`; `selectableQuotations` (l.862) thêm `?parent_contract_id` ⇒ lọc `customer_id`, `project_id`, `created_by` theo root; `ContractStoreRequest` (`parent_contract_id` nullable, exists); `destroy` (l.116): xoá PLBS ⇒ báo giá về Trúng thầu. `Quotation::contract()` giữ hasOne theo `quotation_id` (PLBS cũng chiếm báo giá). Thêm `ContractAnnexService::inheritFromRoot(Contract $plbs, Contract $root): void` đè cột Bên A/B, người ký, chức danh, tài khoản (danh sách cột theo ERP 01 §2.4, đối chiếu cột HRM). Test `ContractAnnexSupplementTest.php`.
+- PLBS: `type = 2`, `parent_contract_id = root_contract_id = id HĐ gốc`, mã theo 40.1, bỏ implements/execution terms, vẫn chép dòng con.
+- [x] Test `test_quotation_must_match_root`: khác khách / khác dự án / khác người lập / chưa trúng thầu / ngoại tệ ⇒ 422 từng câu; picker không trả báo giá khác dự án.
+- [x] Test `test_fe_party_fields_overridden`: payload gửi người ký khác ⇒ lưu theo HĐ gốc.
+- [x] Test `test_parent_must_be_contract_type1`: cha là PLBS ⇒ 422.
+- [x] Test `test_delete_plbs_frees_quotation`: xoá ⇒ báo giá Trúng thầu; lập lại PLBS từ báo giá đó được.
+- [x] Test `test_plbs_value_counts_parent_lines_only`: giá trị PLBS = tổng dòng cha (khớp `recomputeTotals` của HĐ).
+- [x] FAIL → implement → PASS → chạy lại `ContractCreate*Test` liên quan → ghi ledger (không commit — user tự báo).
+
+### Task 40.9 — PLBS hạ nguồn: YCXH, hạch toán về gốc, HTHT, thu tiền
+**Files:** nhóm 3 + nhóm 2 trong bảng kiểm, tối thiểu:
+- `ProductExportRequestPickerService::hrmContracts` (l.168): `type in (1,2)`; với `type = 2` điều kiện thời hạn xét trên HĐ gốc; không có PLG. `assertContractCanExport` (l.1292), `Contract::getCanExportAttribute` tương ứng.
+- `ProductExportPostingService`, `WarehouseExportService` và mọi chỗ ghi `account_details.contractable_id` ⇒ `rootId()`.
+- `ContractSupportAccountingService`: PLBS kế thừa phòng thực hiện, quy chế đã duyệt, TNDN của HTHT HĐ gốc.
+- `ContractPaymentScheduleService`: summary / submitErrors / warn của HĐ gốc dùng `valueAfterAnnexes`; PLBS không tính "đã thu", không cảnh báo.
+- `DebtLimitService`: gộp theo gốc.
+- Test `ContractAnnexDownstreamTest.php`.
+
+- [x] Test `test_picker_lists_effective_plbs_not_plg`.
+- [x] Test `test_plbs_export_posting_goes_to_root`: hạch toán PXK của YCXH PLBS ⇒ `account_details.contractable_id = root.id`.
+- [x] Test `test_root_schedule_uses_value_after_annexes`: root 100tr lịch 50%/50%, PLBS 20tr Có hiệu lực ⇒ đợt 1 phải thu 60tr; PLBS nháp ⇒ 50tr.
+- [x] Test `test_plbs_htht_inherits_root_departments_and_regulation`.
+- [x] Test `test_payment_warn_skips_plbs`.
+- [x] FAIL → implement → PASS → chạy lại `DebtLimitServiceTest`, `ContractPaymentSchedule*Test`, `ProductExportRequest*Test` → ghi ledger (không commit — user tự báo).
+
+## Phần D — Báo cáo (hrm-api)
+
+### Task 40.10 — Nhóm 2 + trừ doanh số PLG
+**Files:** các dòng nhóm 2 còn lại trong bảng kiểm, tối thiểu `MonitorContractImplement/Sources/HrmContractSource`, `RevenueStandardContract/HrmContractSource`, BGNT, SL đã giao, lắp đặt, `BillIncomeReportLookupService`, `SaleByProductReportService`. Chốt từng dòng "?" của bảng kiểm, ghi Ruling. Test `ContractAnnexReportsTest.php`.
+- PLBS gom về HĐ gốc. PLG ra dòng âm theo SL/tiền đã giảm, **kỳ = ngày Có hiệu lực của PLG**; kỳ cũ không đổi.
+- [x] Test `test_monitor_rolls_plbs_into_root`.
+- [x] Test `test_revenue_plg_negative_in_effective_period`: PLG Có hiệu lực tháng 12 ⇒ tháng 11 không đổi; tháng 12 có dòng âm đúng tiền.
+- [x] FAIL → implement → PASS → ghi ledger (không commit — user tự báo).
+
+## Phần E — In (hrm-api)
+
+### Task 40.11 — Mẫu in phụ lục
+**Files:** Modify `Modules/Human/Entities/PrintTemplateVariable.php`: sub_type `SALE_CONTRACT_PLBS = 'sale_contract_plbs'`, `SALE_CONTRACT_PLG = 'sale_contract_plg'`; biến `SO_PHU_LUC`, `SO_HOP_DONG_GOC`, `NGAY_KY_HOP_DONG_GOC`, `GIA_TRI_TRUOC_DIEU_CHINH`, `GIA_TRI_SAU_DIEU_CHINH`, `CHI_TIET`. Modify `ContractPrintService` (mode `annex`: PLBS bảng hàng chỉ dòng cha; PLG bảng gồm hàng, quà, DV/chi phí, vận chuyển), `resolveTemplateFields` (mẫu mặc định theo loại KH cá nhân / tổ chức), gate phạm vi xem trên `print-data`. Create `database/migrations/2026_11_28_000004_seed_annex_print_templates.php`: chèn mẫu từ ERP 97 (PLBS), 91 (PLG tổ chức), 96 (PLG cá nhân) nếu chưa có — implementer đối chiếu cấu trúc `print_templates` trước và liệt kê cột trong báo cáo task. Test `ContractAnnexPrintTest.php`.
+- [x] Test `test_plbs_print_has_annex_vars_and_parent_lines_only`.
+- [x] Test `test_plg_print_lists_all_decrease_kinds`.
+- [x] Test `test_print_data_forbidden_outside_view_scope`.
+- [x] Test `test_hide_price_print_has_no_prices`.
+- [x] FAIL → implement → PASS → ghi ledger (không commit — user tự báo).
+
+## Phần F — API danh sách (hrm-api)
+
+### Task 40.12 — Danh sách phụ lục + cờ trên HĐ
+**Files:** `ContractAnnexController@index/filterOptions/exportRows` (`GET /assign/contract-annexes`, `/filter-options`, `/export-rows` theo list-page 14c), `ContractAnnexResource`. Modify `DetailContractResource` + `ContractResource`: `type`, `type_text`, `parent_contract_id`/`_code`, `root_contract_id`/`_code`, `value_after_annexes`, `annexes` (ở chi tiết: mã, loại, giá trị, trạng thái, link), `is_can_create_plbs`, `is_can_create_plg`. Phạm vi xem dùng lại logic `scopedContractQuery` (4 cấp + của mình, ẩn Đang tạo của người khác, ẩn giá). Test `ContractAnnexListTest.php`.
+- [x] Test 4 cấp phạm vi + không quyền + ẩn giá (giá trị trả null).
+- [x] Test `test_flags_follow_create_rules`: cờ = kết quả `assertCanCreateAnnex`.
+- [x] Test `test_list_no_n_plus_one`: số query với 20 dòng ≤ số query với 2 dòng + hằng số.
+- [x] FAIL → implement → PASS → ghi ledger (không commit — user tự báo).
+
+## Phần G — FE (hrm-client)
+
+### Task 40.13 — Menu + màn danh sách
+**Files:** Modify `components/subsystem-menu/sale-hub.js` l.54-59: thay placeholder "Phụ lục bổ sung" / "Phụ lục giảm" của HĐ bán bằng `{ n: 'Phụ lục hợp đồng', link: '/assign/contract-annexes', codes: ['sale.hop_dong_du_an_tkt.view'] }`. Create `pages/assign/contract-annexes/index.vue` (khuôn `pages/assign/contracts/index.vue`: cột/lọc theo design 7.8, badge do BE trả, ⋮ khớp chi tiết, xuất Excel `utils/export/listExportFile.js`; bấm mã ⇒ PLBS `/assign/contracts/{id}`, PLG `/assign/contract-annexes/decrease/{id}`). Modify `utils/contract-link.js`. e2e `e2e/tests/assign/contract-annexes-list.spec.ts`.
+- [x] Viết e2e (FAIL) → code → Playwright đo DOM (số cột, nút cách 12px, placeholder) → e2e PASS → ghi ledger (không commit — user tự báo).
+
+### Task 40.14 — Tab "Phụ lục" + lối lập
+**Files:** Modify `pages/assign/contracts/_id/index.vue` (`tabs()` l.1217 thêm `{ key: 'annex', label: 'Phụ lục' }`, khối nội dung gần l.649; nút "Lập phụ lục bổ sung" / "Lập phụ lục giảm" theo cờ BE, ẩn khi false); `pages/assign/contracts/index.vue` (⋮ "Lập phụ lục giảm" theo `is_can_create_plg`). Create `pages/assign/contracts/components/ContractAnnexTab.vue`. e2e `contract-annexes-tab.spec.ts`.
+- [x] e2e: HĐ Có hiệu lực của mình thấy 2 nút; HĐ người khác / Đang tạo không thấy; chi tiết PLBS chỉ thấy "Lập phụ lục giảm" → code → PASS → ghi ledger (không commit — user tự báo).
+
+### Task 40.15 — PLBS trên form / chi tiết HĐ
+**Files:**
+- `pages/assign/contracts/_id/edit.vue`: `isAnnexMode` = `item.type === 2 || $route.query.parent_contract_id`; tạo PLBS qua `/assign/contracts/create?parent_contract_id=X`; khối Các bên ký kết chỉ đọc; ẩn tab `impl`; ẩn dòng con trong bảng hàng; Diễn giải cho mọi loại KH; payload thêm `parent_contract_id`.
+- `pages/assign/contracts/_id/index.vue`: tiêu đề `Chi tiết phụ lục: {mã}`; ẩn `impl`; dòng "HĐ gốc" bấm được; nút khớp danh sách phụ lục.
+- `pages/assign/contracts/components/ContractQuotationSearchModal.vue`: prop `parentContractId`.
+- e2e `contract-annexes-supplement.spec.ts`.
+- [x] e2e: lập PLBS từ tab → picker chỉ báo giá cùng dự án → Lưu nháp → Gửi duyệt → (API) duyệt + ký ⇒ Có hiệu lực, giá trị HĐ gốc tăng; rời form chưa lưu có cảnh báo; 422 báo đồng thời dưới ô → code → PASS → ghi ledger (không commit — user tự báo).
+
+### Task 40.16 — Màn PLG
+**Files:** Create `pages/assign/contract-annexes/decrease/create.vue` (query `parent_id`), `pages/assign/contract-annexes/decrease/_id/index.vue`, `pages/assign/contract-annexes/decrease/_id/edit.vue`, `pages/assign/contract-annexes/components/DecreaseAnnexForm.vue`:
+- Tab Hàng hoá · Quà KM · Dịch vụ & Chi phí · Vận chuyển (ẩn khi giới hạn = 0) · Mẫu in · Đính kèm; cột "Còn giảm được" lấy từ API; nhập vượt báo đỏ dưới ô, giữ số user gõ; bảng tổng "Theo phụ lục giảm" + "Giá trị HĐ sau điều chỉnh".
+- Footer `V2Footer`; dùng lại `ContractSubmitModal`, `ContractCustomerSignedModal`, `REASON_MODES`.
+- e2e `contract-annexes-decrease.spec.ts`.
+- [x] e2e: giảm hàng + quà + DV ⇒ đủ luồng tới Có hiệu lực ⇒ tab Xuất hàng HĐ gốc SL sau giảm đúng ⇒ HĐ còn quà khách không nhận thanh lý được; PLG thứ 2 vượt bị chặn; dòng con không hiện → code → PASS → ghi ledger (không commit — user tự báo).
+
+### Task 40.17 — In phụ lục + giá trị sau phụ lục trên HĐ
+**Files:** `ContractPrintModal.vue` + `contractPrintMixin.js` (mode `annex`); tab Mẫu in của 2 form (`printSub` thêm `plbs` / `plg`); chi tiết + danh sách HĐ (ô "Giá trị sau phụ lục", ẩn khi ẩn giá); `ContractExportTab.vue` (nhóm dòng PLBS + cột SL sau giảm). Cập nhật e2e `contracts-detail-layout`, `contracts-export-tab`, `contracts-hide-price.api`.
+- [x] Playwright đo khung tờ giấy + phân trang bản in PLBS, PLG → e2e PASS → ghi ledger (không commit — user tự báo).
+
+### Task 40.18 — Chạy lại toàn bộ e2e màn HĐ
+- [x] Chạy `tests/assign/contracts-*`, `contract-annexes-*`, `quotations-create-contract-vnd` với `--workers=1`; đọc dòng tổng kết (không còn "did not run"). Lỗi có sẵn trên origin/gop_db ghi riêng.
+
+## Phần H — ERP (TanPhatDev, hỏi phép riêng)
+
+### Task 40.19 — ERP đọc HĐ HRM
+**Files:** 9 file tham chiếu trực tiếp:
+- `app/Model/Assign/HrmContract.php`, `app/Model/Hrm/HrmContract.php`: thêm `isAnnex()` / `rootId()`.
+- `app/Http/Controllers/Warehouse/ProductExportRequestsController.php`, `ProductExportsController.php`: hạch toán PXK của PLBS ⇒ `contractable_id` HĐ gốc (khuôn dòng 899 của HĐ hãng).
+- `app/Model/Warehouse/{ExportModel,ProductExport,ProductExportRequest,WarehouseExportRequest}.php`, `app/Providers/AppServiceProvider.php`.
+- View `resources/views/warehouse/warehouse_export_requests/show.blade.php`: hiện mã phụ lục + HĐ gốc.
+- 9 file gián tiếp còn lại: rà theo bảng kiểm, chỉ sửa khi lọt.
+- [x] Kiểm tay trên rehearsal (28/11: YCXH/ĐNXK PLBS hiển thị đúng, không sửa ERP — task-40.19-erp-check.md): PXK từ YCXH của PLBS hạch toán về HĐ gốc; picker ERP (nếu có) không hiện PLG → ghi ledger (không commit — user tự báo).
+
+## Phần I — Bàn giao
+- [x] Final review toàn nhánh (model mạnh nhất); bảng kiểm mọi dòng có "Đã xử lý"; cập nhật Trạng thái trong `design-phase40-phu-luc.md`; checkpoint. Không commit-merge-push-deploy khi user chưa báo.
+
+### Checkpoint — 2026-11-28 (wrap up trước khi restart máy)
+Vừa hoàn thành: thiết kế Phase 40 (Phụ lục PLBS + PLG) được duyệt; viết xong plan Phase 40 (19 task, phía trên); bảng kiểm `phase40-bang-kiem-noi-doc-hrm-contracts.md`.
+Đang làm dở: không — chưa đụng source Phase 40.
+Bước tiếp theo: user duyệt plan + chọn cách chạy (1. Subagent-driven đề xuất / 2. tự làm) → hỏi câu "làm" có phạm vi (repo hrm-api+hrm-client · nhánh `gop_db-phu-luc-hd` từ origin/gop_db · worktree `websites/wt-phu-luc-hd/` · 4 migration 2026_11_28_000001..000004 · DB đích) → Task 40.1. ERP (40.19) hỏi riêng.
+Blocked: chờ user. Việc kèm: thanh lý-chỉ-người-lập ở `wt-thanh-ly-nguoi-lap` chưa commit, chờ user báo commit/merge/deploy.
+
+### Checkpoint — 2026-11-28 (Phase 40 HRM code xong)
+Vừa hoàn thành: Task 40.1–40.18 (SDD, ledger `.superpowers/sdd/plan-hop-dong/progress.md`) + review tổng (`final-review.md`) + đợt sửa cuối (I1 gốc phải Có hiệu lực/Đang thực hiện + kiểm lại lúc kích hoạt; I2 PLG về hàng chờ; M1 số quốc tế; M5 PLG số âm ở màn + Excel chờ duyệt — sửa blade dùng chung `exports/dynamic.blade.php` user cho phép; F47 `.hd-tabbar` flex-wrap). Review APPROVED. Quyết định Q8–Q10 ở design §5.
+Đang làm dở: không. Code ở worktree `websites/wt-phu-luc-hd/{hrm-api,hrm-client}` nhánh `gop_db-phu-luc-hd`, CHƯA COMMIT. 5 migration 2026_11_28_000001..000005 đã chạy trên `hrm_erp_rbac_rehearsal`.
+Bước tiếp theo: user chốt (1) dọn dữ liệu test rehearsal, (2) commit, (3) Task 40.19 ERP (hỏi phép riêng). Còn mở: M7 (khoá gốc ở liquidate — hàm dùng chung, chưa làm); e2e lỗi sẵn F12/F16/F33/F46, EX-1/EX-2… (task-40.18-report.md).
+Blocked:
+
+### Checkpoint — 2026-11-29 (M7 + ghi việc ngoài luồng)
+Vừa hoàn thành: M7 — thanh lý khoá HĐ gốc + đọc lại trạng thái; lập/sửa/gửi duyệt/kích hoạt PLG trên PLBS khoá thêm gốc (`lockParentWithRoot`). 2 test mới, các bộ test HĐ/phụ lục xanh (HthtStepFlow lỗi sẵn). Ghi N1/N2 vào design-phase40 §11.
+Đang làm dở: không. Sửa M7 ở worktree `wt-phu-luc-hd/hrm-api` CHƯA COMMIT (2 service + 1 test).
+Bước tiếp theo: user báo commit M7; push nhánh `gop_db-phu-luc-hd` khi được cho phép. Khi gộp với `gop_db-thanh-ly-nguoi-lap` gộp tay hàm `liquidate`.
+Blocked:
+
+### Checkpoint — 2026-11-29 (lên origin/gop_db)
+Vừa hoàn thành: commit M7 `eae40616f`; push `gop_db-phu-luc-hd` (api 2 commit, client 2 commit); merge --no-ff vào origin/gop_db (worktree tạm, không xung đột, không file trùng) ⇒ push gop_db: hrm-api `3e3383443`, hrm-client `709ad3aeb`.
+Lưu ý: gop_db giờ có 5 migration `2026_11_28_000001..000005` — deploy dev/prod sẽ phải chạy (hỏi phép từng bản theo quy tắc). Chưa deploy.
+Bước tiếp theo: deploy dev hrm_crm khi user báo; nhánh `gop_db-thanh-ly-nguoi-lap` khi gộp phải gộp tay `liquidate`.
+
+### Checkpoint — 2026-11-29 (ĐÃ deploy DEV hrm_crm)
+ĐÃ deploy dev hrm_crm 29/11 (api `3e3383443` · client `709ad3aeb`): chạy lẻ 5 migration 2026_11_28_000001..000005 (đã pretend), 3 mẫu in phụ lục id 88–90 vào hrm_print_templates, catalog-sync (0 thay đổi), route:cache, queue:restart, build client Node 14 + pm2 reload; site 200. Chưa deploy prod TPE.
+
+### Checkpoint — 2026-11-29 (deploy dev lần 2)
+ĐÃ deploy dev hrm_crm 29/11 (api `02eff1074` · client `29ae18903`): thêm thanh lý chỉ người lập (gộp tay liquidate với M7) + N2 ĐNXK bear_the_shipping. Không migration; catalog-sync 0 thay đổi; site 200. Prod: user deploy cùng đợt Chat.
+
+### Checkpoint — 2026-11-29 (wrap up phiên)
+Vừa hoàn thành: Phase 40 + M7 + thanh lý chỉ người lập + N2 (ĐNXK bear_the_shipping) trên origin/gop_db (api `02eff1074` · client `29ae18903`), ĐÃ deploy dev hrm_crm. ERP Phase 39 (chỉ xem phiếu 20 – Xuất sản xuất theo HĐ / 21 – Xuất bán HĐ / 22 – Xuất khuyến mại HĐ; H8 phương án 2) lên ERP gop_db `a00edd60df`, ĐÃ tự deploy (Actions run 46228705000).
+Đang làm dở: không.
+Bước tiếp theo: (1) user deploy prod TPE HRM cùng đợt Chat — chạy 5 migration 2026_11_28_000001..000005; (2) kiểm tay phiếu 20/21 thật trên ERP prod (chỉ xem, nút sang HRM, duyệt bị chặn); (3) ngoài luồng còn mở: lỗ gốc ERP managerApprove không kiểm quyền (design-phase39 §5), N1 không sửa (giữ ERP chỉ xem), e2e lỗi sẵn task-40.18-report.md.
+Worktree: đã xoá 4 worktree (wt-phu-luc-hd, wt-thanh-ly-nguoi-lap, wt-dnxk-bear-shipping, wt-p39-luong-xuat) 29/11 — nhánh còn trên origin.
+Blocked:

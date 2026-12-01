@@ -60,9 +60,10 @@ for k, s in enumerate(steps):
 
 # ── bản quay gốc → 30 khung/giây ĐỀU, đã thu về khung máy 414×900 ───────────
 # simctl recordVideo chỉ ghi khung khi màn ĐỔI ⇒ khúc màn đứng yên bị cắt ra không có khung nào ⇒ ra màn ĐEN (09/11).
+# Đuôi sau khung cuối (màn đứng yên tới hết video) fps không lấp ⇒ tpad nhân bản khung cuối (29/11).
 CFR = os.path.join(WORK, f'cfr_{NAME}.mp4')
 if not os.path.exists(CFR) or os.path.getmtime(CFR) < os.path.getmtime(T['rec']):
-    subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', T['rec'], '-vf', f'fps={FPS},scale={PH_W}:{PH_H}',
+    subprocess.run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', T['rec'], '-vf', f'tpad=stop_mode=clone:stop_duration=60,fps={FPS},scale={PH_W}:{PH_H}',
                     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-g', '30', '-an', CFR], check=True, stdin=subprocess.DEVNULL)
     print('Đã chuẩn hoá bản quay', flush=True)
 

@@ -270,3 +270,245 @@ Bước tiếp theo: (a) bỏ hoặc nâng mức nén phía trình duyệt (32k 
 thì không được vào "Đã thống nhất", thống nhất định dạng mốc giờ; (c) danh sách thuật ngữ nghiệp vụ cho Whisper initial_prompt
 + Claude. Đụng code ⇒ hỏi phạm vi riêng, chờ "làm".
 Blocked: —
+
+---
+
+# Phần 2 — Phiên bản nội dung (xem lại · khôi phục · so sánh)
+
+> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans. Checkbox `- [ ]`.
+
+**Goal:** mỗi lần AI soạn / Tạo lại / Sửa tay / Khôi phục một phần ⇒ lưu 1 phiên bản; người dùng xem, so sánh 2 bản, khôi phục.
+**Architecture:** bảng mới `meeting_ai_minute_versions`; service `MinuteVersioner` là chỗ DUY NHẤT ghi phiên bản, được gọi
+từ job GenerateMeetingAiPart, API saveParts và API restore mới. FE: nút "Lịch sử (n)" trên thanh mỗi phần → modal lịch sử
+(V2BaseModal) có Xem / Khôi phục / So sánh; hàm so sánh dòng tự viết ở `utils/meetingAiDiff.js`.
+**Tech:** Laravel 8 (PHP 8.1 dev / 7.4-compatible syntax), Nuxt 2 / Vue 2, V2Base*.
+**Spec:** `HRM/.plans/meeting-bien-ban-tu-dong/design-phien-ban.md` (user duyệt 20/11/2026).
+**Repo/nhánh:** worktree `wt-meeting-ai/{hrm-api,hrm-client}` nhánh `meeting-ai-bien-ban` → cherry-pick `develop` (như đợt trước).
+
+## Ràng buộc chung
+- Đụng source / chạy migration phải được user nói "làm" kèm phạm vi (CLAUDE.md). Mockup không cần hỏi.
+- Migration: 1 file `2026_11_21_000001_create_meeting_ai_minute_versions_table.php`, chạy lẻ `--path` vào DB local `db_gop_6_11`
+  rồi dev `hrm_erp_test` — mỗi DB hỏi riêng.
+- Model `extends BaseModel`; quyền = `Meeting::canEdit()` như các API ai-minutes hiện có (403 nếu không).
+- Không cài gói npm/composer mới. Số hiển thị `toLocaleString('en-US')`. Chữ đỏ chỉ cho lỗi (diff dùng NỀN đỏ/xanh nhạt).
+- Popup dựng trên `components/modal/V2BaseModal.vue`; xác nhận khôi phục bằng `this.$confirm`.
+
+## Điểm dễ hỏng (mỗi điểm có test ở task tương ứng)
+1. Bấm Lưu không đổi gì ⇒ không sinh bản trùng (Task 2).
+2. Biên bản cũ chưa có lịch sử ⇒ lần đổi đầu ghi baseline v1 rồi mới tới v2 (Task 2).
+3. Khôi phục Nhiệm vụ khi có việc đã giao sau thời điểm vN ⇒ việc đã giao giữ nguyên, gợi ý trùng id đã giao bị bỏ (Task 3).
+4. Khôi phục lúc AI đang soạn phần đó ⇒ 409, không đổi gì (Task 3).
+5. Giao nhiệm vụ (đổi status sent) ⇒ không sinh phiên bản (Task 3 + Task 6).
+
+### Task 1: Bảng + model
+**Files:** Create `hrm-api/database/migrations/2026_11_21_000001_create_meeting_ai_minute_versions_table.php`,
+`hrm-api/Modules/Assign/Entities/Meeting/MeetingAiMinuteVersion.php`; Modify `MeetingAiMinute.php` (quan hệ `versions()`).
+- Cột: `id`, `minute_id` (unsignedBigInteger), `part` (string 20), `version_no` (unsignedInteger), `source` (string 20:
+  `baseline|ai|ai_regen|manual|restore`), `restored_from` (unsignedInteger nullable), `content` (longText nullable),
+  `tasks_json` (json nullable), `timestamps`, `created_by`, `updated_by`. Unique (`minute_id`,`part`,`version_no`).
+- Model: `$casts = ['tasks_json' => 'array']`; `SOURCE_LABELS` = baseline "Bản trước khi có lịch sử", ai "AI soạn",
+  ai_regen "AI tạo lại", manual "Sửa tay", restore "Khôi phục từ v{n}".
+- [x] `migrate --pretend --path=...` xem SQL; hỏi user chạy local.
+
+### Task 2: MinuteVersioner (TDD)
+**Files:** Create `hrm-api/Modules/Assign/Services/MeetingAi/MinuteVersioner.php`; Test `Modules/Assign/Tests/Unit/MeetingAi/MinuteVersionerTest.php`.
+**Interfaces (Produces):**
+- `record(MeetingAiMinute $m, string $part, string $source, $value, ?int $restoredFrom = null): ?MeetingAiMinuteVersion`
+  — `$value` = string (3 phần chữ) | array (danh sách gợi ý). Trả null khi trùng bản mới nhất.
+- `ensureBaseline(MeetingAiMinute $m, string $part): void` — chưa có phiên bản nào mà phần đang có nội dung ⇒ ghi `baseline`.
+- `fingerprint(string $part, $value): string` — tasks: chỉ so `content, description, assignee_employee_ids, due_date,
+  estimated_hours, priority` (bỏ status/task_ids/id); chữ: trim.
+- `countsFor(MeetingAiMinute $m): array` — `['detail'=>n,...]` 1 query group by.
+- version_no = max+1 trong `DB::transaction` + `lockForUpdate` trên các dòng của (minute, part).
+- [x] Test: `test_ghi_phien_ban_tang_so`, `test_trung_noi_dung_khong_ghi`, `test_baseline_khi_da_co_noi_dung`,
+  `test_baseline_khong_ghi_khi_rong`, `test_tasks_doi_trang_thai_khong_tinh_la_khac`, `test_counts_for`. Chạy fail → code → pass.
+
+### Task 3: Nối vào luồng ghi + API lịch sử (TDD)
+**Files:** Modify `Jobs/GenerateMeetingAiPart.php`, `Http/Controllers/Api/V1/MeetingAiMinuteController.php`,
+`Routes/Meeting/api.php`, `Transformers/MeetingResource/MeetingAiMinuteResource.php`; Test `Tests/Feature/MeetingAi/MeetingAiVersionApiTest.php`.
+- Job: trước khi ghi đè gọi `ensureBaseline`; ghi xong `record(part, có phiên bản trước ? 'ai_regen' : 'ai', giá trị mới)`
+  (tasks: ghi CẢ danh sách sau khi gộp việc đã giao).
+- saveParts: thêm tham số `record_version` (boolean, mặc định true). Với mỗi phần có trong payload và `record_version` ⇒
+  `ensureBaseline` + `record(..., 'manual', ...)`. FE gửi `false` khi lưu sau lúc Giao nhiệm vụ.
+- Routes (cùng group `/{id}/ai-minutes`, `minute`/`version` `[0-9]+`):
+  `GET /{minute}/versions?part=` → `[{id, version_no, source, source_text, restored_from, created_by_name, created_at, is_current}]`
+  (không kèm nội dung, sắp version_no giảm dần; `is_current` = bản mới nhất);
+  `GET /{minute}/versions/{version}` → thêm `content` / `tasks`;
+  `POST /{minute}/versions/{version}/restore` → 409 nếu phần đó `running`; chữ: thay cột; tasks: giữ dòng `sent` hiện tại +
+  dòng `suggested` của vN có `id` không nằm trong các id đã giao; ghi `record('restore', restored_from = vN)`; trả resource biên bản.
+- Resource: thêm `version_counts`.
+- [x] Test: `test_tao_lai_sinh_phien_ban_ai_regen`, `test_sua_tay_sinh_manual`, `test_record_version_false_khong_sinh`,
+  `test_danh_sach_va_chi_tiet_phien_ban`, `test_khoi_phuc_chu`, `test_khoi_phuc_tasks_giu_viec_da_giao`,
+  `test_khoi_phuc_khi_dang_soan_409`, `test_nguoi_khong_phai_tao_chu_tri_403` (cả 3 API), `test_version_khac_minute_404`.
+- [x] Chạy cả Feature/MeetingAi + Unit/MeetingAi + TaskV2ApiTest xanh.
+
+### Task 4: Mockup HTML lịch sử + so sánh (không cần hỏi)
+**Files:** Create `HRM/.plans/meeting-bien-ban-tu-dong/mockup-lich-su-phien-ban.html` — đo style thật từ app đang chạy
+(V2BaseModal, V2BaseButton sm, V2BaseCheckbox), 3 khung: danh sách phiên bản · xem 1 bản · so sánh chữ 2 cột · so sánh Nhiệm vụ.
+- [x] User duyệt mockup trước Task 5.
+
+### Task 5: Hàm so sánh (TDD nhẹ)
+**Files:** Create `hrm-client/utils/meetingAiDiff.js`.
+- `diffLines(a: string, b: string) => Array<{type:'same'|'del'|'add', left?:string, right?:string}>` — LCS theo dòng,
+  bỏ dòng trống ở hai đầu; cặp del+add liền nhau xếp cùng hàng.
+- `diffTasks(a: Array, b: Array) => Array<{type:'same'|'add'|'del'|'change', left?, right?, fields?: string[]}>` — khớp theo
+  `id`, không có thì theo `content` đã trim; `fields` ⊂ content|description|assignee_employee_ids|due_date|estimated_hours|priority.
+- [x] Kiểm bằng node script trong scratchpad: 3 ca chữ (thêm giữa, xoá cuối, sửa 1 dòng), 3 ca tasks (thêm, bỏ, đổi hạn).
+
+### Task 6: FE — nút Lịch sử + modal
+**Files:** Create `hrm-client/pages/assign/meeting/components/ai/AiVersionHistoryModal.vue`; Modify `ai/AiPartViewer.vue`,
+`ai/AiTaskSuggestions.vue`, `MeetingAiMinutes.vue` (truyền `version_counts`, mở modal, nhận `restored` ⇒ cập nhật minute).
+- Nút `V2BaseButton tertiary size="sm"` icon `ri-history-line` "Lịch sử (n)" — ẩn khi n = 0; ẩn nút Khôi phục ở bản đang dùng
+  và khi phần đang `running` hoặc đang Sửa.
+- Xem: chữ ⇒ `meetingAiHtml`; tasks ⇒ danh sách thẻ chỉ đọc (tên, người làm, hạn).
+- So sánh: tick đúng 2 bản ⇒ bản cũ trái, mới phải; dùng Task 5.
+- AiTaskSuggestions: payload lưu sau khi Giao gửi `record_version: false`.
+- [x] Playwright local (meeting có biên bản): Tạo lại 1 phần ⇒ "Lịch sử (2)" (baseline + ai_regen); Sửa → Lưu ⇒ (3);
+  Lưu không đổi ⇒ vẫn (3); So sánh v1↔v3 đếm `.diff-del`/`.diff-add` khớp số dòng đổi; Khôi phục v1 ⇒ nội dung = v1,
+  (4) "Khôi phục từ v1"; Nhiệm vụ: giao 1 việc rồi khôi phục bản cũ ⇒ việc đã giao còn nguyên. Đo DOM, không chỉ ảnh.
+
+### Task 7: Lên dev (mỗi bước hỏi riêng)
+- [x] Commit nhánh → cherry-pick `develop` → push (hỏi) → dev-hrm: pull, migrate `--path` đúng 1 file, `queue:restart`
+  (user erp_tpe), build client như đợt trước, kiểm site 200 + thử thật 1 lần Tạo lại.
+
+### Checkpoint — 20/11/2026 ~24:00 — Phiên bản nội dung: code xong local (CHƯA commit)
+Vừa hoàn thành: Task 1–6.
+- hrm-api: migration `2026_11_21_000001_create_meeting_ai_minute_versions_table` ĐÃ CHẠY local db_gop_6_11 (--path);
+  `MeetingAiMinuteVersion`, `Services/MeetingAi/MinuteVersioner`, job GenerateMeetingAiPart (baseline + ai/ai_regen),
+  controller saveParts (`record_version`) + versions / versionShow / versionRestore, 3 route, resource `version_counts`.
+  Test: Unit/MeetingAi 16/16 (MinuteVersionerTest 6 ca mới) · Feature/MeetingAi 17/17 (MeetingAiVersionApiTest 10 ca mới) · TaskV2ApiTest 35/35.
+- hrm-client: `utils/meetingAiDiff.js` (node 6 ca) · `ai/AiVersionHistoryModal.vue` · nút "Lịch sử (n)" ở AiPartViewer + AiTaskSuggestions
+  (lưu sau Giao gửi record_version:false) · MeetingAiMinutes mở modal.
+- Playwright local meeting 20472 / minute 16: Sửa→Lưu ⇒ (3); Lưu không đổi vẫn (3); thứ tự nút Sửa·Copy·Lịch sử·Tạo lại;
+  so sánh v2→v3 = 1 dòng sửa ngang hàng + 1 dòng thêm, pane không tràn ngang, chú thích xám; khôi phục v1 ⇒ (4) "Khôi phục từ v1",
+  nội dung = bản gốc; Nhiệm vụ: so sánh Đổi/Thêm/Bỏ tô đúng Hạn + Ưu tiên; Giao (POST chặn giả) ⇒ PUT record_version=false, vẫn (3);
+  khôi phục v1 ⇒ việc đã giao giữ, gợi ý chưa giao quay lại. Không lỗi console mới.
+- Dữ liệu local minute 16 bị ghi đè khi seed test ⇒ đã khôi phục về bản gốc bằng chính tính năng (summary v4, tasks v4).
+Đang làm dở: —
+Bước tiếp theo: Task 7 (commit · cherry-pick develop · push · dev-hrm migrate 1 file + build) — hỏi user từng bước.
+Blocked: —
+
+### Checkpoint — 21/11/2026 ~06:55 — Phiên bản nội dung ĐÃ DEPLOY dev-hrm
+- Nhánh: api `44ec903bc` · client `50d657220` → develop api `32332266d` · client `92a53624f` (đã push).
+- dev-hrm (/var/www/tpe, hrm_erp_test): migrate --path đúng `2026_11_21_000001_create_meeting_ai_minute_versions_table`,
+  route:cache, queue:restart (2 worker AI chạy lại 06:41); client build tay → tráo .nuxt → pm2 reload hrm-client-tpe; site 200.
+- Kiểm API bằng JWT namdangit: versions 4 phần của meeting 2335 (minute 2) trả 200, version_counts đều 0 (dữ liệu cũ chưa có
+  lịch sử ⇒ nút "Lịch sử" chỉ hiện sau lần Tạo lại / Sửa đầu tiên: baseline v1 + bản mới).
+- Chưa kiểm Playwright trên dev.
+- Playwright dev-hrm (namdangit, meeting 2335, phần Kết luận): Sửa → Lưu ⇒ "Lịch sử (2)" (v1 baseline + v2 Sửa tay);
+  so sánh v1↔v2 đúng 1 dòng thêm, 0 dòng bỏ, popup 1140px không tràn; Khôi phục v1 (hỏi xác nhận) ⇒ (3) "Khôi phục từ v1",
+  nội dung DB = v1 (3,446 ký tự). Console chỉ có lỗi socket.io 404 sẵn có của dev.
+
+---
+
+# Phần 3 — Tối ưu chất lượng đợt 1 (design-toi-uu-chat-luong.md)
+
+### Checkpoint — 30/11/2026 ~21:05 — Code xong local (CHƯA commit)
+User: "làm theo đề xuất" (mục 14 → 1, 4, 9, 11 → 8, 10) + chốt 4 câu (từ điển file repo · bản chuẩn Claude nháp user sửa ·
+đo trên VPS dev · giữ cả 2 bản chữ ⇒ 1 migration).
+- hrm-api (wt-meeting-ai, nhánh meeting-ai-bien-ban): `config/meeting_ai_glossary.php` (mới) · `config/meeting_ai.php`
+  (clean_chunk_chars, self_review) · `scripts/meeting-ai/transcribe.py` (--hotwords) · WhisperRunner/TranscribeMeetingAudio
+  (truyền hotwords) · TranscriptFormatter (toCleanText, toNumberedLines, prompt có KH, hotwordsFor) · Prompts (mốc hh:mm:ss,
+  luật 1 trạng thái, **Còn mở:**, CLEAN, REVIEW) · MinutesWriter (clean/parseCorrections, chuỗi dựa trên Chi tiết, review,
+  ngữ cảnh KH + nội dung họp + từ điển) · GenerateMeetingAiPart (ensureClean khoá Cache, tạo Chi tiết trước) ·
+  Controller (chiếm luôn Chi tiết; /transcript trả corrections) · Resource (clean.status/count) · model (cột + transcriptForAi).
+- Migration `2026_11_30_000001_add_transcript_corrections_to_meeting_ai_minutes` — user cho chạy local db_gop_6_11 cùng
+  2026_11_20 + 2026_11_21 (2 bảng AI meeting đã mất khỏi DB local). ĐÃ CHẠY local, --path từng bản.
+- hrm-client: audioRecorder bỏ 32 kbps · MeetingAiMinutes popup bản chữ (Bản hiệu đính/Bản gốc, tô dòng sửa/[?], câu báo hiệu đính lỗi/đang chạy).
+- PHPUnit 43/43 (thêm MeetingAiQualityTest 9 ca + 1 ca API; sửa 1 ca VersionApi vì hành vi tạo Chi tiết trước).
+- Playwright local (namdangit, meeting 3076, minute 121 dữ liệu thử): 40 dòng, 3 sửa (nền #eff6ff, title câu gốc), 1 [?]
+  (nền #fffbeb), Bản gốc ⇒ 0 tô; ca chưa hiệu đính/lỗi hiện câu báo; popup 800px không tràn ngang. Lỗi console chỉ có
+  cảnh báo hasCustomer sẵn có.
+- Bộ đo `bench/` trên dev ~/meeting-ai-bench: cấu hình old xong (A 358s, B 245s, C 212s); new đang chạy.
+  ⚠️ lượt new đầu tiên hỏng (chuỗi hotwords dính cảnh báo PHP imagick) — đã dừng đúng PID, chạy lại.
+Đang chờ: user nghe & sửa `bench/ref/{A,B,C}.txt` để tính WER.
+Chưa: commit · lên dev-hrm (migration hrm_erp_test + pull + queue:restart + build client) — hỏi riêng.
+
+### Checkpoint — 30/11/2026 ~21:50 — Đợt 1 ĐÃ LÊN dev-hrm, thử thật bị chặn vì hết credit
+Vừa hoàn thành: commit nhánh (api bf8360340 · client 7b0013bfb) → cherry-pick + push develop (api ee8962d4d · client
+954237771) → dev: pull, migrate --path 2026_11_30_000001 (hrm_erp_test), route:cache, queue:restart; client build tay ra
+shared/nuxt-build → tráo .nuxt → pm2 reload hrm-client-tpe, site 200, last_deployed_client_commit ghi. Playwright dev
+meeting 2335: popup 486 dòng, câu báo "Chưa hiệu đính được" đúng. Bộ đo 4 cấu hình xong (design-toi-uu-chat-luong.md).
+Đang làm dở: —
+Bước tiếp theo: user nạp credit key Claude (dev key = chép từ prod TPE 20/11 — có thể ảnh hưởng TPE SMART AGENT prod,
+CHƯA KIỂM được vì lệnh so key bị chặn) → Tạo lại 4 phần meeting 2335 → chấm theo bench/cham-tom-tat.md.
+Chờ user chốt: từ điển tự sinh từ dữ liệu + đợt 2 so mô hình. User sửa bench/ref/{A,B,C}.txt.
+Blocked: Claude API "credit balance is too low" (cả key local lẫn dev).
+
+### Checkpoint — 30/11/2026 ~22:05 — Thử thật đợt 1 trên dev (khoá Claude mới)
+- User đưa khoá mới (sk-ant-usr-…): đã thay ANTHROPIC_API_KEY ở .env dev (bản sao .env.bak_truoc_doi_key_claude_20261130)
+  VÀ prod TPE theo yêu cầu user (VPS HRM -p 2225, cùng tên bản sao), không config cache, queue:restart cả 2; gọi thử từ
+  prod = OK. Khoá cũ hết credit ⇒ trước đó Agent prod có thể đã lỗi (chưa kiểm log).
+- Meeting 2335 (file gốc test 4): hiệu đính 45 dòng / ~1 phút; 4 phần tạo xong.
+  · Kết luận: HẾT mâu thuẫn — "đổi người nhận nhiệm vụ" nằm ở Vấn đề còn mở ở cả Tóm tắt lẫn Kết luận; câu 04:22 không
+    nghe rõ thì KHÔNG ghi là chốt; mốc giờ đều hh:mm:ss. Đã thống nhất 2 ý (tab Phê duyệt, Số giờ không bắt buộc).
+  · Nhiệm vụ 5 gợi ý, chưa ai được gán (biên bản không gọi tên người nhận).
+- Hiệu đính KHÔNG từ điển (chỉ in, không ghi DB): 24 dòng sửa, 5 [?], 10 s, 18.6k in/1.7k out token — tự nhận ra
+  Ban Lãnh đạo / mã phòng / đề nghị xuất kho, bỏ sót Zalo / số trung kế. CÓ từ điển (soạn từ chính cuộc họp này): 45
+  dòng nhưng 0 [?] và có sửa quá tay ("anh má" ⇒ "anh mã") ⇒ từ điển "nghe nhầm" soạn tay không khái quát được.
+
+### Checkpoint — 01/12/2026 ~06:56 — PhoWhisper + từ điển tự sinh ĐÃ LÊN dev-hrm, chạy trọn test 4
+- Nhánh api 86303ab7b · client cf4bb30de → develop api 34103b6a4 · client 86b13923c (user cho push). Không migration.
+- dev: model `/var/www/tpe/shared/meeting-ai/models/phowhisper-large-int8` (1.5 GB, có tokenizer.json, chạy offline);
+  .env MEETING_AI_MODEL_DIR đổi sang đó (bản sao .env.bak_truoc_phowhisper_20261201; large-v3 vẫn còn để quay lại).
+  route:cache, queue:restart; client build tay → tráo .nuxt → pm2 reload, site 200.
+- Meeting 2335 lượt 3 (minute 3, file gốc test 4): PhoWhisper 28'51" cho 30'30" (RTF 0.95), 250 đoạn, **6.081 từ**
+  (large-v3 lượt 2: 486 đoạn, 4.935 từ). Hiệu đính 20 dòng. 4 phần tạo ~2 phút.
+  · Biên bản thêm ý mà lượt large-v3 không có: giao Cường thêm định nghĩa Vấn đề/Nhiệm vụ (00:18:18), KPI tự động,
+    chú thích "số giờ"; vẫn không mâu thuẫn chốt/còn mở.
+  · Tồn: (1) hiệu đính chỉ thêm dấu câu ở dòng có từ sửa ⇒ ~230 dòng vẫn không dấu (đề xuất 1 lượt "đặt dấu câu" riêng);
+    (2) sót "cốt seo tờ" (call center), "quá công đoạn mức" (vượt hạn mức); (3) Cường được nhắc nhưng gợi ý nhiệm vụ
+    không gán người (chưa kiểm vì sao — có thể DB dev không có NV tên Cường cùng công ty meeting).
+Bước tiếp theo: user xem dev, chọn có làm lượt đặt dấu câu riêng không.
+
+---
+
+# Phần 4 — Người nói + hiệu đính kiểu mới (user "làm" 01/12/2026)
+Phạm vi: worktree wt-meeting-ai, nhánh meeting-ai-bien-ban. 1 migration (chạy local trước, dev hỏi riêng).
+
+### Task 1: Tách người nói (BE, Python)
+- [x] `scripts/meeting-ai/diarize.py`: sherpa-onnx (pyannote-seg-3.0 ONNX + wespeaker resnet34, ngưỡng 0.5) → lượt lời;
+      đánh số người theo thứ tự xuất hiện.
+- [x] `transcribe.py`: `--diar-seg/--diar-emb/--diar-threshold`; gán người nói cho TỪNG TỪ theo lượt lời, cắt đoạn khi
+      đổi người (cùng luật khoảng lặng/30 từ); đoạn có `speaker` (0..n). Lỗi/thiếu sherpa ⇒ bỏ qua, không hỏng lượt.
+- [x] config `meeting_ai.diar_*` + WhisperRunner truyền khi đủ file model.
+### Task 2: Gán tên người nói
+- [x] Migration `2026_12_01_000001_add_speakers_to_meeting_ai_minutes` (cột `speakers_json` longText null).
+- [x] API `PUT ai-minutes/{minute}/speakers` · Resource `speakers` [{key,label,name,employee_id,words,suggested}] + participants.
+- [x] Claude gợi ý tên (sau bước hiệu đính, 1 lần gọi nhỏ) → `speakers_json[key].suggested`.
+- [x] Bản chữ đưa Claude: "[hh:mm:ss] <tên hoặc Người N>: câu"; Prompts bỏ câu "KHÔNG ghi ai nói".
+- [x] FE popup bản chữ: khối "Người nói" (ô tên + chip người dự + Dùng gợi ý) → Lưu; cột tên trong bản chữ.
+### Task 3: Hiệu đính kiểu mới
+- [x] Prompt CLEAN: viết lại MỌI dòng cần sửa (chính tả, nghe nhầm, vô nghĩa, dấu câu), `kind` fix|guess|unclear.
+- [x] parseCorrections giữ kind (uncertain cũ ⇒ unclear); toCleanText: unclear ⇒ "[?]", guess ⇒ "[đoán]".
+- [x] FE: tô xanh (sửa chắc, chỉ khi khác chữ), tím (đoán, tooltip câu gốc), vàng (không rõ); đếm từng loại.
+### Task 4: Kiểm
+- [x] PHPUnit; Python thử gán người nói (local giả lập + dev bench); Playwright popup (gán tên, 3 màu).
+
+### Checkpoint — 01/12/2026 ~09:30 — Phần 4 code xong local (CHƯA commit)
+- hrm-api: scripts/meeting-ai/diarize.py (mới) · transcribe.py (--diar-*, tách người nói trên âm thanh CHƯA lọc — lọc
+  làm đoạn A từ 2 người thành 1; gán người theo từ + làm mượt cụm < 3 từ) · config diar_* · WhisperRunner ·
+  migration 2026_12_01_000001 (speakers_json, ĐÃ CHẠY local db_gop_6_11) · model speakerKeys/speakerNames ·
+  TranscriptFormatter (người nói + kind fix/guess/unclear, [đoán]/[?]) · Prompts (COMMON, CLEAN mới, SPEAKERS) ·
+  MinutesWriter (parseCorrections theo kind, suggestSpeakers, chunk 8000) · job gợi ý tên sau hiệu đính ·
+  API PUT speakers + Resource speakers/participants · test MeetingAiSpeakersTest. PHPUnit 54/54.
+- hrm-client: popup bản chữ: khối Người nói (ô tên V2BaseInput, chip người dự, nút Gợi ý, Lưu) + cột tên + 3 màu.
+  Playwright local meeting 3076/minute 121: 3 người, gợi ý "Anh Phong", chip/ gõ tay → Lưu ⇒ cột tên + API đúng,
+  màu xanh/tím/vàng đúng, dòng chỉ dấu câu không tô, không tràn ngang, chip cách 12px.
+- Dev bench (~/meeting-ai-bench/diar, venv riêng có sherpa-onnx + faster-whisper): transcribe.py mới trên đoạn A
+  PhoWhisper + tách người nói ⇒ 2 người, 438 s.
+Bước tiếp theo: hỏi user lên dev (cài sherpa-onnx vào venv app, 2 file model, .env MEETING_AI_DIAR_*, migration
+2026_12_01_000001 vào hrm_erp_test, push develop, build client) rồi chạy lại test 4.
+
+### Checkpoint — 01/12/2026 ~10:20 — Phần 4 ĐÃ LÊN dev-hrm, chạy trọn test 4
+- Nhánh api ca4727986 · client 483228374 → develop api 6337e167f · client ed7888cd8 (user cho push).
+- dev: sherpa-onnx 2.0.3 vào venv app; model /var/www/tpe/shared/meeting-ai/models/diar/{segmentation-3.0,
+  wespeaker-resnet34}.onnx; .env MEETING_AI_DIAR_SEG/EMB (bản sao .env.bak_truoc_diar_20261201); migrate --path
+  2026_12_01_000001 (hrm_erp_test); route:cache; queue:restart; client build tay + pm2 reload, site 200.
+- Meeting 2335 lượt 4 (minute 4): PhoWhisper + tách người nói 39'52" cho 30'30" (RTF 1.3), 351 đoạn, 5.896 từ,
+  **5 người** (1.661 / 2.484 / 658 / 101 / 992 từ). Hiệu đính 252 dòng (116 fix — 31 đổi chữ + 85 chỉ dấu câu,
+  91 đoán, 45 không rõ); 4 phần xong ~3 phút; token lượt: 212.5k in / 31.1k out.
+- Gợi ý tên: chạy nhưng trả rỗng — đúng, vì không ai tự xưng / được gọi tên trực tiếp ("giới thiệu tôi là Phong"
+  là lời hướng dẫn, không phải tự giới thiệu). Họp kiểu này người dùng tự gán.
+- Playwright dev: popup 5 người nói + số từ, 3 loại màu, không tràn ngang.
+Bước tiếp theo: user gán tên trên dev → Tạo lại các phần → đánh giá biên bản có tên người nói.

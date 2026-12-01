@@ -160,3 +160,6 @@ qua queue · giữ lịch sử các lượt ghi âm, chặn gửi bản mới kh
 - Thời hạn giữ file ghi âm (đề xuất tự xoá sau N ngày).
 - Có nút "Điền vào báo cáo meeting" không; đưa lên prod TPE; gửi dần khi ghi; app mobile.
 - `~/whisper-test` trên VPS prod (~3.5 GB) xoá hay giữ.
+
+## 9. Đợt tối ưu chất lượng 1 (30/11/2026) — `design-toi-uu-chat-luong.md`
+Xem file riêng.

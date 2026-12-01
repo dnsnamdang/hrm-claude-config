@@ -1,0 +1,141 @@
+// Chặng 1: menu + danh sách + lập HĐ từ BG-2026-00062 + Lưu nháp + chi tiết + Xóa(Hủy) + Gửi duyệt (THẬT nếu SUBMIT=1).
+const { open, go, shot, icon, ff, btn, tab, modal, pick, sleep } = require('./caplib')
+const BG = 'BG-2026-00062'
+const SO = 'HD-HDSD-01'
+
+;(async () => {
+    const { b, p } = await open()
+    try {
+        // ---- Menu ----
+        await go(p, '/')
+        await icon(p, 'menu_ban_hang_home', p.getByText(/^\s*Bán hàng\s*$/i).first().locator('xpath=ancestor::*[2]'), { pad: 4 })
+        await go(p, '/sale/dashboard')
+        await p.mouse.move(400, 500); await sleep(300); await p.mouse.move(30, 259, { steps: 10 }); await sleep(1200)
+        await icon(p, 'menu_ban_hang', p.locator('span', { hasText: /^Bán hàng$/ }).first().locator('xpath=..'), { pad: 10, maxRight: 218 })
+        await icon(p, 'menu_phe_duyet', p.locator('span', { hasText: /^Phê Duyệt$/ }).first().locator('xpath=..'), { pad: 10, maxRight: 218 })
+        await p.locator('span', { hasText: /^Bán hàng$/ }).first().click(); await sleep(1200)
+        const grp = p.locator('a,div,span', { hasText: /^\s*Hợp đồng bán hàng\s*\d*\s*$/ }).last()
+        await grp.click(); await sleep(1000)
+        await icon(p, 'menu_nhom_hop_dong_ban_hang', grp, { pad: 3 })
+        const item = p.getByText(/^\s*Hợp đồng \(dự án TKT\)\s*$/).first()
+        await icon(p, 'menu_hop_dong_du_an_tkt', item.locator('xpath=..'), { pad: 3 })
+        await item.click(); await p.waitForURL(/assign\/contracts/); await sleep(2500)
+
+        // ---- Danh sách ----
+        await shot(p, '01_danh_sach')
+        await icon(p, 'o_tim_nhanh', p.locator('input[placeholder^="Tìm theo mã hợp đồng"]'), { pad: 1, maxW: 330 })
+        await icon(p, 'btn_tim_kiem', p.locator('button.v2-btn--primary', { hasText: /Tìm kiếm/ }).first())
+        await icon(p, 'btn_lam_moi', btn(p, 'Làm mới').first())
+        await icon(p, 'btn_tim_kiem_nang_cao', btn(p, 'Tìm kiếm nâng cao').first())
+        await icon(p, 'btn_cai_dat_bo_loc', btn(p, 'Cài đặt bộ lọc').first())
+        await icon(p, 'btn_tao_hop_dong', p.locator('button', { hasText: /Tạo hợp đồng/ }).first())
+        await icon(p, 'btn_xuat_excel', btn(p, 'Xuất Excel').first())
+        await icon(p, 'btn_cau_hinh_cot', p.locator('[title="Cấu hình cột hiển thị"]').first())
+        await btn(p, 'Tìm kiếm nâng cao').first().click(); await sleep(1200)
+        await icon(p, 'o_trang_thai', p.locator('.ff', { hasText: 'Trạng thái' }).first(), { pad: 1 })
+        await shot(p, '01b_tim_kiem_nang_cao')
+        await btn(p, 'Ẩn tìm kiếm nâng cao').first().click(); await sleep(800)
+        await p.evaluate(() => { let el = document.querySelector('table'); while (el && el.scrollWidth <= el.clientWidth + 2) el = el.parentElement; if (el) el.scrollTo({ left: 5000 }) })
+        await sleep(800)
+        const row = p.locator('table tbody tr').first()
+        await icon(p, 'btn_lich_su_row', row.locator('[title="Lịch sử"], [data-original-title="Lịch sử"]').first())
+        await icon(p, 'btn_in_row', row.locator('[title="In hợp đồng"], [data-original-title="In hợp đồng"]').first())
+
+        // ---- Lập hợp đồng ----
+        await p.locator('button', { hasText: /Tạo hợp đồng/ }).first().click()
+        await p.waitForURL(/contracts\/create/); await sleep(3000)
+        await icon(p, 'btn_chon', p.locator('button', { hasText: /^\s*Chọn\s*$/ }).first())
+        await p.locator('button', { hasText: /^\s*Chọn\s*$/ }).first().click(); await sleep(2000)
+        await shot(p, '02_chon_bao_gia')
+        await modal(p).locator('tbody tr', { hasText: BG }).first().click(); await sleep(5000)
+        await ff(p, 'Số hợp đồng').locator('input').fill(SO)
+        await ff(p, 'Ngày ký').locator('input').click(); await sleep(500); await p.locator('.mx-table-date td.today').first().click(); await sleep(500)
+        await pick(p, ff(p, 'Điều kiện hiệu lực'), 'Kể từ ngày ký')
+        await ff(p, 'Thời hạn thực hiện \\(ngày\\)').locator('input').fill('60')
+        await pick(p, ff(p, 'Mốc tính thời hạn'), 'Kể từ ngày hiệu lực')
+        await pick(p, ff(p, 'Tài khoản ngân hàng', 0), '0531100096008')
+        await pick(p, ff(p, 'Người ký'), 'DNS Admin')
+        await pick(p, ff(p, 'Chức danh người ký'), null)
+        await p.evaluate(() => window.scrollTo(0, 0)); await sleep(500)
+        await shot(p, '03_thong_tin_cac_ben')
+        await icon(p, 'btn_them_tk_kh', p.locator('[title="Thêm tài khoản ngân hàng cho khách hàng"]').first())
+        for (const [n, t] of [['tab_chi_tiet', 'Chi tiết hợp đồng'], ['tab_khuyen_mai', 'Khuyến mại'], ['tab_thuc_hien', 'Thực hiện'], ['tab_giao_hang', 'Giao hàng'], ['tab_dieu_khoan_tt', 'Điều khoản thanh toán'], ['tab_mau_in', 'Mẫu in'], ['tab_dinh_kem', 'Đính kèm']]) await icon(p, n, tab(p, t))
+        await icon(p, 'btn_luu_nhap', btn(p, 'Lưu nháp').last())
+        await icon(p, 'btn_gui_duyet', btn(p, 'Gửi duyệt').last())
+        await icon(p, 'btn_quay_lai', btn(p, 'Quay lại').last())
+
+        // tab Chi tiết
+        await tab(p, 'Chi tiết hợp đồng').click(); await sleep(800)
+        await tab(p, 'Chi tiết hợp đồng').evaluate((e) => e.scrollIntoView({ block: 'start' })); await p.mouse.wheel(0, -70); await sleep(600)
+        await shot(p, '04_tab_chi_tiet')
+        // tab Khuyến mại
+        await tab(p, 'Khuyến mại').click(); await sleep(1000)
+        await icon(p, 'btn_them_chuong_trinh', p.locator('button', { hasText: 'Thêm chương trình' }).first())
+        // tab Thực hiện
+        await tab(p, 'Thực hiện').click(); await sleep(1200)
+        await shot(p, '05_tab_thuc_hien')
+        await icon(p, 'btn_them_phong_ho_tro', p.locator('button', { hasText: 'Thêm phòng hỗ trợ' }).first())
+        await icon(p, 'btn_them_nhan_vien', p.getByText('Thêm nhân viên').first())
+        // tab Giao hàng
+        await tab(p, 'Giao hàng').click(); await sleep(1200)
+        await p.getByText(/^\s*Không\s*$/).first().click(); await sleep(400)
+        await icon(p, 'btn_them_dot_giao', p.getByText('Thêm đợt').first().locator('xpath=..'), { pad: 1 })
+        await p.getByText('Thêm đợt').first().click(); await sleep(1500)
+        const m = modal(p)
+        await m.locator('input[placeholder="Chọn ngày..."]').first().click(); await sleep(500)
+        await p.locator('.mx-datepicker-main:visible .mx-btn-icon-right').first().click().catch(() => {}); await sleep(300)
+        await p.locator('.mx-datepicker-main:visible .mx-table-date td.cell:not(.not-current-month)', { hasText: /^15$/ }).first().click(); await sleep(500)
+        await m.locator('input[placeholder^="VD:"]').first().fill('Giao tại kho khách hàng')
+        await m.locator('thead input[type=checkbox]').first().evaluate((e) => e.click()); await sleep(800)
+        await shot(p, '06_them_dot_giao')
+        await icon(p, 'btn_luu_dot', m.locator('button', { hasText: 'Lưu đợt' }))
+        await icon(p, 'btn_huy_popup', m.locator('.modal-footer button', { hasText: /Hủy/ }).first())
+        await m.locator('button', { hasText: 'Lưu đợt' }).click(); await sleep(1500)
+        await tab(p, 'Giao hàng').evaluate((e) => e.scrollIntoView({ block: 'start' })); await p.mouse.wheel(0, -70); await sleep(600)
+        await shot(p, '07_tab_giao_hang')
+        // tab Điều khoản thanh toán
+        await tab(p, 'Điều khoản thanh toán').click(); await sleep(1200)
+        const r = p.locator('table:visible').filter({ has: p.locator('th', { hasText: 'Điều kiện thanh toán' }) }).locator('tbody tr').first()
+        await pick(p, r.locator('td').nth(1), 'Thanh toán')
+        await pick(p, r.locator('td').nth(5), 'Kể từ ngày ký')
+        await r.locator('td').nth(6).locator('input').first().fill('30'); await sleep(400)
+        await icon(p, 'btn_them_dot_tt', p.locator('button', { hasText: /^\s*Thêm đợt\s*$/ }).last())
+        await tab(p, 'Điều khoản thanh toán').evaluate((e) => e.scrollIntoView({ block: 'start' })); await p.mouse.wheel(0, -70); await sleep(600)
+        await shot(p, '08_tab_dieu_khoan_tt')
+        // tab Mẫu in
+        await tab(p, 'Mẫu in').click(); await sleep(1000)
+        await pick(p, ff(p, 'Mẫu hợp đồng'), 'HD-01A.2'); await sleep(3500)
+        await icon(p, 'btn_sua_mau_in', p.locator('button', { hasText: 'Sửa mẫu in' }).first())
+        await tab(p, 'Mẫu in').evaluate((e) => e.scrollIntoView({ block: 'start' })); await p.mouse.wheel(0, -70); await sleep(600)
+        await shot(p, '09_tab_mau_in')
+        // tab Đính kèm
+        await tab(p, 'Đính kèm').click(); await sleep(800)
+
+        // ---- Lưu nháp ----
+        await btn(p, 'Lưu nháp').last().click()
+        await p.waitForURL(/contracts\/\d+$/, { timeout: 60000 }); await sleep(3500)
+        console.log('CONTRACT', p.url())
+        await shot(p, '10_chi_tiet_dang_tao')
+        for (const [n, t] of [['btn_gui_duyet_ct', 'Gửi duyệt'], ['btn_sua', 'Sửa'], ['btn_htht', 'Hỗ trợ hạch toán'], ['btn_in', 'In'], ['btn_xoa', 'Xóa']]) await icon(p, n, btn(p, t).last())
+        await icon(p, 'btn_lich_su', p.locator('[title="Lịch sử hợp đồng"]').first())
+        // Xóa → hộp xác nhận → Hủy
+        await btn(p, 'Xóa').last().click(); await sleep(1200)
+        await shot(p, '11_xoa_xac_nhan')
+        await icon(p, 'btn_confirm_xoa', modal(p).locator('button', { hasText: /^\s*Xóa\s*$/ }).last())
+        await icon(p, 'btn_huy_confirm', modal(p).locator('button', { hasText: /^\s*Hủy\s*$/ }).last())
+        await modal(p).locator('button', { hasText: /^\s*Hủy\s*$/ }).last().click(); await sleep(1000)
+        // Gửi duyệt
+        await btn(p, 'Gửi duyệt').last().click(); await sleep(1200)
+        await modal(p).locator('textarea').first().fill('Nhờ anh/chị duyệt giúp hợp đồng.')
+        await shot(p, '12_gui_duyet')
+        await icon(p, 'btn_gui_duyet_popup', modal(p).locator('.modal-footer button', { hasText: /Gửi duyệt/ }).first())
+        if (process.env.SUBMIT) {
+            await modal(p).locator('.modal-footer button', { hasText: /Gửi duyệt/ }).first().click(); await sleep(4000)
+            console.log('AFTER SUBMIT', p.url())
+            await shot(p, '13_danh_sach_cho_duyet')
+        }
+    } catch (e) {
+        console.log('ERR', e.message.split('\n')[0]); await p.screenshot({ path: __dirname + '/shots/_err.png' })
+    }
+    await b.close()
+})()
