@@ -25,6 +25,11 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 ## #12305 [ERP => HRM] Đồng bộ tên nút "Lưu và Gửi duyệt" (Bán hàng) — ĐANG LÀM, chưa commit (2026-12-01, @khoipv)
 - Plan: `.plans/gop-db/12305-dong-bo-ten-nut-gui-duyet/plan.md`. Đã sửa 49 file (Bán hàng + các phân hệ khác + 3 footer dùng chung); chờ user kiểm trình duyệt.
 
+## Cherry-pick quyền + cột tồn/giá danh sách hàng hoá lên gop_db — ĐÃ PUSH gop_db (2026-12-01, @nguyentrancu97)
+- 14 commit quyền (tách quyền Kế toán/Kế toán kho/mua hàng/TP KT + lệnh `rbac:grant-*`, gom "Yêu cầu làm dịch vụ", scope phiếu tính lãi, `human.phan_cong_nhiem_vu.manage`, rà Catalog theo DNS) → fast-forward `279e72452..5551e7944`. 1 conflict: `AdditionAccountingRequestDefinition.php` chưa có trên gop_db (chỉ docblock) → `git rm`; enforcement thật ở `AdditionAccountingRequest.php` + `accounting.php` đã vào.
+- Cột Tồn bán được / SL KM / SL lắp ráp / giá bán 4 màn danh sách hàng hoá: api `3bbb29328`, client `6c1994e84` (plan: `.plans/danh-sach-hang-hoa-cot-ton-gia/plan.md`). Chưa test trên gop_db.
+- Deploy: `permission:catalog-sync` → cấp mã mới ở `/admin/roles` → `rbac:grant-all-ke-toan-splits` (--dry-run → thật → --verify).
+
 ## Tiền hỗ trợ cơm: phiếu công tác kỹ thuật cách Nơi xuất phát ≥ 5km không tính + thiết lập 'không ăn cơm' chọn thêm danh sách nhân sự — HOÀN THÀNH, ĐÃ PUSH gop_db (api `246ab4087`, client `7cf8fc83a`) + ĐÃ DEPLOY PROD tpe 30/11 (2026-11-30, @cuong61n) → [plan](rice-tien-com-ct-kythuat-5km/plan.md)
 
 ## Sửa phiếu ăn dài ngày theo yêu cầu NSHC (xoá suất từ 01/12 của Trương Văn Long + Phạm Trí Dũng, đổi nơi ăn của Nguyễn Văn Chinh sang "Tại phòng BGĐ") + fix phiếu khách dài ngày quá hạn hiện Hết hiệu lực (api `5a794b01c`) — ĐÃ XỬ LÝ DỮ LIỆU + DEPLOY PROD 30/11 → .plans/gop-db/rice-sua-phieu-dai-ngay-301126/plan.md (2026-11-30, @cuong61n)

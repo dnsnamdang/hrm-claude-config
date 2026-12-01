@@ -8,6 +8,26 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
 
 ## Đang làm
 
+- warehouse / **Menu + phạm vi dữ liệu luồng xuất–nhập theo phân hệ** → @nguyentrancu97 → `.plans/menu-luong-xuat-nhap/` (design · plan · scope)
+  01/12/2026: ✓menu Kho › Nhập kho thêm "Phiếu nhập điều chỉnh kiểm kho" (`warehouse.js`), e2e `menu-luong-xuat-nhap` 5/5 xanh. Rà phạm vi xong (`scope.md`): HRM có phạm vi Bán hàng ở mọi phiếu, CHƯA có ngữ cảnh Kế toán/Kho (ERP menu cũng không tách) → user chốt 01/12 giữ như ERP, KHÔNG thêm `?context`. ✓Sửa lệch ERP: thủ kho thấy phiếu kho mình ở DS ĐNNK + PXK (test StockerListScopeTest xanh). ✓commit+push develop (api aeadd5652, client 970e68fbf; e2e dd20208 local).
+
+- presale / **Port BC thị trường theo hàng hóa (ERP → HRM)** → @nguyentrancu97 → `.plans/bao-cao-thi-truong-theo-hang-hoa/plan.md` — 01/12: ✓9/9 task + final review + fix wave (phpunit MarketCommodity 36/36). Code ở worktree `.worktrees/hrm-api-mc` + `hrm-client-mc` nhánh `develop-bc-thi-truong-hang-hoa`, đã `git add`, CHƯA commit. Deploy: `permission:catalog-sync` + gán quyền vai trò; MySQL prod ≥ 8.0.17. Chờ user: commit/push; picker thiếu hàng tạm/dịch vụ; "Người lập" chỉ NV đang làm
+  01/12/2026: brainstorming — design.md xong (cách B, sửa 6 lỗi ERP, tính phiếu Đã duyệt + Đã lập HĐ), chờ duyệt design.
+
+- customer-care / **Port BC khách hàng theo thời gian chăm sóc (ERP → HRM)** → @nguyentrancu97 → `.plans/bao-cao-khach-hang-theo-thoi-gian-cham-soc/plan.md`
+  01/12/2026: ✓commit+push develop (api 69529dc93, client ea0e62036); CHƯA catalog-sync prod (api: controller + 3 service + route + Catalog `platforms` thêm `hrm`; client: `pages/customer-care/report/customer-care-interval/` + menu CSKH › Báo cáo). Test: unit 8 + feature 28 + e2e `customer-care-interval-report` xanh. Đã sửa 6 lỗi nhỏ sau review (dòng TỔNG cuối bản in/Excel · mỗi tỉnh trả 50 khách + API `province-customers` cho "Hiện thêm" · page vượt → trang cuối · tên khách bản in theo phạm vi · ô Bộ phận phạm vi Phòng ban lấy bộ phận phòng mình · cache theo phiên bản dữ liệu). Đối chiếu ERP 0 tỉnh lệch (4 bộ — `doi-chieu-erp.md`).
+  ⚠️ **CHƯA catalog-sync prod** — chạy `~/build_tpe.sh` (mã `customer_care.bao_cao_khach_hang_theo_thoi_gian_cham_soc.view` thêm `hrm`). Vai trò ERP chưa có mã thì phải cấp ở `/admin/roles`.
+  Ghi chú QA: popup danh sách khách khi bấm số = tính năng HRM THÊM (ERP không có); đã sửa 3 lỗi ERP (nhãn cột cuối "> 24 tháng" → "Từ 12 đến < 24 tháng", mất chứng từ lập hôm nay, lệch cấu hình khi Tổng cty chọn cty khác — design mục 6); In/Excel lấy TOÀN BỘ kết quả lọc (ERP chỉ trang đang xem), In chi tiết vượt 2.000 dòng báo lọc hẹp/dùng Excel; Excel dựng ở FE từ `export-rows` (không gửi mail); bảng mỗi tỉnh vẽ trước 50 khách + "Hiện thêm"; thêm ô Số dòng/trang (`per_page`).
+
+- sale / **Redmine 01/12 — 23 vé (#12351–#12377, dự án fix-bug-dao-tao-danh-gia)** → @nguyentrancu97 → `.plans/redmine-0112/plan.md`
+  01/12/2026: ✓code nhóm A (PXK tạo mới, #12374 Lưu nháp NULL firm_contract_id→0), C (YCXBHM/PXBHM, #12359 tiền luôn 0), D (#12358 BC tổng hợp bán hàng), E (BC doanh số NVKD, #12353 70s→15,6s); F #12351 = `menu-luong-xuat-nhap`. Nhóm B (YCXH 8 vé) đang chạy. TẤT CẢ CHƯA commit, UI chưa kiểm (Playwright treo). Chờ user 5 câu hỏi (xem checkpoint plan).
+
+- warehouse / **Danh sách hàng hoá: cột Tồn bán được / SL KM / SL lắp ráp / giá bán (đợt 2: Kho dữ liệu, Nhập thông tin, Đang KD, Đang khoá)** → @nguyentrancu97 → `.plans/danh-sach-hang-hoa-cot-ton-gia/plan.md`
+  01/12/2026: ✓push develop api `4fc9b1e78` client `b5ca8c809` + gop_db api `3bbb29328` client `6c1994e84`. Còn: màn Cập nhật nhanh hàng hoá (để sau); chưa test trên gop_db.
+
+- permission / **Rà Catalog quyền theo bảng DNS (đổi tên / chuyển phân hệ, KHÔNG đổi code)** → @nguyentrancu97 → (không có folder feature)
+  01/12/2026: ✓push develop api `a21647fd3` (đổi tên danh mục KH) · `1766c8159` (5 BC Văn phòng số) · `7fe46d950` (11 mã danh mục Giao việc → Quản trị/Danh mục dùng chung) · `5f6688a1b` (issue→vấn đề, task→nhiệm vụ) · `7a46fab9e` (Duyệt triển khai nhiệm vụ + 3 Nhu cầu KH → Meeting) · `f77f9cfec` (2 BC meeting → Meeting). ✓Cherry-pick 14 commit quyền 26/11→01/12 lên gop_db (`279e72452..5551e7944`). Deploy: `~/build_tpe.sh` (catalog-sync); rollout `rbac:grant-all-ke-toan-splits` (--dry-run → thật → --verify). Còn chờ DNS: "BC meeting theo khách hàng" (lệch tên `..._theo_thi_truong`), "BC hiệu quả sử dụng phòng họp" (chưa có mã).
+
 - sale / **Redmine 30/11 — 13 vé (#12089 #12206 #12207 #12208 #12209 #12300 #12327 #12340 #12343 #12344 #12345 #12348 #12349)** → @nguyentrancu97 → `.plans/redmine-3011/plan.md`
   30/11/2026: ✓push develop — api `dabc0fb71` `bd6a405f2` `88b584660` `8abe4db9a` `b861e1e26` `7aebb40e3` `35e721aad` `5f9a4a7b7` · client `0a6e8e1a9` `d3ab9b173` `d477e80e5` `8acfabe05` `d350037ba` `cfdd10cb2` `4b86ba22f` `20bc7c687` `6d55d6239` `04a559cb7`. Migration #12344 mới chạy LOCAL — dev/prod CHƯA. Không comment Redmine vòng 2/3 (user chốt). Chưa gop_db.
 

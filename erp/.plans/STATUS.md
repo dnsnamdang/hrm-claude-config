@@ -2,6 +2,7 @@
 
 ## Đang làm
 
+- DS + Excel "Yêu cầu xuất bán hàng mượn" lỗi `Trying to get property 'code' of non-object` (phiếu trỏ customer_id không tồn tại, vd PYCXBHM-00001 → KH 19074 trên hrm_erp_test) — @nguyentrancu97 2026-12-01. Không có folder feature. ✓push develop_02 `9ebfcf41af` (`BorrowSellRequestsController.php` DS dòng 99 + Excel 818–822). Chưa deploy dev-erp, chưa gop_db; KHÔNG sửa dữ liệu lỗi.
 - [Bảng cân đối phát sinh công nợ: Xuất Excel/In lọc công ty giống màn hình](bang-can-doi-cong-no-excel-lech/plan.md) — @nguyentrancu97 2026-11-30. ✓push develop_02 `5c7f5cdd73` + gop_db `0f0dfc00cb`. Chờ deploy prod; hỏi user có gỡ lỗ hổng `?is_all_company=1` không.
 - [HĐ mua dịch vụ: làm tròn tiền VAT](hd-mua-dich-vu-lam-tron-vat/plan.md) — @nguyentrancu97 2026-11-30. ✓push develop_02 `13919a514f` + gop_db `0bd6835e78`. Data prod đã sửa 3 HĐ + 3 đề nghị hạch toán.
 - [Tách quyền Trưởng phòng kế toán → 2 mã theo màn (Phiếu xuất giữ / Xem ĐNXK)](tach-quyen-truong-phong-ke-toan/plan.md) — @nguyentrancu97 2026-11-28. ERP-only. 4 task xong, suite 12/12, review Opus sạch. ✓push 30/11 ERP develop_02 `7d4aa46947` + hrm-api develop `797aba365` (gom chung khai tử chi phí lắp đặt + cờ need_repair). Chưa catalog-sync/grant/gop_db.
