@@ -383,3 +383,6 @@ Blocked: (trống)
 
 ## Ngày 30/11/2026 (@junfoke)
 - [x] 30/11/2026 — Lỗi #12346: [ERP => HRM] - Phiếu nhập hàng — chi tiết phiếu gắn link Số hợp đồng (loại 11/15) và phiếu THCPNK, mở ERP ở tab mới (HRM chưa có 2 màn này, giống cột Số hợp đồng ngoài danh sách). Sửa local worktree develop `pages/finance/product-imports/_id/index.vue`, **CHƯA commit**.
+
+## Ngày 01/12/2026 (@junfoke)
+- [x] 01/12/2026 — Lỗi #12346: kiểm lại trên trình duyệt local (Hợp đồng loại 11/15 + THCPNK là link mở ERP tab mới; DB local thiếu mã quyền mới `accounting.ke_toan_kho_phieu_nhap_mua.manage` làm trang xem bị đẩy về danh sách ⇒ chạy `permission:catalog-sync` local, không phải lỗi code). Commit + push `develop` cùng đợt QA: client `736462010`.

@@ -2678,3 +2678,7 @@ Blocked:
 
 ## Ngày 30/11/2026 (@junfoke)
 - [x] 30/11/2026 — Xử lý yêu cầu "Báo cáo theo dõi giữ hàng, xử lý link ở nút Hủy giữ, Gia hạn": 2 nút trong popup chi tiết (`HoldListModal.vue`) mở màn lập phiếu ở TAB MỚI (`window.open`), tab báo cáo giữ nguyên popup / bộ lọc / "Hàng giữ của tôi"; tooltip thêm "ở tab mới". Bấm thật bản cũ trên dev-hrm (màn đích nhận `prepick_detail_id` đúng). Sửa ở worktree `gop_db` hrm-client, **CHƯA commit** (chờ user chốt).
+- [x] 30/11/2026 (17:17) — Theo user: commit + push thẳng `gop_db` hrm-client `a5b28f317` (rebase qua 1 commit catalog của người khác, không xung đột). Bản mở tab mới chưa bấm thử sau deploy.
+
+## Ngày 01/12/2026 (@junfoke)
+- [x] 01/12/2026 — Theo user "cho gop_db merge vào dev": bản sửa nút Gia hạn / Hủy giữ chưa có trên dev ⇒ merge `gop_db` → `develop` cả 2 repo. Client `3dd666064` (4 file xung đột đều code người khác, gỡ tay + eslint, kèm 114 commit gop_db); api `4a53235fa` (merge theo vì client DM lĩnh vực kinh doanh KH cần cờ `is_can_delete` từ API; 3/3 test quyền xanh; kèm 162 commit gop_db, có bản sửa phiếu công tác TGĐ EP). Chờ dev deploy.

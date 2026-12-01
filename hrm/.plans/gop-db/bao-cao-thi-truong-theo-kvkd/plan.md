@@ -171,3 +171,6 @@ Vừa hoàn thành: khảo sát 8 báo cáo, số liệu prod, spec + design + p
 Đang làm dở: —
 Bước tiếp theo: user duyệt plan + chốt các điểm mở → Phase 0.
 Blocked: — (20/11 user chốt: L1 ok · KVKD khoá vẫn hiện ok · R5 xếp KVKD theo tên · R5 giữ tự tải · checkout ở repo chính; cách làm: tự làm tuần tự + review cuối)
+
+## Ngày 01/12/2026 (@junfoke)
+- [x] 01/12/2026 — Testcase #12091: tạo tab "55. Báo cáo thị trường theo KVKD" trên sheet QA "Luồng mới" (nhân bản khuôn tab 53): khối MÔ TẢ CHỨC NĂNG 10 mục + 91 case / 10 nhóm (Quy tắc chung · 8 báo cáo · báo cáo không đổi). Nguồn `gen_tc_12091.py` (nhóm chung) + 4 agent đọc code develop; đã đối chiếu toàn tab (0 lệch). Ca viết theo spec nên dự kiến FAIL (đã kiểm code): Nhu cầu DV xoá ô KVKD mỗi lần đổi tỉnh, bấm mã meeting không ra nhu cầu (`findNeedByMeeting` đọc `groups[].customers`); Phân chia TT STT La Mã chỉ tới XX, lọc Hãng xe làm cột hãng chỉ còn hãng đang lọc.

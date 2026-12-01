@@ -40,4 +40,7 @@ Blocked:
 - [x] 19/11/2026 — Commit + push #12215 lên `develop`: api `0e7c6a3a1`, client `4074d86c5` (đi kèm 2 commit chặn gửi tự khai `55585ddb1` / `57eb9a078`). Câu trả lời QA (#12215 cột NCC, #12218) đã soạn để user dán Redmine.
 
 ## Ngày 30/11/2026 (@junfoke)
-- [ ] 30/11/2026 — Lỗi #12337 #12338: [ERP => HRM] BC số lượt sửa chữa - bảo dưỡng cho 1 KH — đã đọc yêu cầu + ảnh; #12337 cần ⓘ tiêu đề nhiều dòng (cùng câu hỏi header chung với #12356), đang chờ user chốt. Chưa sửa.
+- [ ] 30/11/2026 — Lỗi #12337 #12338: [ERP => HRM] BC số lượt sửa chữa - bảo dưỡng cho 1 KH — đã đọc yêu cầu + ảnh; #12337 cần ⓘ tiêu đề nhiều dòng (cùng câu hỏi header chung với #12356), đang chờ user chốt. Chưa sửa. → xong 01/12 (dòng dưới).
+
+## Ngày 01/12/2026 (@junfoke)
+- [x] 01/12/2026 — Lỗi #12337 #12338: [ERP => HRM] BC số lượt sửa chữa - bảo dưỡng cho 1 KH — ⓘ tiêu đề cùng chữ ⓘ bộ lọc (dùng header chung đã sửa ở #12356 + `utils/report-purpose.js`); placeholder ô khách hàng → "Tìm kiếm mã / tên khách hàng..."; ô Khách hàng rộng hơn, ô Thời gian hẹp lại (CSS riêng trang); bảng phân cấp có mũi tên bung/thu từng công ty + ô chọn "Đến công ty / Đến thiết bị"; dòng TỔNG bỏ "N thiết bị"; mọi số thống kê bấm được (Thiết bị / số HĐ / Tổng giá trị → tất cả lượt; giá trị SC / BD → lượt loại đó). Kiểm local (KH 29TPHPTH-1). Ghi chú QA: "cắt khoảng trắng thừa cuối bảng" đã thử 1000/1200/1366/1600px không thấy ⇒ nhờ QA chụp khoanh chỗ. Commit + push `develop`: client `736462010`.

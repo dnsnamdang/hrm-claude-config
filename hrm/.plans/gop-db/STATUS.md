@@ -57,11 +57,14 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 ## HRM issue #28 (ISS-202611-0028) Lọc nhanh theo vai trò (Tôi làm / Tôi giao / Tôi theo dõi / Tôi duyệt KQ) ở tab Nhiệm vụ của Nhóm — CODE + TEST XONG (Playwright web + iPhone 15), chưa commit — sửa nằm ở worktree gop_db-api/gop_db-client + TPE_APP develop (2026-11-30, @cuong61n)
 - Plan: `.plans/gop-db/hrm-issue-28-loc-nhanh-vai-tro-nhiem-vu-nhom/plan.md`. Worktree riêng `worktrees/i28-{api,client,app}` nhánh `develop`.
 
+## Báo cáo chăm sóc khách hàng (CSKH › Báo cáo, port ERP reportCustomerCare, chưa có số Redmine) — ĐÃ PUSH nhánh + CHERRY-PICK lên develop (api `a17952262`, client `b2814f129`), CHƯA gop_db (2026-12-01, @junfoke)
+Nhánh `feat/bao-cao-cham-soc-khach-hang` (api `12ab9241d`, client `7ca7e501f`, worktree `.worktrees/bc-cham-soc-kh`, tách `origin/gop_db`). Deploy dev cần `permission:catalog-sync` + cấp mã ở `/admin/roles`. Mã quyền mới `customer_care.bao_cao_cham_soc_khach_hang.view` (phạm vi 1–4) — chưa ai được cấp. Bảng `customer_care_bills` rỗng ở local. Tài liệu: `.plans/gop-db/bao-cao-cham-soc-khach-hang/`.
+
 ## Báo cáo BHXH theo năm: sửa tiền hiện trước tháng tick BHXH + lọc vượt phạm vi + dựng lại UI khuôn report-styles (cây PB ▸ NV, popup, cột Mã NV, Excel mã NV dạng số, 6s→0,55s) (chưa có số Redmine) — HOÀN THÀNH, ĐÃ PUSH gop_db (api `65ab12ae6`, client `8db056ee5`) + ĐÃ DEPLOY PROD tpe 28/11 (15:00 + fix NV nghỉ việc thiếu leave_date `52b14a5f7` 16:20, backfill leave_date 34 NV prod) (2026-11-28, @cuong61n)
 - Plan: `.plans/gop-db/bao-cao-bhxh-nam-sai-thang-bat-dau/plan.md`. BE service/controller mới `InsuranceReportYearService` + 4 route, Excel FromArray; FE trang + 6 file `insurance-report-year/`. Không làm In (user chốt). Chờ user quyết sửa util Excel FE dùng chung (mã NV dạng chữ ở 97 màn).
 
-## #12356 #12346 #12342 #12337 #12338 QA (BC phân công thương hiệu, Phiếu nhập hàng, BC so sánh, BC lượt SC-BD) — ĐANG LÀM (2026-11-30, @junfoke)
-#12346 + #12342 đã sửa local worktree develop, CHƯA commit. #12356 / #12337 chờ user chốt ⓘ tiêu đề nhiều dòng (đụng header chung `SidebarMenu.vue`). Plan: `product-import-list`, `bc-so-sanh-bh-thoi-gian-khu-vuc`, `bc-phan-cong-phong-thuong-hieu`, `bc-so-luot-sc-bd-khach-hang`.
+## #12356 #12346 #12342 #12337 #12338 QA (BC phân công thương hiệu, Phiếu nhập hàng, BC so sánh, BC lượt SC-BD) — ĐÃ PUSH develop 01/12 (client `736462010`, api `0c855a522`), CHƯA gop_db (2026-12-01, @junfoke)
+Kèm sửa header chung `SidebarMenu.vue` (ⓘ tiêu đề xuống dòng, user duyệt) + helper `utils/report-purpose.js`. Plan: `product-import-list`, `bc-so-sanh-bh-thoi-gian-khu-vuc`, `bc-phan-cong-phong-thuong-hieu`, `bc-so-luot-sc-bd-khach-hang`.
 
 ## BC theo dõi giữ hàng: nút Gia hạn / Hủy giữ trong popup mở tab mới — SỬA LOCAL worktree gop_db, CHƯA commit (2026-11-30, @junfoke)
 Plan: `.plans/gop-db/bao-cao-theo-doi-giu-hang/plan.md`.
@@ -590,6 +593,11 @@ customer-cut-mysql2, banks-cut-mysql2) — không phải màn nghiệp vụ.
 VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là thấy. User 13/10: làm SAU, việc riêng (thu gọn dữ liệu HĐ nhúng trang, rà các màn kho tương tự).
 
 ## Đang làm
+
+- finance / **Khai báo Chương trình khuyến mại (port ERP newComboCategory) + duyệt 1 cấp theo công ty** → @dangquang.tom → .plans/gop-db/khai-bao-ctkm/
+  Trạng thái: CODE XONG Task 1-8 (01/12) trên nhánh `khai-bao-ctkm` tách origin/gop_db, CHƯA push — api `8a5c3aa7f` (worktree `.worktrees/khai-bao-ctkm`), client `96c1415e3` (worktree cùng tên), ERP `TanPhatDev` inner `647f851515` (chỉ đổi 2 link menu). 31 test BE xanh; Playwright 2 tài khoản đạt; review toàn nhánh xong (đã sửa 4 lỗi). Test UI toàn bộ 01/12 chiều (3 TK: tạo/duyệt/không quyền, S3 giả lập): đạt, sửa thêm 4 lỗi FE (popup Từ chối nhân đôi, ô phạm vi chi tiết trống, API gọi 2 lần khi về trang 1, cột cắt chữ). Chờ user quyết push/merge. Không có task Redmine (chuyển đổi).
+  Deploy: migrate 2 bảng `hrm_combo_category_requests|histories` (Modules/Finance 2026_12_01_00000{1,2}); catalog-sync (mã mới `sale.khuyen_mai.approve` + `hrm` cho `sale.khuyen_mai.manage`); cấp quyền ở /admin/roles; ERP deploy sau HRM.
+  Spec: docs/superpowers/specs/gop-db/2026-12-01-khai-bao-ctkm-design.md | Tóm tắt: design.md cùng thư mục
 
 - finance / **#12319 Mã công ty đứng đầu mã phiếu (28 nơi sinh mã các màn @khoipv)** → @khoipv → .plans/gop-db/12319-ma-cong-ty-dau-ma-phieu/plan.md
   Trạng thái: ĐÃ PUSH develop 30/11 (api `80a55c422`), chưa tạo phiếu thật qua trình duyệt. Cùng đợt push: #12335 (migration `2026_11_30_000001`), #12339, #12326/#12331, #12341, #12350, #12329.
