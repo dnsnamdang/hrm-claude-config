@@ -5,6 +5,9 @@
 
 ## Đang làm
 
+- **Demo: Quản lý thiết bị theo khách hàng (thiết bị đã xuất cho KH, HĐ, hạn bảo hành, lịch sử bảo hành)** — @khoipv — Bắt đầu 02/12/2026 — Demo xong `demos/demo-quan-ly-thiet-bi-theo-khach-hang.html` (V2 + skill, đã chạy thử jsdom). **Checkpoint 02/12/2026:** chờ user chốt Q1–Q8 (phân quyền theo cấp, mốc tính hạn BH, thời hạn BH theo dòng / cả HĐ, quyền sửa-xóa lần BH + `is_can_delete`…) → lên plan màn thật.
+  - Plan: [.plans/demo-quan-ly-thiet-bi-theo-khach-hang/plan.md](demo-quan-ly-thiet-bi-theo-khach-hang/plan.md) · Spec: [docs/superpowers/specs/2026-12-02-demo-quan-ly-thiet-bi-theo-khach-hang-design.md](../docs/superpowers/specs/2026-12-02-demo-quan-ly-thiet-bi-theo-khach-hang-design.md)
+
 - **BC tổng hợp nhu cầu mua (`/supply/reports/purchase-demand`) — thêm phân trang** — @khoipv — Bắt đầu 01/12/2026 — Phân trang theo mã hàng ở BE (cắt sau khi tính KPI, hàm bọc riêng, không đụng hàm dùng chung với 2 popup chọn hàng); FE `V2BasePagination`, tick chọn giữ qua trang, Excel xuất toàn bộ.
   - Plan: [.plans/bc-nhu-cau-mua-phan-trang/plan.md](bc-nhu-cau-mua-phan-trang/plan.md)
 

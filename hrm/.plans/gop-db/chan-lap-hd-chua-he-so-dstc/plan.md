@@ -184,6 +184,12 @@ Ghi chú: `FirmContractAnnexService` KHÔNG tính lại DSTC → guard ở đây
 - [x] **Step 6:** Cập nhật docblock (bỏ "forService cho tất cả"), STATUS.md, memory (ERP↔HRM ĐÃ căn, không còn "lệch cố ý").
 - [x] **Step 7 (test):** Tinker (require worktree file trước): pricing per-line (service line = forService, product line = forProduct) + guard (nature 0 + product thật) → PASS.
 
+### Task 12 — Check lỗi "chưa gắn tính chất hàng hoá" khi lập HĐ nguyên tắc từ báo giá 61422 (2026-12-02, chỉ điều tra)
+
+- [x] **Step 1:** Lần ra message ở ERP `app/Services/Sale/Firm/Contract/Concerns/ValidatesProductNatureDstc.php:204` (reason `no_nature` của `ProductNatureDstcCoefficient::validateProducts`).
+- [x] **Step 2:** Soi dữ liệu mã `SG-TPSG-GDPT-HONDA` (products.id 28989, DB local gop_db): `product_type_id = NULL` → không leo được Loại SP → Họ → Nhóm chức năng → Tính chất → bị chặn. **Kết luận: guard chạy đúng thiết kế, lỗi do dữ liệu danh mục hàng hoá**, không phải bug code. Local: 44.288/44.288 SP chưa có loại, `product_types` rỗng.
+- Hướng xử lý (chờ user chọn): (a) bổ sung dữ liệu — gắn Loại SP cho mã hàng + Nhóm chức năng có Tính chất + khai hệ số ở company_product_natures; (b) nếu muốn nới: đổi nghiệp vụ guard (cảnh báo thay vì chặn) — cần user chốt.
+
 ## Self-Review
 
 - Spec coverage: goods (T2-T5,T8) + service (T6,T9) + helper 3-reason (T1,T7) + HƯỚNG-2 annex (T3 addition, T5/T6 regular) ✔.

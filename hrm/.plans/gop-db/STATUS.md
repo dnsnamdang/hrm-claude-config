@@ -19,6 +19,21 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
+## Danh mục hợp đồng mua đầu kỳ (port ERP `buyDebtBeginning.index?type=all`, phân hệ Mua hàng) — CODE + SMOKE API XONG, sửa cả ERP, chưa commit, chưa kiểm trình duyệt (2026-12-02, @khoipv)
+- Plan: `.plans/gop-db/buy-debt-contract-beginnings/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-02-buy-debt-contract-beginnings-design.md`. Khuôn: màn anh em Hợp đồng bán đầu kỳ (`pages/sale/opening-contracts`) + YC hạch toán mua dịch vụ (lọc/phạm vi). Deploy: `permission:catalog-sync` + cấp mã `purchase.hop_dong_mua_dau_ky.view` (kèm mức) cho vai trò cần xem rộng hơn HĐ của mình.
+
+## Danh mục chi phí phải trả (port ERP `cost.index?kind_of=1`, phân hệ Mua hàng) — CODE + SMOKE API + E2E 14/14 XONG, chưa commit (2026-12-02, @khoipv)
+- Plan: `.plans/gop-db/payable-costs/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-02-payable-costs-design.md`. Khuôn: màn anh em DV sửa chữa (kind_of=2) + Quy cách vận chuyển. Deploy: `permission:catalog-sync` + cấp mã `accounting.danh_muc_chi_phi.manage` cho vai trò.
+
+## Danh mục quy cách vận chuyển (port ERP, phân hệ Mua hàng) — CODE + SMOKE API + E2E 15/15 XONG, chưa commit (2026-12-02, @khoipv)
+- Plan: `.plans/gop-db/delivery-specifications/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-02-delivery-specifications-design.md`. Khuôn: màn anh em Đơn vị thu ngân sách. Deploy: `permission:catalog-sync` + cấp mã cho vai trò.
+
+## Danh mục thu nộp ngân sách (port ERP, phân hệ Mua hàng) — CODE + SMOKE API XONG, chưa commit, chưa kiểm trình duyệt (2026-12-02, @khoipv)
+- Plan: `.plans/gop-db/revenue-collection-categories/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-02-revenue-collection-categories-design.md`. Khuôn: màn anh em Đơn vị thu ngân sách. Deploy: `permission:catalog-sync` + cấp mã cho vai trò.
+
+## Danh sách đơn vị thu ngân sách (port ERP, phân hệ Mua hàng) — ĐÃ PUSH develop (api `a5bf70c6b`, client `37c4822a9`), CHƯA gop_db (2026-12-02, @khoipv)
+- Plan: `.plans/gop-db/revenue-collection-agencies/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-02-revenue-collection-agencies-design.md`. Khuôn: danh mục Nguồn vốn. Kèm bật phân hệ Mua hàng (hub). Deploy: `permission:catalog-sync` + cấp mã cho vai trò. Chưa kiểm UI trên trình duyệt.
+
 ## Báo cáo khách hàng theo nhân viên kinh doanh (port ERP) — ĐÃ PUSH develop (api `4c72469f4`, client `10e385c77`), CHƯA gop_db; e2e 11/11 (2026-12-01, @khoipv)
 - Plan: `.plans/gop-db/bao-cao-khach-hang-theo-nvkd/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-01-bao-cao-khach-hang-theo-nvkd-design.md`. Khuôn: màn anh em BC KH theo thời gian chăm sóc (đã sửa nhẹ service màn đó để kế thừa). Deploy: `permission:catalog-sync`.
 

@@ -81,3 +81,6 @@ Màn: Văn phòng số › Công việc › Giao việc – công tác › Phi�
 - [x] 25/11/2026 Deploy PROD `~/build_tpe.sh` trên hrm-prod: pull gop_db → migrate (không có gì) → route:cache → restart supervisor/socket OK; FE không đổi nên bỏ qua build. Prod đang ở `445e2e9d3`.
 - [x] Smoke test prod (tinker chỉ đọc): user cuong61n my-todo pending 3 / done 3 / lịch tuần 5, 0.16s; NV id 240 (có 26 PCT đã nhập KQ) → 26 phiếu ở Đã xong chữ "Đã nhập KQ" nhóm done, 3 phiếu chưa KQ ở Chưa xong nhóm doing (1 quá hạn theo giờ to_time). Không lỗi SQL, laravel.log sạch.
 - [ ] Chờ chị Huyền test lại trên prod theo issue ISS-202611-0015 (đóng issue nếu OK).
+
+## Testcase (02/12/2026, @khoipv)
+- [x] (02/12/2026) Sinh `testcase.xlsx` (36 TC, P0 50%, check_tc 0 lỗi) bằng `gen_testcase.py` — CHỈ logic #12120 cho Phiếu giao việc trong ngày: quá hạn theo giờ "Đến ngày" muộn nhất (mốc 00:00 = cuối ngày), Hoàn thành khi có chấm công hợp lệ / nhập KQ, tính theo từng người, bộ lọc Chưa xong/Đã xong/Tất cả, thẻ đếm, nhắc việc. KHÔNG gồm phần mở rộng phiếu đi công tác (e3b240dd9) và PCT kỹ thuật (vòng 3, ISS-202611-0015).
