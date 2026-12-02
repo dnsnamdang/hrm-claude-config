@@ -456,3 +456,10 @@ Vừa hoàn thành: Task 1–9 (SDD) + final review + fix wave 15 mục; phpunit
 Đang làm dở: code ở worktree `HRM/.worktrees/hrm-api-mc` + `hrm-client-mc`, nhánh `develop-bc-thi-truong-hang-hoa` — đã `git add`, CHƯA commit, CHƯA push.
 Bước tiếp theo: chạy eslint (Task 7 Step 3 / Task 8 Step 5 còn mở); kiểm lại trên UI nút "Làm mới" + thông báo cắt trang bản in sau fix wave; user cho commit/push → merge develop. Deploy: `permission:catalog-sync` + gán quyền vai trò; MySQL prod ≥ 8.0.17 (hint SUBQUERY(MATERIALIZATION)).
 Blocked: chờ user trả lời — commit/push?; picker hàng dùng chung có thêm hàng tạm/dịch vụ không?; "Người lập" có gồm NV đã nghỉ không?
+
+### Checkpoint — 2026-12-02 17:30 (wrap up tự động)
+Vừa hoàn thành: user cho commit/push; quyết định 16 (Claude tự quyết theo ủy quyền user): ô "Người lập" gồm cả NV đã nghỉ — NV đang làm xếp trước, NV nghỉ xếp sau kèm "(đã nghỉ)" (báo cáo xem lại phiếu cũ). Rebase lên develop mới (api +31, client +12 commit) không xung đột; test API màn này đạt (bộ 36 test đạt trước rebase).
+Commit: ĐÃ push `develop` — hrm-api `97aa88c37`, hrm-client `5444261ca`.
+Đang làm dở: đổi "Người lập" mới kiểm bằng test API, chưa mở màn thật.
+Bước tiếp theo: deploy — `permission:catalog-sync` + gán `sale.bao_cao_thi_truong_theo_hang_hoa.view` cho vai trò; kiểm MySQL prod ≥ 8.0.17.
+Blocked: picker Hàng hóa chưa có hàng tạm + hàng làm dịch vụ (ERP có) — phải sửa picker dùng chung, chờ user báo khi cần.

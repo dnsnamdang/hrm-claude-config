@@ -8,10 +8,13 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
 
 ## Đang làm
 
+- sale / **Cấu hình chặn luồng hàng quá hạn — tách theo công ty đang thao tác** → @nguyentrancu97 → `.plans/due-config-theo-cong-ty/` (design · plan)
+  02/12/2026: ✓BE màn chỉ đọc/ghi `CurrentCompany::id()` (bỏ tab mọi công ty, payload `due_config_ids`) + 3 middleware chặn & `create-check` đổi từ công ty GỐC sang công ty đang thao tác. ✓FE bỏ tab công ty. Test `DueConfigPerCompanyTest` 2/2. ✓Playwright (3010/8010): không tab, lưu chỉ ghi cty đang thao tác, có lịch sử. ✓Push develop: api `54cf1d8b1`, client `aaea2d891`. XONG — chờ deploy (NV nhiều công ty giờ chặn theo cty đang chọn).
+
 - warehouse / **Menu + phạm vi dữ liệu luồng xuất–nhập theo phân hệ** → @nguyentrancu97 → `.plans/menu-luong-xuat-nhap/` (design · plan · scope)
   01/12/2026: ✓menu Kho › Nhập kho thêm "Phiếu nhập điều chỉnh kiểm kho" (`warehouse.js`), e2e `menu-luong-xuat-nhap` 5/5 xanh. Rà phạm vi xong (`scope.md`): HRM có phạm vi Bán hàng ở mọi phiếu, CHƯA có ngữ cảnh Kế toán/Kho (ERP menu cũng không tách) → user chốt 01/12 giữ như ERP, KHÔNG thêm `?context`. ✓Sửa lệch ERP: thủ kho thấy phiếu kho mình ở DS ĐNNK + PXK (test StockerListScopeTest xanh). ✓commit+push develop (api aeadd5652, client 970e68fbf; e2e dd20208 local).
 
-- presale / **Port BC thị trường theo hàng hóa (ERP → HRM)** → @nguyentrancu97 → `.plans/bao-cao-thi-truong-theo-hang-hoa/plan.md` — 01/12: ✓9/9 task + final review + fix wave (phpunit MarketCommodity 36/36). Code ở worktree `.worktrees/hrm-api-mc` + `hrm-client-mc` nhánh `develop-bc-thi-truong-hang-hoa`, đã `git add`, CHƯA commit. Deploy: `permission:catalog-sync` + gán quyền vai trò; MySQL prod ≥ 8.0.17. Chờ user: commit/push; picker thiếu hàng tạm/dịch vụ; "Người lập" chỉ NV đang làm
+- presale / **Port BC thị trường theo hàng hóa (ERP → HRM)** → @nguyentrancu97 → `.plans/bao-cao-thi-truong-theo-hang-hoa/plan.md` — 01/12: ✓9/9 task + final review + fix wave (phpunit MarketCommodity 36/36). Code ở worktree `.worktrees/hrm-api-mc` + `hrm-client-mc` nhánh `develop-bc-thi-truong-hang-hoa`, ✓commit+push develop 02/12 (api 97aa88c37, client 5444261ca). Deploy: `permission:catalog-sync` + gán quyền vai trò; MySQL prod ≥ 8.0.17. Còn mở: picker thiếu hàng tạm/dịch vụ (chờ user). "Người lập" gồm NV đã nghỉ (gắn "(đã nghỉ)", xếp sau)
   01/12/2026: brainstorming — design.md xong (cách B, sửa 6 lỗi ERP, tính phiếu Đã duyệt + Đã lập HĐ), chờ duyệt design.
 
 - customer-care / **Port BC khách hàng theo thời gian chăm sóc (ERP → HRM)** → @nguyentrancu97 → `.plans/bao-cao-khach-hang-theo-thoi-gian-cham-soc/plan.md`
@@ -19,7 +22,11 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
   ⚠️ **CHƯA catalog-sync prod** — chạy `~/build_tpe.sh` (mã `customer_care.bao_cao_khach_hang_theo_thoi_gian_cham_soc.view` thêm `hrm`). Vai trò ERP chưa có mã thì phải cấp ở `/admin/roles`.
   Ghi chú QA: popup danh sách khách khi bấm số = tính năng HRM THÊM (ERP không có); đã sửa 3 lỗi ERP (nhãn cột cuối "> 24 tháng" → "Từ 12 đến < 24 tháng", mất chứng từ lập hôm nay, lệch cấu hình khi Tổng cty chọn cty khác — design mục 6); In/Excel lấy TOÀN BỘ kết quả lọc (ERP chỉ trang đang xem), In chi tiết vượt 2.000 dòng báo lọc hẹp/dùng Excel; Excel dựng ở FE từ `export-rows` (không gửi mail); bảng mỗi tỉnh vẽ trước 50 khách + "Hiện thêm"; thêm ô Số dòng/trang (`per_page`).
 
+- sale / **Redmine 02/12 — 13 vé (#12364, #12378–#12389, dự án fix-bug-dao-tao-danh-gia)** → @nguyentrancu97 → `.plans/redmine-0212/plan.md`
+  02/12/2026: ✓4 nhóm (ĐNXK DS/in/excel, ĐNXK chi tiết/sửa/tạo, YCXH, PNH phân bổ hàng giữ) + sửa TỔNG gấp đôi BC doanh số NVKD (`AccountDetail::fillEmployeeOrg`). ✓push develop: api `5b46a898d`/`8cf00b11c`/`1eafed372`, client `447e71706`/`81c79772a`/`6cf468a92`. 12 vé → Code xong chờ test (gồm #12385, Excel giữ mẫu Bkav). Còn: #12389 tạm gác; PNH loại 11 tab hàng giữ → tách vé riêng; Phase39 DenyTest 1 lỗi đếm truy vấn (có từ `aeadd5652`).
+
 - sale / **Redmine 01/12 — 23 vé (#12351–#12377, dự án fix-bug-dao-tao-danh-gia)** → @nguyentrancu97 → `.plans/redmine-0112/plan.md`
+  02/12/2026: ✓nhóm B xong + kiểm UI A–E + làm theo lựa chọn user; ✓push develop api `4748f2b8d`, client `1d6794e6b`; 23 vé → Code xong chờ test. Deploy: chạy migration `2026_12_02_000001_change_note_to_text_on_product_export_requests`.
   01/12/2026: ✓code nhóm A (PXK tạo mới, #12374 Lưu nháp NULL firm_contract_id→0), C (YCXBHM/PXBHM, #12359 tiền luôn 0), D (#12358 BC tổng hợp bán hàng), E (BC doanh số NVKD, #12353 70s→15,6s); F #12351 = `menu-luong-xuat-nhap`. Nhóm B (YCXH 8 vé) đang chạy. TẤT CẢ CHƯA commit, UI chưa kiểm (Playwright treo). Chờ user 5 câu hỏi (xem checkpoint plan).
 
 - warehouse / **Danh sách hàng hoá: cột Tồn bán được / SL KM / SL lắp ráp / giá bán (đợt 2: Kho dữ liệu, Nhập thông tin, Đang KD, Đang khoá)** → @nguyentrancu97 → `.plans/danh-sach-hang-hoa-cot-ton-gia/plan.md`
@@ -81,6 +88,7 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
 
 - sale / **BC doanh số theo nhân viên kinh doanh — port ERP → HRM (2 chỉ tiêu)** → @nguyentrancu97 → `.plans/bc-doanh-so-nvkd/{design.md,plan.md}`
   23/11/2026: 18/18 task xong, final review ĐẠT; ĐÃ push develop — api `7eafd97f2..065191318` + merge `929d92613` · client `99489ddd4..7b136316f`; quyền `sale.bao_cao_doanh_so_theo_nhan_vien_kinh_doanh.view` bật hrm. Chưa gop_db (cần seed quyền + catalog-sync môi trường đích).
+  02/12/2026: ✓sửa TỔNG gấp đôi (bút toán HRM thiếu phòng NV) — `AccountDetail::fillEmployeeOrg()` hàm dùng chung, test 4/4, push api `5b46a898d` (theo đợt `redmine-0212`).
 
 - sale / **BC thưởng theo quý #12203 #12205 — phản hồi QA 23/11 tiêu đề bảng tràn/che ⓘ** → @nguyentrancu97 → `.plans/bc-thuong-quy-12203-12205/plan.md`
   23/11/2026: Bug 3 rà lại — code đúng (lệch do dev-hrm chưa deploy bản 19/11); tiêu đề bảng ĐÃ push develop client 35e6f94b0 (cột tiền rộng theo tiêu đề); #12205 "Code xong chờ test". Chưa gop_db. Nên kiểm #12201 BonusMonthTable cùng khuôn.

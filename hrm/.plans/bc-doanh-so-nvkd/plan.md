@@ -319,3 +319,9 @@ Commit (nhánh `develop`, ĐÃ push origin): hrm-api `7eafd97f2..065191318` (13 
 Đang làm dở: không. Workspace SDD còn ở `bc-doanh-so-nvkd/sdd/` (44 file) — chưa dọn, KHÔNG đưa vào commit config.
 Bước tiếp theo: khi user báo "gop_db" → đưa sang gop_db + seed quyền/`permission:catalog-sync` trên môi trường đích; sau đó dọn `sdd/`. Minor nên làm khi có nhịp: `ReportInfoTip` trong `th` sortable thiếu `@click.stop` (T11-M1); modal "Tổng cộng" dùng `money()` 0→"0" lệch bảng 0→"-" (T13-M1); perf subquery R(C) kỳ dài; test phủ sâu hơn. Ca e2e caret 3 tầng flaky do header `.logo-box` che chuột.
 Blocked:
+
+### Checkpoint — 2026-12-02 17:30 (wrap up tự động) — lỗi TỔNG gấp đôi
+Vừa hoàn thành: dòng TỔNG cột Doanh số xuất hàng gấp đôi (kỳ 01/09–30/11 local). Gốc: `AccountDetail::saveAccountDetail` của HRM không tự điền phòng/cty/bộ phận NV như ERP `AccountDetail::boot()` → bút toán 5111/5213 do HRM ghi thiếu `employee_department_id`, BC tách dòng "không phòng" ẩn khỏi cây nhưng vẫn cộng TỔNG. User chốt cho sửa hàm dùng chung: thêm `fillEmployeeOrg()` (chỉ điền ô trống; phòng = phòng thực hiện HĐ ?? hồ sơ; cty = cty của phòng; bộ phận = part HĐ ?? hồ sơ). Test `AccountDetailEmployeeOrgFillTest` RED→GREEN 4/4, không hồi quy. Prod 0 dòng thiếu phòng → không backfill; local điền tay dòng 1001672. Commit trong đợt Redmine 02/12: hrm-api `5b46a898d` (develop, ĐÃ push).
+Đang làm dở: không.
+Bước tiếp theo: (như checkpoint 23/11) đưa sang gop_db khi user báo.
+Blocked: không.
