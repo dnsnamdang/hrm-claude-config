@@ -93,3 +93,6 @@ Blocked:
 ## Fix #12329 — Đổi tên cột "Người lập" → "Người tạo" (2026-11-30, @khoipv)
 Redmine http://quanly.dnsmedia.vn/issues/12329
 - [x] `components/employee-plan/EmployeePlanList.vue`: nhãn cột bảng + mục chọn trường xuất Excel `created_by_name` "Người lập" → "Người tạo". Component dùng chung → đổi cả KH phát triển thị trường (`/finance/market-plan-employees`) lẫn KH bán hàng (`/finance/sale-plan-employees`). Nhãn Excel lấy từ FE (BE không khai). Cấu hình cột đã lưu chỉ giữ isVisible → nhãn mới hiện ngay. Compile OK, chưa mở trình duyệt
+
+## Ngày 02/12/2026 (@junfoke)
+- [x] 02/12/2026 — Fix phản hồi #12277 (Kế hoạch bán hàng theo NV): chữ + chữ gợi ý trong ô của bảng (ô nhập số, ô chọn Tỉnh/TP, ô chọn cấp) 11px → 12px, bằng bảng Phiếu giao chỉ tiêu KD (#12273); thử cỡ `sm` 13px thì cột hẹp (SL khách, SL HĐ) cắt chữ "Nhập SL" nên hoàn lại. Bảng dùng chung `PlanTreeTable.vue` ⇒ KH phát triển thị trường của NV cũng to lên. "Người lập → Người tạo" đã có ở #12329. Commit + push `develop`: client `515449a0e` (chung commit #12235).

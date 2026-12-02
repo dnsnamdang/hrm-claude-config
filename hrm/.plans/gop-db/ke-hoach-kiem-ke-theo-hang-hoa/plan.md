@@ -105,3 +105,7 @@ Vừa hoàn thành: C1–C2.
 Đang làm dở: —
 Bước tiếp theo: user thu nhỏ cửa sổ kiểm: tiêu đề cắt "…" trong navbar, không đè nội dung; rê chuột thấy đủ tiêu đề; màn rộng hiện như cũ.
 Blocked:
+
+## Ngày 02/12/2026 (@junfoke)
+- [x] 02/12/2026 — Xử lý lỗi ERP xuất Excel Kế hoạch kiểm kê theo hàng hóa (`/admin/warehouse/self_inventory_requests/4/export` — `Undefined index: COLSPAN`): dữ liệu mẫu thiếu số cột ⇒ truyền COLSPAN = 7 ở `SelfInventoryRequest.php`. Thử local TPSG.KHKKHH-00003 ra đủ 222 dòng. TanPhatDev `gop_db` `b38d79dd36`, đã push.
+- [x] 02/12/2026 — Định dạng lại Excel Kế hoạch kiểm kê theo hàng hóa (user: "xấu, khó xem"): logo 640px ở A1 kéo rộng cột A ⇒ `SelfInventoryRequestReport` đặt lại độ rộng 7 cột, kẻ khung, xuống dòng + tính chiều cao dòng, in khổ ngang vừa 1 trang; tên Hội đồng kiểm kê ngăn bằng dấu phẩy (bản in cũng đổi) + khoảng trắng sau nhãn ở blade dùng chung. Mở Excel xem ảnh. Chưa kiểm được mã nhiều kho kế toán (local không có) ⇒ nhờ xuất thử EG.KHKKHH-00004 trên server. `cfe92f5ef8` (`gop_db`, đã push).

@@ -44,3 +44,6 @@ Blocked:
 
 ## Ngày 01/12/2026 (@junfoke)
 - [x] 01/12/2026 — Lỗi #12337 #12338: [ERP => HRM] BC số lượt sửa chữa - bảo dưỡng cho 1 KH — ⓘ tiêu đề cùng chữ ⓘ bộ lọc (dùng header chung đã sửa ở #12356 + `utils/report-purpose.js`); placeholder ô khách hàng → "Tìm kiếm mã / tên khách hàng..."; ô Khách hàng rộng hơn, ô Thời gian hẹp lại (CSS riêng trang); bảng phân cấp có mũi tên bung/thu từng công ty + ô chọn "Đến công ty / Đến thiết bị"; dòng TỔNG bỏ "N thiết bị"; mọi số thống kê bấm được (Thiết bị / số HĐ / Tổng giá trị → tất cả lượt; giá trị SC / BD → lượt loại đó). Kiểm local (KH 29TPHPTH-1). Ghi chú QA: "cắt khoảng trắng thừa cuối bảng" đã thử 1000/1200/1366/1600px không thấy ⇒ nhờ QA chụp khoanh chỗ. Commit + push `develop`: client `736462010`.
+
+## Ngày 02/12/2026 (@junfoke)
+- [x] 02/12/2026 — Fix phản hồi #12215 (QA 28/11: chưa thấy bảng dạng cây, muốn link ở mọi số thống kê): đối chiếu code `develop` ⇒ đã làm trong #12337/#12338 (client `736462010`, 01/12), ảnh QA chụp trước commit đó. Không sửa code, soạn ghi chú nhờ QA test lại bản mới.

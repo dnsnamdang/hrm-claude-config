@@ -32,3 +32,6 @@ Vừa hoàn thành: BE + FE + kiểm Playwright đủ 3 màn; dữ liệu test P
 Đã push 26/11: `task_10972` (api 164db9d4d · client b32866181) + cherry-pick lên develop (api 8adbbf6d5 · client 4cfead048).
 Bước tiếp theo: deploy dev chạy migration `2026_11_26_000001`, QA test; lên gop_db khi user bảo.
 Blocked:
+
+## Testcase (02/12/2026)
+- [x] `gen_testcase_10972.py` ra `testcase - Gia hạn kết thúc sớm theo đối tượng (#10972).xlsx`: 58 TC / 10 nhóm, khuôn `build_chuan` loại phiếu, check_tc 0 lỗi. Viết theo spec + code `task_10972` + 3 ảnh QA 25/11; nhãn đã đối chiếu code (cột danh sách, "Ngày kết thúc sớm", tab Phiếu công tác ở Việc của tôi). Chưa chạy thử trên hệ thống.

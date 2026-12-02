@@ -171,3 +171,9 @@ sau upload · mã KM đổi sau mỗi lần sửa nháp · lịch sử Cập nh�
 mà người duyệt bấm Từ chối · `per_page` không trần · màn chi tiết gọi API danh sách để lấy can_create · chọn file mới không bật cảnh
 báo chưa lưu · component con push/splice thẳng vào prop.
 Chưa thử được ở local: gửi Gia hạn kèm file thật (upload S3 công ty) — thử trên dev.
+
+### Checkpoint — 02/12/2026 09:10
+Vừa hoàn thành: user duyệt "cho lên dev" ⇒ push nhánh `khai-bao-ctkm` cả 3 repo + đưa lên dev: api merge vào `develop` `bf460b248` (xung đột nhỏ `NotificationMeta.php` — giữ cả 2 dòng, 31/31 test CTKM vẫn xanh), client merge `develop` `6de80f72c` (không xung đột), ERP chỉ cherry-pick commit đổi 2 link menu lên `develop_02` `66427525b5` (không kéo 24 commit gop_db khác).
+Đang làm dở: —
+Bước tiếp theo: deploy dev (migrate 2 bảng, `permission:catalog-sync`, cấp `sale.khuyen_mai.manage`/`.approve` ở /admin/roles, ERP deploy sau HRM) rồi test trên dev; chưa lên gop_db.
+Blocked:
