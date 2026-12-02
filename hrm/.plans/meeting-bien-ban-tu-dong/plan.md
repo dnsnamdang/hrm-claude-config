@@ -512,3 +512,18 @@ Bước tiếp theo: hỏi user lên dev (cài sherpa-onnx vào venv app, 2 file
   là lời hướng dẫn, không phải tự giới thiệu). Họp kiểu này người dùng tự gán.
 - Playwright dev: popup 5 người nói + số từ, 3 loại màu, không tràn ngang.
 Bước tiếp theo: user gán tên trên dev → Tạo lại các phần → đánh giá biên bản có tên người nói.
+
+## Điều tra PROD 02/12/2026 — "có biên bản rồi mà danh sách vẫn báo Chưa lập biên bản" (chị Thúy báo) — @cuong61n
+- [x] 02/12 Lần ra phiếu: dòng 2 = **TPE.MET.NB.26.3991** (id 4083, "Họp phần mềm HRM", người tạo Nguyễn Thị Lệ id 1084, tạo 01/12 13:53; chị Thúy id 34 là người làm biên bản AI + Hoàn thành).
+  Nghiệp vụ: chị Thúy chọn "Dùng AI", ghi âm → AI soạn biên bản xong (minute 2: chi tiết/tóm tắt/kết luận + 23 dòng
+  ghi nhận gợi ý) nhưng **chưa bấm "Đưa vào biên bản"** (applied_at NULL); sáng 02/12 08:58 nhập tay Kết luận rồi
+  chuyển Hoàn thành. Kỹ thuật: cột Biên bản ở danh sách = `has_minutes` = có dòng `meeting_reports` (MeetingResource:90,
+  lọc MeetingCriteria:165) → 0 dòng nên ra "Chưa lập biên bản". Không phải lỗi dữ liệu/lỗi code hiển thị.
+  Đã kiểm bằng: query hrm_erp_gop (meetings / meeting_reports / meeting_ai_minutes / meeting_history), đọc code prod
+  (MeetingAiMinuteController::apply — chặn 423 khi đã Hoàn thành). Toàn prod chỉ 1 phiếu rơi vào trường hợp này.
+- [ ] Chờ user chốt hướng: (a) sửa dữ liệu prod — chạy apply minute 2 cho phiếu 4083 (bỏ qua chặn Hoàn thành);
+  (b) đổi định nghĩa "đã lập biên bản" tính cả biên bản AI; (c) chặn/cảnh báo khi Hoàn thành mà biên bản AI chưa đưa vào.
+- [x] 02/12 Trả lời "sao không có biên bản vẫn Hoàn thành được": từ commit api 91b2cb8db (13/11/2026, Tri Lee) BE bỏ
+  chặn Hoàn thành khi bảng "Ghi nhận nội dung meeting" trống (MeetingUpdateApiRequest::withValidator). Khi Hoàn thành
+  hiện chỉ kiểm: đã tới giờ bắt đầu, điểm danh đủ, phiếu thu thập dự án TKT, khảo sát (loại giới thiệu SP).
+  Không kiểm biên bản AI đã "Đưa vào biên bản" hay chưa. Kiểm bằng: đọc code prod + git log -S trên prod.

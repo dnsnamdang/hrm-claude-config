@@ -40,6 +40,8 @@ Plan: `business-areas`, `11884-11885-ke-hoach-nhan-vien`, `bc-phan-cong-phong-th
 ## ERP kiểm kê: lưu phiếu kiểm kê khi hàng chưa có giá (sell_price cho null) + Excel kế hoạch kiểm kê theo hàng hóa (lỗi COLSPAN, định dạng lại) — ĐÃ PUSH TanPhatDev gop_db (`1182d660d5`, `b38d79dd36`, `cfe92f5ef8`) (2026-12-02, @junfoke)
 Deploy cần `php artisan migrate` (migration `2026_12_02_120000`). Plan: `kiem-ke-theo-hang-hoa`, `ke-hoach-kiem-ke-theo-hang-hoa`.
 
+## QĐ sửa đổi phòng ban: duyệt bị lỗi (ETEK GREEN, QĐ 815) — ô Trưởng phòng lưu mã tài khoản thay mã hồ sơ ⇒ đã sửa dữ liệu PROD 02/12 + sửa FE ô Trưởng phòng + BE chặn NV chưa có tài khoản — HOÀN THÀNH, ĐÃ PUSH gop_db (api `33f532809`, client `0c286dc8f`) + ĐÃ DEPLOY PROD tpe 02/12 (2026-12-02, @cuong61n) → [plan](fix-decision-department-change-lead/plan.md)
+
 ## Báo cáo khách hàng theo nhân viên kinh doanh (port ERP) — ĐÃ PUSH develop (api `4c72469f4`, client `10e385c77`), CHƯA gop_db; e2e 11/11 (2026-12-01, @khoipv)
 - Plan: `.plans/gop-db/bao-cao-khach-hang-theo-nvkd/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-01-bao-cao-khach-hang-theo-nvkd-design.md`. Khuôn: màn anh em BC KH theo thời gian chăm sóc (đã sửa nhẹ service màn đó để kế thừa). Deploy: `permission:catalog-sync`.
 
@@ -630,8 +632,8 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
   Spec: docs/superpowers/specs/gop-db/2026-12-01-khai-bao-ctkm-design.md | Tóm tắt: design.md cùng thư mục
 
 - chat / **#110 Chat gửi danh thiếp (tham khảo Zalo)** → @cuong61n → .plans/gop-db/chat-gui-danh-thiep/plan.md
-  Trạng thái 01/12: BE + web xong, đã test Playwright trên :3002 (chưa commit, nằm trong worktrees/gop_db-api + gop_db-client). App xong code + test tự động ở worktree chat-danh-thiep-app (feature/chat-danh-thiep), chưa chạy simulator.
-  Bước tiếp theo: user chốt màu thẻ app + chạy simulator; commit/push khi user cho phép.
+  Trạng thái 02/12: BE + web ĐÃ DEPLOY PROD (api 3e76fcccf, client 2739c10e6, E2E web 47/47). App đã push develop 7881d0b, CHƯA phát hành, chưa test tay Android/iOS.
+  Bước tiếp theo: test tay app Android + iOS; user chốt màu đầu thẻ app (#225AA6 vs #0E8FA8); phát hành app khi user bảo.
 
 - finance / **#12319 Mã công ty đứng đầu mã phiếu (28 nơi sinh mã các màn @khoipv)** → @khoipv → .plans/gop-db/12319-ma-cong-ty-dau-ma-phieu/plan.md
   Trạng thái: ĐÃ PUSH develop 30/11 (api `80a55c422`), chưa tạo phiếu thật qua trình duyệt. Cùng đợt push: #12335 (migration `2026_11_30_000001`), #12339, #12326/#12331, #12341, #12350, #12329.

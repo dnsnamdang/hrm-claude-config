@@ -1,0 +1,26 @@
+# GĐ49 Nút tròn "về tin mới nhất" kiểu Zalo trong khung chat — @cuong61n
+
+User 02/12: khi kéo lên xem tin cũ, cần nút tròn ở góc dưới-phải (mũi tên kép ↓ như Zalo) bấm là lướt xuống tin mới nhất.
+
+## Web (hrm-client, nhánh `gop_db` — worktree `worktrees/gop_db-client`, chạy port 3002; chưa commit)
+
+- [x] 02/12 `components/chat/ChatPane.vue`: bọc khung cuộn `.cp__scroll` trong `.cp__scrollwrap` (position relative) để neo nút góc dưới-phải, không phụ thuộc chiều cao ô soạn tin.
+- [x] 02/12 Cờ `farBelow` tính trong `onScroll`: hiện khi cách đáy > 1 màn hình HOẶC đang ở đoạn giữa (`hasMoreAfter` sau khi nhảy tới tin ghim / kết quả tìm); ẩn khi về đáy / `reset()` đổi hội thoại.
+- [x] 02/12 Nút = `V2BaseIconButton` tròn trắng 44px, bóng nhẹ, icon `ri-arrow-down-double-line` xám `#64748b`, title "Xem tin nhắn mới nhất", `data-testid="chat-to-bottom"`, hiện/ẩn mờ dần 0,15s. Bấm gọi `scrollToBottom(true)` có sẵn (đang ở đoạn giữa thì tự nạp lại trang mới nhất). Pill "Có tin nhắn mới" giữ nguyên.
+- [x] 02/12 Kiểm: template compile bằng vue-template-compiler — 0 lỗi. Chưa test trình duyệt (chờ user).
+- [x] 02/12 User yêu cầu sửa trên `gop_db`: chuyển patch từ `hrm-client` (`gop_db-main`) sang worktree `gop_db-client` bằng `git apply` (file đang có sửa dở chưa commit, áp chồng không xung đột), trả `gop_db-main` về sạch. Template compile 0 lỗi. Chờ user tự kiểm trên port 3002.
+- [x] 02/12 User: bỏ pill "Có tin nhắn mới" ở giữa, gộp vào nút tròn + hiện số tin mới như Zalo. `newBelow` đổi từ cờ sang SỐ ĐẾM: +1 mỗi tin của NGƯỜI KHÁC tới khi không ở đáy (bỏ tin của mình + bản tin digest; tính cả khi đang ở đoạn giữa `hasMoreAfter`); về đáy / bấm nút / đổi hội thoại ⇒ 0. Nút hiện khi `farBelow || newBelow`. Số = chấm xanh `#2563eb` góc trên-trái (theo ảnh Zalo user gửi; không dùng đỏ vì đỏ chỉ cho lỗi), > 99 hiện `99+`. Xoá pill + CSS `.cp__newbelow`.
+- [x] 02/12 Test Playwright `e2e/tests/chat/to-bottom.spec.ts` (port 3002/8003, nhóm 71 hội thoại 74, admin xem + `monnv.kd2` gửi qua API; local không có socket ⇒ phát lại gói `message.created` vào `$root`): mở hội thoại ở đáy không có nút / không còn pill · kéo lên hiện nút 44px góc dưới-phải, chưa có số · 2 tin mới ⇒ số `2`, khung không tự nhảy · bấm ⇒ về đáy, nút ẩn, thấy tin mới nhất · đang ở đáy có tin ⇒ tự cuộn, không nút · kéo lên có 1 tin ⇒ số 1, tự kéo tay về đáy ⇒ nút ẩn, kéo lên lại ⇒ nút không còn số. **1 passed (1,5 phút).**
+
+## App (TPE_APP, nhánh `develop`, chưa commit — file đang có sửa dở chưa commit của phiên khác, khi đẩy phải tách đúng phần GĐ49)
+
+- [x] 02/12 User: làm luôn cho app trên `develop`. `chat_room_bloc.dart`: state thêm `newerCount` (tin người khác bị bỏ khi đang xem đoạn giữa `hasMoreAfter`, bỏ tin của mình + digest), về 0 ở mọi chỗ đặt `newerWaiting: false` / khi nạp hết trang sau.
+- [x] 02/12 `chat_room_page.dart`: `_newBelow` đổi `bool` → `int` (số tin mới), thêm `_farBelow` (cách đáy > 1 màn hoặc `hasMoreAfter`) tính trong `_onScroll`; đếm tin người khác vừa nối đuôi ở `listenWhen` của `_appendedAtTail` (chỉ ở đó có state cũ + mới), cộng khi đang không ở đáy; về đáy / chạm nút ⇒ 0. Bỏ listener cũ bật pill. Thay pill "Có tin nhắn mới" bằng `_ToBottomButton` (cuối file): tròn trắng 44, bóng, icon `keyboard_double_arrow_down_rounded` `#64748B`, số ở góc trên-trái nền `ChatColors.taskType` (#2563EB) viền trắng, `99+`; key `chat_to_bottom` / `chat_to_bottom_count`; chạm có `HapticFeedback.selectionClick`, gọi `_onNewBelowTap` có sẵn (đang ở đoạn giữa ⇒ JumpLatest). `newerCount` thêm vào buildWhen khung.
+- [x] 02/12 Widget test: đổi key `chat_new_below` → `chat_to_bottom` / `chat_to_bottom_count` ở 3 file test chat; thêm ca GĐ49 (kéo xa hiện nút chưa số → 2 tin ⇒ số 2 → chạm về đáy, nút ẩn). `flutter test` 3 file chat_room_* — **All tests passed**. `dart analyze lib/ui/chat/room/` — 0 lỗi.
+- [x] 02/12 Simulator iPhone 15 Pro (tpeLocal, nhóm [TEST-ISSUECHAT] hội thoại 74, `monnv.kd2` gửi qua API; app tự nạp bù vì local không socket): mở ở đáy không nút ✅ · kéo lên ⇒ nút góc dưới-phải ✅ · 2 tin mới ⇒ số 2, khung không nhảy ✅ · chạm ⇒ về đáy thấy 2 tin, nút ẩn ✅ · ở đáy có tin ⇒ tự cuộn, không nút ✅ · kéo lên rồi tự kéo tay về đáy ⇒ nút ẩn ✅. 10 bước `step.sh`, 0 lỗi Flutter. Chưa thử Android.
+
+## Đẩy code + deploy
+
+- [x] 02/12 App: user bảo đẩy `develop`. Các file chat đang lẫn sửa dở GĐ48 (xin rời nhóm) của phiên khác ⇒ dựng bản HEAD + đúng phần GĐ49 trong worktree tạm, `dart analyze` sạch + 38 widget test qua ở bản tách riêng, commit `0abeb0a` "feat(chat): nút tròn về tin mới nhất kiểu Zalo + số tin mới (GĐ49)" (5 file: chat_room_bloc/page + 3 test) ⇒ push `origin/develop` (7881d0b..0abeb0a). Local `reset --mixed` về commit mới: phần GĐ48 vẫn nguyên trên đĩa, chưa commit.
+- [x] 02/12 Web: cùng cách, `ChatPane.vue` = HEAD gop_db + phần GĐ49 (template compile 0 lỗi), commit `9d0e06ba9` ⇒ push `origin/gop_db` (75194cca3..9d0e06ba9). GĐ48 của phiên khác ở worktree `gop_db-client` vẫn nguyên, chưa commit.
+- [x] 02/12 **Đã deploy PROD** (`hrm-prod` `~/build_tpe.sh`, log `~/build_tpe_20261202_gd49.log`): hrm-client prod ở `9d0e06ba9`, backend không có migration mới, pm2 `hrm-client-tpe` restart online, bundle có `chat-to-bottom-count`, https://hrm.eteksofts.com/login trả 200.
