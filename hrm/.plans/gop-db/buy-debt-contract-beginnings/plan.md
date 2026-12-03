@@ -38,8 +38,38 @@
   - Xuất Excel OK; in danh sách (mẫu 402) có số HĐ; import 207 (1 ghi / 3 lỗi đúng câu, người tạo = mã NV trong file); xóa → 404.
 - Chưa mở trình duyệt.
 
-### Checkpoint — 2026-12-02
-Vừa hoàn thành: BE + FE + menu + sửa ERP, smoke API đạt, compile FE đạt
+### Fix Redmine #12408 (03/12/2026)
+- [x] 1. Icon sort cột Ngày tạo ở trạng thái mặc định: FE đặt sẵn `sort_by: 'created_at' desc` -> icon mũi tên xuống như
+  thể user đã bấm sort. Sửa theo khuôn màn anh em Mua hàng: `sort_by: ''` (icon trung tính), BE vẫn mặc định Ngày tạo
+  giảm dần. Bộ lọc đã lưu localStorage mang đúng mặc định cũ `created_at desc` -> quy về rỗng khi khôi phục.
+- [x] 2. Số hợp đồng theo chuẩn mã (chữ không dấu, số, `-`, `_`, tối đa 50). Dữ liệu: 1.090/1.432 HĐ hiện có KHÔNG khớp
+  (có "/", dấu cách, ".", 11 số > 50 ký tự). User chốt: chỉ áp khi Tạo mới / Import / Sửa có ĐỔI số HĐ; Sửa giữ nguyên số
+  cũ vẫn lưu được (`max:255`). FE `codeRules` (so `originalCode`), BE `codeFormatRules()` trong FormRequest (so số HĐ đang
+  lưu), Import `validateImportData` thêm `CodeChars` + 50.
+- [x] 3. Check phạm vi (ERP 2 phiếu / HRM > 1000): logic HRM giống ERP 1:1 (`searchByFilter` nhánh `type=all`: scope 4 thấy
+  hết, 3 công ty, 2 phòng ban, 1 bộ phận theo đơn vị NGƯỜI TẠO, không mã = HĐ mình tạo). Lệch là do (a) tài khoản / mức
+  quyền khác nhau giữa 2 lần thử, hoặc (b) ERP vào màn qua nút "Quay lại" / chuyển trang sau Lưu (`buyDebtBeginning.index`
+  KHÔNG kèm `?type=all`) -> ERP chỉ lọc HĐ do mình tạo bất kể mức quyền. Không sửa code; cần QA báo tài khoản + URL ERP.
+  Local không có tài khoản "Nguyễn Minh Hằng" để thử lại.
+- [x] Verify: `php -l` 2 file · tinker FormRequest: tạo `AB/1` 422, `zz-test_99` qua, 51 ký tự 422 "Tối đa 50 ký tự";
+  sửa id 1 `CR/2526/020` giữ số qua, đổi `X/Y99` 422, đổi `ZZ-OK-12408` qua · import: `AB/1` + 51 ký tự báo lỗi, mã chuẩn
+  hợp lệ · compile FE 2 file. CHƯA mở trình duyệt.
+
+### Fix Redmine #12409 (03/12/2026)
+- [x] 1. Tạo thủ công không có Mã nhân viên nhưng file Import có (chép ERP: Mã NV = người tạo). User chốt: BỎ cột Mã NV
+  khỏi Import, người tạo = người bấm Import. FE `importColumns` / `importRequiredFields` / `mapImportRow` bỏ `EmployeeCode`;
+  BE `validateImportData` + `validateRows` + `import()` bỏ mã NV, xoá hàm `employeeIdsByCode` (hết chỗ dùng).
+  Placeholder mẫu "HDM-2024/001" -> "HDM-2024-001" (dấu "/" trái rule mã #12408).
+- [x] 2. Import chặn Ngày ký tương lai, Tạo/Sửa không (ERP cũng lệch). User chốt: chặn cả Tạo/Sửa — BE
+  `before_or_equal:today` ("Ngày ký không được là ngày tương lai"), FE lịch khoá ngày sau hôm nay (`isFutureDate`).
+  Dữ liệu hiện có 0 HĐ ngày ký tương lai.
+- [x] 3. Rule số HĐ cho Import: đã làm ở #12408 (CodeChars + tối đa 50).
+- [x] Verify: `php -l` 2 file · tinker: FormRequest hôm nay qua, ngày mai 422 đúng câu; validate import không còn mã NV,
+  ngày mai báo lỗi; import thật trong transaction (rollback, 0 dòng ZZ-) -> created_by = người đăng nhập (13) · compile FE
+  2 file. CHƯA mở trình duyệt.
+
+### Checkpoint — 2026-12-03 16:40
+Vừa hoàn thành: Fix #12408 (sort, rule số HĐ, check phạm vi) + #12409 (bỏ Mã NV import, chặn ngày ký tương lai)
 Đang làm dở: —
-Bước tiếp theo: user mở `/purchase/buy-debt-contract-beginnings` kiểm trình duyệt (không cần quyền để vào; muốn xem rộng hơn HĐ của mình thì cấp mã `purchase.hop_dong_mua_dau_ky.view` kèm mức); có thể viết e2e như 2 màn anh em
+Bước tiếp theo: user kiểm trình duyệt (tải lại file mẫu import — file cũ còn cột Mã NV thì cột đó bị bỏ qua); hỏi QA tài khoản + URL ERP cho ý 3 #12408
 Blocked:

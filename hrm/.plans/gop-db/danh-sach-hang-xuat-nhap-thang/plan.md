@@ -113,3 +113,27 @@ Tester khoanh ô trống NGAY SAU tên màn trên thanh đầu trang — ⓘ c�
   CHƯA mở trình duyệt (user tự kiểm). File: hrm-client `pages/finance/import-direct-stocks/index.vue` (CHƯA commit).
 
 - [x] Commit + push develop 01/12/2026: #12137 T31 hrm-client e934543a4
+
+## Tài liệu SRS / HDSD / Testcase (03/12/2026) @khoipv
+Bộ tài liệu theo brief BRIEF_HXNT (khuôn tong-hop-xuat-nhap-ton + bao-cao-nhu-cau-dich-vu). Tên màn thật trên thanh đầu trang:
+"Báo cáo tồn hàng nhập xuất thẳng theo nhân viên" (menu Thông báo gọi "Hàng xuất nhập thẳng") — feature_name testcase dùng tên thật.
+- [x] D1. Đọc code FE/BE + quyền Catalog `accounting.bao_cao_ton_hang_nhap_xuat_thang_theo_nhan_vien.view` (4 mức, không đặc cách Super admin, không quyền = hàng của mình)
+- [x] D2. Chụp ảnh dev-hrm (DNS Admin, mức Tổng công ty) — `hxnt_shots/_capture/capture.js`, chặn mọi yêu cầu ghi: 0 bị chặn / 0 lọt; không bấm Lưu ở đâu; đã xoá `.dev_state.json`, trình duyệt đã đóng. 31 ảnh + 44 icon (6 icon ô lọc cắt từ 02_filter.png), trim_icon --dry 0/44
+- [x] D3. Đối soát số dev 03/12/2026 (chỉ GET): 11 phòng ban · 16 nhân viên · 48 mặt hàng · SL 1,013 = Σ 11 phòng = Σ 16 NV = Σ 48 dòng hàng; popup Phòng ban 11 / Nhân viên 16 / Mặt hàng 48 / Hàng đang giữ 48 dòng, mỗi popup Tổng SL 1,013; PHÒNG THIẾT BỊ Ô TÔ 1 = 5 (3 NV) = popup 3 dòng SL 5; ENEO-800 → 1 phòng SL 800; Phòng DỰ ÁN TRỌNG ĐIỂM → 3 NV SL 117
+- [x] D4. `gen_srs.py` → `SRS - Hàng xuất nhập thẳng.docx` (75 trang, 8 chức năng, selfcheck khớp bản mẫu; mỗi chức năng ui ≥ 12, ev ≥ 4, evch ≥ 947, intro ≥ 1334)
+- [x] D5. `gen_hdsd.py` → `HDSD_Hang xuat nhap thang.docx` (15 trang, 8 phần)
+- [x] D6. `gen_testcase.py` → `testcase.xlsx` (139 TC, 9 nhóm, P0 58 = 41.7%, check_tc bao_cao 0 lỗi)
+- [x] D7. `gen_checklist.py` → `Đối chiếu checklist.xlsx` (Testcase 117 có TC / 207 N/A; SRS 87 có mục / 76 N/A)
+- Nghi lỗi code (KHÔNG sửa): (1) sắp tên nhân viên / hàng so theo mã ký tự → tên bắt đầu bằng Đ/chữ có dấu xuống cuối (vd "Đặng Đình Sứng" sau "Phạm Minh Hiếu");
+  (2) "N mặt hàng" ở dòng NV đếm số dòng, 1 hàng ghi cho 2 công ty / bộ phận hiện 2 dòng, popup từ dòng hàng (lọc theo mã hàng + NV) có thể nhiều hơn dòng bấm;
+  (3) Xuất Excel danh sách popup không gửi cột đang hiện → file có cả cột đã ẩn trong popup (In danh sách thì đúng cột);
+  (4) In danh sách chính không có bước chọn cột (in đủ 7 cột, không theo Tùy chỉnh cột); (5) letterhead: bản in theo công ty đang lọc / đang làm việc, Excel theo công ty người đăng nhập;
+  (6) placeholder ô tìm popup "Hàng đang giữ" không nhắc model / thương hiệu dù có tìm theo 2 trường này.
+- Lệch design so với code: design.md/plan Phase 6 ghi popup chỉ có nút Đóng — code hiện có In danh sách / Xuất Excel danh sách (#12172);
+  ⓘ đã chuyển lên thanh đầu trang (T31); T25 còn [ ] nhưng code hiện đã có `WarehouseExportAccountingService::deductImportDirect` trừ tồn khi xuất thẳng — cần user xác nhận đóng T25.
+
+### Checkpoint — 2026-12-03
+Vừa hoàn thành: D1–D7 bộ tài liệu SRS + HDSD + Testcase + Đối chiếu checklist màn Báo cáo tồn hàng nhập xuất thẳng theo nhân viên
+Đang làm dở: không
+Bước tiếp theo: user mở 4 file kiểm tra; quyết định 6 nghi lỗi code + đóng T25; chưa đẩy Drive, chưa commit
+Blocked:

@@ -34,3 +34,76 @@ Vừa hoàn thành: port BE + FE, test BE 9/9 (màn anh em 36/36 sau khi sửa d
 Đang làm dở: —
 Bước tiếp theo: user mở `/customer-care/report/customer-care-by-employee` kiểm UI; deploy chạy `php artisan permission:catalog-sync` rồi cấp mã ở `/admin/roles`.
 Blocked:
+
+## Redmine #12390 — QA 02/12 (5 ý)
+1. Ổ khoá xem bản ghi đã khoá ở ô Vùng + Tỉnh/TP · 2. Bộ lọc "Đến cấp" · 3. Đổi tên cột "Khách hàng" theo đúng giá trị trong cột
+· 4. Tuỳ chỉnh cột · 5. Xuất Excel cho chọn cột (như In)
+### BE
+- [x] `filterOptions`: `provinces` qua `LockedCatalogOptions::activeOrUsed` (tỉnh khoá còn khách trỏ tới) kèm `is_locked`
+- [x] `report()`: `level=4` ⇒ trả sẵn lượt khách đầu (CUSTOMER_PREVIEW) mỗi tỉnh để bảng bung tới khách không phải gọi N request
+- [x] PrintService: `cols` (khoá khoảng) lọc cột khoảng cho In + Excel; Excel nhận `print_mode` summary/detail; tên cột "Phòng ban / Nhân viên / Tỉnh/TP / Khách hàng"
+- [x] Test feature bổ sung 3 test (chọn cột In/Excel + Excel tổng hợp, level=4, tỉnh khoá) — 13/13 OK
+### FE
+- [x] Ô Vùng + Tỉnh/TP: `keepLockedOptions` + `lockToggle` (công tắc 🔒)
+- [x] Ô chọn cấp trong tiêu đề cột (Chỉ phòng ban / Đến nhân viên / Đến tỉnh/TP / Đến khách hàng)
+- [x] Đổi tên cột · Tuỳ chỉnh cột (`columnCustomizationMixin`, key `cc_report_customer_care_by_employee`)
+- [x] In + Xuất Excel chọn cột (`printModes[].columns` = từng khoảng; `ExportModeModal pick-columns`)
+- [x] Compile template + babel OK; Nuxt dev trả 200 (chưa mở trình duyệt)
+- [x] Vị trí ô "Đến cấp": đặt trong tiêu đề cột cây theo skill report-styles (không đặt trong panel lọc); mặc định "Đến tỉnh/TP" = cách bung cũ
+- [ ] User kiểm trên trình duyệt: công tắc 🔒 Vùng/Tỉnh, đổi cấp 1→4 (cấp 4 tải lại kèm khách), ẩn/kéo cột khoảng, In + Xuất Excel bỏ bớt cột
+
+### Checkpoint — 2026-12-03
+Vừa hoàn thành: #12390 đủ 5 ý (BE 3 file + test, FE index.vue + CcbeTable.vue)
+Đang làm dở: —
+Bước tiếp theo: user mở `/customer-care/report/customer-care-by-employee` kiểm UI
+Blocked:
+
+## Redmine #12391 — QA 02/12 (4 ý)
+1. Thêm ô lọc Khu vực kinh doanh (có 🔒) · 2. Mặc định đưa Công ty / Phòng ban / Bộ phận / Nhân viên lên hàng 1
+· 3. Tooltip ý nghĩa + nguồn số cho cột và thẻ số · 4. ERP 4.236 vs HRM 4.419 phiếu (Báo giá · Tất cả · TPE) → check phạm vi
+### Điều tra ý 4
+- [x] Đối chiếu ERP `CustomerCareIntervalByEmployeeReportService` + blade `customer_care_interval_by_employee/index.blade.php`
+  → KHÔNG lệch phạm vi: truy vấn / lọc phạm vi ERP y HRM. Lệch do dòng "Tổng cộng" ERP là `totalNumber` cộng ở JS từ `$scope.data`
+  = chỉ các phòng ban của TRANG ĐANG XEM (10 phòng/trang, blade dòng 351–360) và chỉ cộng các cột khoảng (bỏ khách chưa phát sinh).
+  HRM "Tổng khách" = mọi phòng ban (lỗi ERP đã ghi trong docblock service). Local cty 1: 17 phòng, trang 1 = 5.936 / toàn bộ 10.835.
+  QA kiểm: ERP sang trang 2 thì "Tổng cộng" đổi. Không sửa code HRM.
+### BE
+- [x] `context()` + `applyFilters()`: `business_area_ids` (KH thuộc KVKD qua `customers.ward_id → business_area_wards`)
+- [x] `filterOptions`: `business_areas` đang hoạt động + đã khoá còn KH trỏ tới (kèm `is_locked`, `province_id`)
+- [x] `filterLabels`: dòng "Khu vực kinh doanh" trên bản in / Excel · test feature `test_loc_khu_vuc_kinh_doanh` — 14/14 OK
+### FE
+- [x] Ô "Khu vực kinh doanh" (chọn nhiều, `keepLockedOptions` + `lockToggle`, lọc theo Tỉnh/TP đang chọn)
+- [x] Đổi thứ tự ô lọc: khối tổ chức + Nhân viên lên đầu
+- [x] Tooltip ⓘ (`ReportInfoTip`) ở tiêu đề cột cây + từng cột khoảng + từng thẻ số khối tổng hợp
+- [x] Compile template + babel 4 file OK; Nuxt dev 200 (chưa mở trình duyệt)
+- [ ] User kiểm trên trình duyệt: hàng 1 bộ lọc, ô KVKD + 🔒, hover ⓘ ở tiêu đề cột + thẻ số
+
+- [x] User yêu cầu sửa ERP (repo `D:\laragon\www\erp`, nhánh `gop_db`, chưa commit): `ReportController::customerCareIntervalByEmployeeSearchData`
+      trả thêm `summary_months` (đếm khách có giá trị theo từng khoảng trên TOÀN BỘ phòng ban, cùng công thức `getTable()`); blade
+      `customer_care_interval_by_employee/index.blade.php` dùng nó cho dòng Tổng cộng + các ô tổng cột. Tinker cty 1: trang 1 và 2 đều
+      tổng 10.835 (= HRM), trước là theo trang.
+
+### Checkpoint — 2026-12-03 (2)
+Vừa hoàn thành: #12391 (KVKD, thứ tự ô lọc, tooltip; ý lệch số = lỗi tổng theo trang của ERP)
+Đang làm dở: —
+Bước tiếp theo: user kiểm UI #12390 + #12391; trả lời QA ý 4
+Blocked:
+
+## Redmine #12392 — QA 02/12 (4 ý)
+1. Popup bấm số: bỏ tìm nhanh theo phòng ban, thêm ô chọn Phòng ban · 2. Dòng Tổng cộng lên ngay sau tiêu đề bảng
+· 3. Bản in cân đối độ rộng cột · 4. Tách "Các khoảng thời gian chăm sóc" thành từng khoảng ở popup In — ĐÃ làm ở #12390
+### BE
+- [x] `itemList` trả `department_id`; PrintService `drillList`: lọc `f_department_id`, tìm `q` bỏ Phòng ban, dòng info "Phòng ban"
+- [x] Bản in + Excel: dòng TỔNG CỘNG lên đầu (ngay sau tiêu đề); in: colgroup STT hẹp, cột cây rộng, cột khoảng chia đều phần còn lại
+- [x] Test: sửa thứ tự dòng Excel + `test_popup_loc_phong_ban_va_tim_bo_phong_ban` — 15/15 OK
+### FE
+- [x] `CcbeItemModal`: ô tìm chỉ mã/tên khách + nhân viên; `V2BaseSelectInModal` Phòng ban (từ các dòng popup), emit `f_department_id`
+- [x] `CcbeTable`: dòng TỔNG lên đầu tbody
+- [x] Compile 2 file OK; Nuxt dev 200 (chưa mở trình duyệt)
+- [ ] User kiểm: popup ô Phòng ban + In/Excel danh sách theo phòng; TỔNG đầu bảng; bản in cột cân đối
+
+### Checkpoint — 2026-12-03 (3)
+Vừa hoàn thành: #12392 (ý 4 đã có từ #12390)
+Đang làm dở: —
+Bước tiếp theo: user kiểm UI #12390–#12392
+Blocked:

@@ -5,6 +5,9 @@
 
 ## Đang làm
 
+- **Quản lý thiết bị theo khách hàng — màn thật (BE + FE V2)** — @khoipv — Bắt đầu 03/12/2026 — Làm từ demo `demos/demo-quan-ly-thiet-bi-theo-khach-hang.html`. **TẠM DỪNG 03/12/2026 theo yêu cầu user** — mới rà code + hỏi dở 4 câu nghiệp vụ, chưa code.
+  - Plan: [.plans/quan-ly-thiet-bi-theo-khach-hang/plan.md](quan-ly-thiet-bi-theo-khach-hang/plan.md) · Spec: [docs/superpowers/specs/2026-12-03-quan-ly-thiet-bi-theo-khach-hang-design.md](../docs/superpowers/specs/2026-12-03-quan-ly-thiet-bi-theo-khach-hang-design.md)
+
 - **Demo: Quản lý thiết bị theo khách hàng (thiết bị đã xuất cho KH, HĐ, hạn bảo hành, lịch sử bảo hành)** — @khoipv — Bắt đầu 02/12/2026 — Demo xong `demos/demo-quan-ly-thiet-bi-theo-khach-hang.html` (V2 + skill, đã chạy thử jsdom). **Checkpoint 02/12/2026:** chờ user chốt Q1–Q8 (phân quyền theo cấp, mốc tính hạn BH, thời hạn BH theo dòng / cả HĐ, quyền sửa-xóa lần BH + `is_can_delete`…) → lên plan màn thật.
   - Plan: [.plans/demo-quan-ly-thiet-bi-theo-khach-hang/plan.md](demo-quan-ly-thiet-bi-theo-khach-hang/plan.md) · Spec: [docs/superpowers/specs/2026-12-02-demo-quan-ly-thiet-bi-theo-khach-hang-design.md](../docs/superpowers/specs/2026-12-02-demo-quan-ly-thiet-bi-theo-khach-hang-design.md)
 

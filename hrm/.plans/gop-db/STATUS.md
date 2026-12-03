@@ -26,6 +26,12 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - ERP gop_db: PNH loại 11 arrived_qty cộng dồn `3185475034`.
 - CHƯA lên gop_db: redmine-0312, product-import-type11-hold (HRM), pxk-create-ui-sync-erp, kiem-kho-chan-xuat-nhap.
 
+## #12422 [ERP => HRM] Đồng bộ UI loading xuất Excel (TOÀN HỆ THỐNG) — CODE XONG, verify script sạch, chưa commit, chưa kiểm trình duyệt (2026-12-03, @khoipv)
+- Plan: `.plans/gop-db/12422-dong-bo-loading-xuat-excel/plan.md`. 227 file hrm-client: bỏ overlay toàn màn khi xuất, khoá nút + dòng `.export-progress` (toàn cục ở default.scss) "Đã tải x/y dòng…" / "Đang xuất file…"; sửa 4 mixin chung (user đồng ý).
+
+## Danh mục mẫu in ERP (gộp ERP `/admin/report_templates` + `/admin/print-templates` vào 1 màn HRM) — ĐANG BRAINSTORM (2026-12-03, @khoipv)
+- Plan: `.plans/gop-db/erp-print-templates/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-03-erp-print-templates-design.md`. Ràng buộc: không làm vỡ ~50 chỗ đọc mẫu theo id/code/type.
+
 ## Danh mục hợp đồng mua đầu kỳ (port ERP `buyDebtBeginning.index?type=all`, phân hệ Mua hàng) — CODE + SMOKE API XONG, sửa cả ERP, chưa commit, chưa kiểm trình duyệt (2026-12-02, @khoipv)
 - Plan: `.plans/gop-db/buy-debt-contract-beginnings/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-02-buy-debt-contract-beginnings-design.md`. Khuôn: màn anh em Hợp đồng bán đầu kỳ (`pages/sale/opening-contracts`) + YC hạch toán mua dịch vụ (lọc/phạm vi). Deploy: `permission:catalog-sync` + cấp mã `purchase.hop_dong_mua_dau_ky.view` (kèm mức) cho vai trò cần xem rộng hơn HĐ của mình.
 

@@ -1042,3 +1042,10 @@ Vừa hoàn thành: 9.39 T1-T3 — thêm "Tùy chỉnh cột hiển thị" cho 3
 Đang làm dở: (không)
 Bước tiếp theo: T4 — user test tắt/kéo cột + reload giữ cấu hình.
 Blocked:
+
+### Check — 2026-12-03 (ĐNXK 39074 trên dev: tồn = 0, làm sao có thêm SL trong kho)
+- [x] Điều tra (không sửa code): PDNXK TPE.PDNXK.2026039074, loại 21 Xuất bán hợp đồng, YCXH 44473, kho đang chọn 3 CSKH, hàng 38214 `2Q-INOX400` (Cái, SL 1).
+  Gọi `POST assign/warehouse-export-requests/stock-of-products` trên dev cho cả 21 kho: chỉ kho 1 **Phan Trọng Tuệ** có `available_export_qty = 8`, mọi kho khác 0.
+  Tồn đọc từ `accounting_stocks` (kho kế toán của kho đã chọn, lọc theo công ty của YCXH) − SL các ĐNXK khác chưa hoàn tất cùng kho − prepick/hold (`StockService::computeOne`).
+  → ~~(1) đổi kho~~ SAI: ô Kho xuất khoá với loại 21 (`edit.vue` canChangeWarehouse: chỉ type 7 / tách-ghép), kho kế thừa YCXH 44473 — YCXH đang "Đang lập đề nghị", is_can_edit=false nên cũng không sửa kho ở YCXH được.
+  → Cách duy nhất: nhập thêm vào kho CSKH của đúng công ty YCXH: Phiếu nhập điều chỉnh kiểm kê (Lưu và duyệt) / Điều chuyển kho PTT → CSKH / Phiếu nhập kho mua hàng đã nhập.

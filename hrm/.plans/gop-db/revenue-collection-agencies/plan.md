@@ -73,8 +73,60 @@
 - [x] Verify: `php -l` 3 file · compile FE (vue-template-compiler + babel) · tinker: id 36236 → "43TPHAHA - KHO BẠC NHÀ NƯỚC SƠN TRÀ",
   id không phải NCC → [], tìm "kho bạc" 9 dòng. CHƯA mở trình duyệt.
 
+### Fix Redmine #12397 (03/12/2026)
+- [x] 1. Thêm ô lọc "Đơn vị thu" ở bộ lọc ngoài danh sách: BE `GET /revenue-collection-agencies/options`
+  (`filterOptions()` — mọi đơn vị thu của cty đang làm, nhãn "Mã - Tên", kèm `is_locked`) + lọc `revenue_unit_id` ở
+  `listQuery` (In / Xuất dùng chung nên cũng ăn). FE: field `revenue_unit_id` (select, `keepLockedOptions`) đứng đầu bộ lọc,
+  nằm trong `initialStateForm` (Làm mới xoá, lưu localStorage), options nạp lại ở `onMutated` (thêm/sửa/khoá/xoá/import).
+- [x] 2. Popup Xem: ô Kho bạc + Trạng thái (select2 khoá) nền TRẮNG, ô input khoá nền xám. Nguyên nhân: `custom-theme.scss`
+  `.select2-container--default.select2-container--disabled .select2-selection--single { background: white !important }`
+  (0,3,0) đè rule chung `body .select2-container--disabled .select2-selection` (0,2,1) ở `default.scss` → mọi ô chọn khoá
+  toàn hệ thống đều trắng. User chốt sửa CHUNG: thêm `body .select2-container--default.select2-container--disabled
+  .select2-selection` (0,3,1) vào khối ô khoá ở `assets/scss/default.scss`.
+- [x] 3. Mã đơn vị thu theo chuẩn mã danh mục: FE `code_chars|max:50`; BE `new CodeChars()` + `max:50` (Tạo + Sửa) và
+  cả Import (`validateRows`: "Mã đơn vị thu: Chỉ gồm chữ không dấu, số, dấu - và _", tối đa 50). 8/8 mã local đã đúng chuẩn.
+- [x] Verify: `php -l` 4 file · tinker: options 8 dòng, lọc id → 1/8, rule mã (`AB-01_x` OK; có dấu / dấu cách / `@` / 51 ký tự
+  bị chặn), import báo lỗi mã sai · compile FE 2 file · biên dịch `default.scss` OK. CHƯA mở trình duyệt.
+
+### Phản hồi Redmine #12397 (03/12/2026 13:47)
+- [x] QA: popup Xem nền đã đồng bộ (dev đã deploy ed21070b7) nhưng CHỮ lệch: ô nhập khoá #475569, ô chọn khoá (Kho bạc,
+  Trạng thái) #0f172a (đo pixel ảnh QA). Nguyên nhân: `V2BaseSelect`/`V2BaseSelectInModal` ép
+  `.v2-select .select2-selection--single .select2-selection__rendered { color:#0f172a !important }` (0,3,0) thắng rule
+  chung `body .select2-container--disabled .select2-selection__rendered` (0,2,1). Sửa CHUNG ở `assets/scss/default.scss`:
+  thêm selector `body .v2-select .select2-container--disabled .select2-selection__rendered` (0,3,1) — mọi ô chọn khoá
+  toàn hệ thống chữ xám như ô nhập khoá.
+- [x] Verify: biên dịch `default.scss` bằng node-sass OK, rule có trong CSS ra. CHƯA mở trình duyệt.
+
+### Fix Redmine #12398 (03/12/2026)
+- [x] 1. Popup Import: bỏ tooltip ⓘ ở cột "Tên viết tắt" (bỏ `hint` của cột `ShortName`).
+- [x] 2. Check: bảng ghi "KBNNQN" nhưng lọc / import bằng KBNNQN báo không tìm thấy. Nguyên nhân: cột Kho bạc hiện
+  SNAPSHOT `revenue_collection_agencies.treasury_code/treasury_name` (chép từ ERP lúc lưu), còn ô lọc + import tra
+  `customers.code` HIỆN TẠI. id 5: snapshot "KBNNQN" ↔ NCC 33363 mã "14TQUDKH"; local 8/8 bản ghi lệch mã. User chốt: CHỈ TRẢ LỜI QA, không sửa code.
+- [x] 3. Cột Người tạo / Ngày tạo màu xám (`.field-line` #475569) lệch các cột khác → bỏ 2 slot, render mặc định.
+- [x] 4. Ô lọc Kho bạc thêm tooltip ⓘ (`hint` của filter field) giải thích nhập mã / tên nhà cung cấp.
+- [x] 5. Xuất Excel: cột Mã đơn vị thu, Người cập nhật, Người tạo quá rộng → class con `RevenueCollectionAgencyExport`
+  (kế thừa `DynamicExport`, KHÔNG sửa class chung) chặn trần bề rộng 3 cột đó, chữ dài tự xuống dòng.
+- [x] 5 (đã làm). `Modules/Purchase/Exports/RevenueCollectionAgencyExport.php`: trần Mã 16 · Người tạo 20 · Người cập nhật 20.
+- [x] Verify: `php -l` · dựng file .xlsx thật qua tinker, đọc lại: G (Người tạo) 42 → 20, I (Người cập nhật) 34 → 20, B ≤ 16 ·
+  compile FE. CHƯA mở trình duyệt.
+
 ### Checkpoint — 2026-12-02
 Vừa hoàn thành: Phase 1 BE + FE + smoke API; bật phân hệ Mua hàng (hub); cấp quyền local; wrap up (spec + design đầy đủ); commit + push `develop` 2 repo
 Đang làm dở: —
 Bước tiếp theo: user mở `/purchase/dashboard` → Danh mục → kiểm UI trên trình duyệt; deploy chạy `permission:catalog-sync` + cấp mã cho vai trò; merge về `gop_db` khi được duyệt
+Blocked:
+
+### Bổ sung #12398 — cột Kho bạc hiện mã HIỆN TẠI (03/12/2026)
+- [x] User chốt (đổi ý mục 2 ở trên): danh sách hiện mã mới, không hiện mã snapshot cũ. BE `listQuery` leftJoin
+  `customers as treasury_now` (theo `treasury_id`), alias `treasury_code_now/treasury_name_now`; hàm
+  `treasuryText($row)` = "mã - tên" hiện tại, NCC đã mất thì rơi về snapshot. Dùng cho cột danh sách
+  (`RevenueCollectionAgencyListResource` -> cũng ăn Xuất Excel) + bản In; sắp xếp cột Kho bạc theo mã hiện tại
+  (`orderBy(DB::raw(COALESCE(...)))`). Popup Xem vốn đã hiện mã hiện tại. Snapshot trong DB giữ nguyên, không sửa dữ liệu.
+- [x] Verify: `php -l` 2 file · tinker HTTP kernel: 8/8 dòng hiện mã hiện tại (id 5 KBNNQN -> 14TQUDKH), sort tăng dần đúng
+  theo mã mới, bản In có 14TQUDKH, không còn KBNNQN. FE không đổi. CHƯA mở trình duyệt.
+
+### Checkpoint — 2026-12-03 15:40
+Vừa hoàn thành: phản hồi #12397 — chữ ô chọn khoá về xám #475569 (rule chung default.scss); #12398 cột Kho bạc hiện mã hiện tại
+Đang làm dở: —
+Bước tiếp theo: user mở popup Xem đơn vị thu ngân sách kiểm màu chữ; commit khi user yêu cầu
 Blocked:
