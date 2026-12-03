@@ -8,7 +8,26 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
 
 ## Đang làm
 
+- sale / **Redmine 03/12 chiều — #12411–#12447 + phản hồi #12377 #12378 #12381 #12383 #12386 #12389** → @nguyentrancu97 → `.plans/redmine-0312-chieu/plan.md`
+  03/12/2026: 6 nhóm A–F đã sửa code, CHƯA commit/test tuần tự/kiểm UI. Chờ user ~14 câu hỏi (tab Bốc xếp, #12381, #12438, #12431, #12437, #12435…).
+
+- sale / **Redmine 03/12 — 16 vé (#12399 #12396 #12382 #12369 #12386 #12395 #12374 #12377 #12393 #12362 #12361 #12359 #12394 #12206 #12207 #12208)** → @nguyentrancu97 → `.plans/redmine-0312/plan.md`
+  03/12/2026: ✓push develop api `412a22c1f`, client `a6ac3b7e9`; 16 vé → Code xong chờ test. CHƯA gop_db. DB local đã migrate.
+
+- warehouse / **PNH loại 11 (Mua nước ngoài mới): tab Phân bổ hàng giữ + arrived_qty cộng dồn** → @nguyentrancu97 → `.plans/product-import-type11-hold/` (design · plan)
+  03/12/2026: ✓push develop api `44f4c4ea6`, client `94ec47585`; ERP develop_02 `ff8d8054d0` + gop_db `3185475034`. UpdateDB fixType11 chạy prod 158 dòng. HRM CHƯA gop_db (chờ đợt 02/12 + #12364). Sau deploy chạy lại UpdateDB fixType11ArrivedQtyCumulative_20261203(false).
+
+- warehouse / **PXK Lập/Sửa đồng bộ UI theo ERP (phase 1+2)** → @nguyentrancu97 → `.plans/pxk-create-ui-sync-erp/` (design · plan)
+  03/12/2026: ✓push develop api `5da5b2bca`, client `3814dfb34`. CHƯA gop_db. Chờ user xác nhận sửa `ArrangeDeliveryForm.vue` dùng chung.
+
+- warehouse / **Chặn xuất/nhập kho khi đang kiểm kê (PXK/PXH/PNH/điều chuyển)** → @nguyentrancu97 → `.plans/kiem-kho-chan-xuat-nhap/` (design · plan)
+  03/12/2026: ✓push develop api `c5b8a75ab` (+ sửa mã loại PNK). CHƯA gop_db; chưa có test API từng màn.
+
+- decision / **Quyết định — chỉ xem xét/duyệt quyết định của công ty đang làm việc** → @nguyentrancu97 → `.plans/quyet-dinh-duyet-theo-cong-ty/` (design · plan)
+  03/12/2026: Dùng bản của Manh Cuong (`715c3781af` trên gop_db, `Decision::isApprovableInCompany`) làm chuẩn: develop revert bản riêng `10c86dd10` (`e44e3d3c3`) + cherry-pick bản Cường (`0ba586c75`). Sửa tiếp: `toggleApprove` kiểm công ty SAU kiểm quyền (develop `7dea4e616`, gop_db `f88920f5d`) — trước đó DecisionScopeCodesTest lỗi. Test: DecisionScopeCodesTest 8/8, DecisionDefinitionTest 18/19 (1 lỗi dữ liệu local có từ trước). Prod 0 QĐ company_id NULL. Deploy: `approval-inbox:backfill`.
+
 - sale / **Cấu hình chặn luồng hàng quá hạn — tách theo công ty đang thao tác** → @nguyentrancu97 → `.plans/due-config-theo-cong-ty/` (design · plan)
+  03/12/2026: ✓cherry-pick gop_db api `28887393d`, client `914fbf4b6`. Lưu ý dữ liệu: cty 10, 11 chưa có cấu hình chặn; cty 9 mới 8/23.
   02/12/2026: ✓BE màn chỉ đọc/ghi `CurrentCompany::id()` (bỏ tab mọi công ty, payload `due_config_ids`) + 3 middleware chặn & `create-check` đổi từ công ty GỐC sang công ty đang thao tác. ✓FE bỏ tab công ty. Test `DueConfigPerCompanyTest` 2/2. ✓Playwright (3010/8010): không tab, lưu chỉ ghi cty đang thao tác, có lịch sử. ✓Push develop: api `54cf1d8b1`, client `aaea2d891`. XONG — chờ deploy (NV nhiều công ty giờ chặn theo cty đang chọn).
 
 - warehouse / **Menu + phạm vi dữ liệu luồng xuất–nhập theo phân hệ** → @nguyentrancu97 → `.plans/menu-luong-xuat-nhap/` (design · plan · scope)
@@ -30,6 +49,7 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
   01/12/2026: ✓code nhóm A (PXK tạo mới, #12374 Lưu nháp NULL firm_contract_id→0), C (YCXBHM/PXBHM, #12359 tiền luôn 0), D (#12358 BC tổng hợp bán hàng), E (BC doanh số NVKD, #12353 70s→15,6s); F #12351 = `menu-luong-xuat-nhap`. Nhóm B (YCXH 8 vé) đang chạy. TẤT CẢ CHƯA commit, UI chưa kiểm (Playwright treo). Chờ user 5 câu hỏi (xem checkpoint plan).
 
 - warehouse / **Danh sách hàng hoá: cột Tồn bán được / SL KM / SL lắp ráp / giá bán (đợt 2: Kho dữ liệu, Nhập thông tin, Đang KD, Đang khoá)** → @nguyentrancu97 → `.plans/danh-sach-hang-hoa-cot-ton-gia/plan.md`
+  03/12/2026: ✓số từng công ty + sắp xếp 3 cột SL — develop api `d66b1c995` client `0d883be28`, gop_db api `f5fec42a2` client `9c7ac0f1e`. Sắp xếp ~2,5–2,9s; Excel chưa tách cty.
   01/12/2026: ✓push develop api `4fc9b1e78` client `b5ca8c809` + gop_db api `3bbb29328` client `6c1994e84`. Còn: màn Cập nhật nhanh hàng hoá (để sau); chưa test trên gop_db.
 
 - permission / **Rà Catalog quyền theo bảng DNS (đổi tên / chuyển phân hệ, KHÔNG đổi code)** → @nguyentrancu97 → (không có folder feature)

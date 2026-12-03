@@ -43,3 +43,12 @@ User chốt (ảnh menu Hàng hoá, vật tư): thêm vào cả 4 màn danh sác
 Đã push: develop hrm-api `4fc9b1e78`, hrm-client `b5ca8c809`; gop_db (cherry-pick không xung đột) hrm-api `3bbb29328`, hrm-client `6c1994e84`.
 Còn lại: màn Cập nhật nhanh hàng hoá (để sau); chưa chạy test / mở màn trên nhánh gop_db.
 (wrap up 01/12 18:00: không thêm việc mới ngoài checkpoint trên — Blocked: không.)
+
+## Đợt 3 — 03/12/2026: số từng công ty + sắp xếp
+- [x] Ô Tồn bán được / SL KM hiện số từng công ty; 3 cột SL cho sắp xếp (theo tổng mọi công ty)
+
+### Checkpoint — 2026-12-03 17:16
+Vừa hoàn thành: ✓push develop hrm-api `d66b1c995`, hrm-client `0d883be28`; gop_db hrm-api `f5fec42a2`, hrm-client `9c7ac0f1e`.
+Đang làm dở: không.
+Bước tiếp theo: sắp xếp theo 3 cột SL chậm ~2,5–2,9s (cân nhắc tối ưu); Excel chưa tách theo công ty; màn Cập nhật nhanh hàng hoá (để sau).
+Blocked: không.

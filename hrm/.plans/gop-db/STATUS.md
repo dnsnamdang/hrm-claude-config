@@ -19,6 +19,13 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
+## Cherry-pick 03/12 lên gop_db — ĐÃ PUSH gop_db (2026-12-03, @nguyentrancu97)
+- Cấu hình chặn luồng quá hạn theo cty đang thao tác: api `28887393d`, client `914fbf4b6` (plan `.plans/due-config-theo-cong-ty/`).
+- Danh sách hàng hoá số từng công ty + sắp xếp: api `f5fec42a2`, client `9c7ac0f1e` (plan `.plans/danh-sach-hang-hoa-cot-ton-gia/plan.md`).
+- Quyết định duyệt theo công ty: `f88920f5d` (nền là bản Manh Cuong `715c3781af`; plan `.plans/quyet-dinh-duyet-theo-cong-ty/`).
+- ERP gop_db: PNH loại 11 arrived_qty cộng dồn `3185475034`.
+- CHƯA lên gop_db: redmine-0312, product-import-type11-hold (HRM), pxk-create-ui-sync-erp, kiem-kho-chan-xuat-nhap.
+
 ## Danh mục hợp đồng mua đầu kỳ (port ERP `buyDebtBeginning.index?type=all`, phân hệ Mua hàng) — CODE + SMOKE API XONG, sửa cả ERP, chưa commit, chưa kiểm trình duyệt (2026-12-02, @khoipv)
 - Plan: `.plans/gop-db/buy-debt-contract-beginnings/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-02-buy-debt-contract-beginnings-design.md`. Khuôn: màn anh em Hợp đồng bán đầu kỳ (`pages/sale/opening-contracts`) + YC hạch toán mua dịch vụ (lọc/phạm vi). Deploy: `permission:catalog-sync` + cấp mã `purchase.hop_dong_mua_dau_ky.view` (kèm mức) cho vai trò cần xem rộng hơn HĐ của mình.
 

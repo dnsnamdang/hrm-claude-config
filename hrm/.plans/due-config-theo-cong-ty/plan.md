@@ -14,3 +14,9 @@ Commit: nhánh `fix-due-config-per-company` rebase → ĐÃ push `develop`: hrm-
 Đang làm dở: không.
 Bước tiếp theo: deploy dev/prod. Lưu ý: NV làm nhiều công ty giờ bị chặn theo cấu hình công ty ĐANG CHỌN (trước: công ty gốc).
 Blocked: không.
+
+### Checkpoint — 2026-12-03 17:16
+Vừa hoàn thành: cherry-pick lên gop_db (đã push) api `28887393d`, client `914fbf4b6`.
+Đang làm dở: không.
+Bước tiếp theo: deploy. Dữ liệu: cty 10, 11 chưa có cấu hình chặn; cty 9 mới có 8/23.
+Blocked: không.
