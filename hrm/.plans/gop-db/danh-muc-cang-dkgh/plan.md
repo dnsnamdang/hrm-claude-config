@@ -77,3 +77,20 @@ Vừa hoàn thành:
 Đang làm dở: —
 Bước tiếp theo: deploy dev (`php artisan migrate` + `permission:catalog-sync` + cấp 3 mã `master_data.cang.manage`, `master_data.dieu_kien_giao_hang.manage`, `master_data.dia_chi_lay_hang.update`); chờ user quyết phần ERP (trỏ menu ERP địa chỉ lấy hàng sang HRM + lọc địa chỉ Khóa ở form vận chuyển). Chưa lên gop_db.
 Blocked:
+
+### Checkpoint — 03/12/2026 16:00
+Vừa hoàn thành:
+- [x] 03/12/2026 — Làm chuyển đổi erp->hrm: Danh sách loại hình XNK - 100% (Mua hàng › Danh mục, `/purchase/import-export-types`): bảng `import_export_types` của ERP, cột Mã / Tên / Khai kết hợp / Hướng dẫn sử dụng (CKEditor, danh sách cắt gọn 2 dòng) / Ghi chú / Người tạo / Trạng thái; bó theo công ty như ERP, mã duy nhất toàn bảng; giữ Khóa = 0 như ERP; Xóa chỉ khi Hoạt động và chưa có tờ khai hải quan dùng (ERP xóa thẳng không kiểm) — A11, H11 đang được dùng nên ẩn Xóa; thêm Import cho đồng bộ 2 màn cảng / ĐKGH; mã quyền `master_data.loai_hinh_xnk.manage`. Sửa khi thử: popup Xem CKEditor còn thanh công cụ + khung cao cố định, bản in cột Hướng dẫn chiếm hết bề ngang làm gãy tiêu đề, ghi chú file mẫu Import chỉ ghi "Text". Api `dd0242112` (7 test mới + 29 test cũ xanh), client `bc276660c`.
+- [x] 03/12/2026 — Merge nhánh `danh-muc-cang-dkgh` (loại hình XNK) vào `develop`: api `b96181409` (xung đột 2 file route + cột xuất Excel với commit port 4 danh mục Mua hàng của khoipv `c4e9dca6d`, giữ cả hai, 36/36 test xanh trên cây đã merge), client `81ba23cd0` (tự merge, menu Mua hàng › Danh mục đủ 9 mục). Gửi user 4 URL dev.
+- [x] 03/12/2026 — Fix phản hồi: 12401, 12402, 12404, 12405 (QA danh mục cảng / ĐKGH / địa chỉ lấy hàng):
+  - #12401 Cảng: checkbox "Là cảng đến" lên ngang nhãn "Nhóm cảng đến" (hết khoảng hở); cột Là cảng đến, Nhóm cảng đến, Người tạo, Người cập nhật về chữ đen như cột khác.
+  - #12402 ĐKGH: Mã chỉ nhận chữ không dấu, số, `-`, `_`, tối đa 50 ký tự (popup báo ngay khi gõ + API + Import, sửa câu gợi ý file mẫu); cột Tên / Người tạo / Người cập nhật cùng màu.
+  - #12404 / #12405 Địa chỉ lấy hàng: ĐKGH / cảng đã khoá hiện 🔒 ở danh sách và popup, dòng mới không chọn được giá trị khoá (danh sách chọn nạp lại mỗi lần mở popup); ô Địa điểm giao hàng có nút ×; In / Xuất Excel theo đúng thứ tự đang sắp; NCC không còn trong danh mục khách hàng (BALAWA) vẫn xem / sửa / lưu được; xoá hết dòng rồi Lưu nay báo đỏ "Vui lòng nhập ít nhất 1 địa chỉ lấy hàng" (API cũng chặn); dòng "Chưa có địa chỉ lấy hàng." đổi từ đỏ (`.text-muted`) về xám.
+  - Banner Excel to hơn bảng: user chọn sửa chung `DynamicExport` — banner co (giữ tỉ lệ) bằng bề rộng bảng, chỉ co không phóng, áp mọi màn xuất qua khuôn chung.
+  - Ô khoá trong popup Xem không đồng màu (#12401, #12404): đã được khoipv sửa chung ở `ed21070b7`, không đụng.
+  - Đẩy `develop`: api `0a032f539`, client `93314c8a9` (api + client phải lên cùng lúc).
+- [x] 03/12/2026 — Lỗi #12407: loại hình XNK — chuẩn mã (chữ không dấu, số, `-`, `_`, tối đa 50, cũ 255) ở Tạo / Sửa / Import + gợi ý file mẫu; checkbox "Khai kết hợp" ngang nhãn "Trạng thái"; cột Tên loại hình, Khai kết hợp, Người tạo, Người cập nhật về chữ đen. Test API thêm ca `@@@` và mã 51 ký tự. Lưu ý: bản ghi cũ trên dev/prod có mã ký tự đặc biệt / > 50 phải đổi mã mới lưu được. Đẩy `develop`: api `c42141172`, client `c3d22d4c9`.
+- [x] 03/12/2026 — #12410 (H11, A11 không có nút Xóa): không phải lỗi — đang được tờ khai hải quan dùng (A11 765, H11 46 tờ khai), HRM chỉ cho Khóa; ERP vẫn cho xóa là ERP sai. Soạn ghi chú gửi QA, không sửa code.
+Đang làm dở: —
+Bước tiếp theo: deploy dev (`migrate` 1 migration `pick_up_addresses` + `permission:catalog-sync` + cấp 4 mã `master_data.cang.manage`, `master_data.dieu_kien_giao_hang.manage`, `master_data.dia_chi_lay_hang.update`, `master_data.loai_hinh_xnk.manage`); chưa lên gop_db.
+Blocked: phần ERP địa chỉ lấy hàng (xoá-ghi-lại, chưa lọc địa chỉ Khóa) chờ user quyết.

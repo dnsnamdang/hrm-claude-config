@@ -58,3 +58,6 @@ cấp cha, phân loại lệch hãng, getAll theo cha, export .xlsx, import vali
 Đang làm dở: chưa bấm thật trên trình duyệt (cổng 3002) — 5 route đã biên dịch trả 200.
 Bước tiếp theo: verify UI bằng Playwright MCP theo checklist skill erp-to-hrm-screen mục 6.
 Blocked:
+
+## Ngày 03/12/2026 (@junfoke)
+- [x] 03/12/2026 — Xử lý theo yêu cầu: đổi nhãn "Xe Tân Phát" thành "Xe công ty" ở form tạo/sửa xe (ô Chủ xe), dòng chữ dưới cột Chủ xe ở danh sách và lịch sử thay đổi của xe. Client `955a11835`, api `3343ff993` (gop_db, đã push).

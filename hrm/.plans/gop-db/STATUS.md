@@ -31,6 +31,17 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 
 ## Danh mục mẫu in ERP (gộp ERP `/admin/report_templates` + `/admin/print-templates` vào 1 màn HRM) — ĐANG BRAINSTORM (2026-12-03, @khoipv)
 - Plan: `.plans/gop-db/erp-print-templates/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-03-erp-print-templates-design.md`. Ràng buộc: không làm vỡ ~50 chỗ đọc mẫu theo id/code/type.
+## Mẫu in ERP → HRM + Xem trước mẫu in (port `report_templates` + `print_templates`, Quản trị › Danh mục mẫu in) — CODE + TEST BE 43/43 + KIỂM TRÌNH DUYỆT + REVIEW XONG (3 Important đã sửa), chưa commit, chờ user quyết sửa `fillReport` (2026-12-03, @junfoke)
+- Plan: `.plans/gop-db/mau-in-erp-xem-truoc/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-03-mau-in-erp-xem-truoc-design.md`. Nhánh `feat/mau-in-erp-xem-truoc` (api+client, từ gop_db). Deploy: `migrate` + chạy `.plans/gop-db/mau-in-erp-xem-truoc/print_preview_variables_prod.sql`. ⚠️ GOTCHA: biến `CHI_TIET` dùng ở 282 mẫu khác loại — 1 giá trị mẫu chung không khớp mọi bảng.
+
+## #12082 popup Quyền đang được cấp (gộp quyền, tìm/lọc, xuất Excel) + #12250 TKT tab Giải pháp (Hạng mục, Hồ sơ, Bomlist) — ĐÃ PUSH nhánh task + CHERRY-PICK develop (#12082 api `45f1c8089` client `05eee26fb`; #12250 api `6280fc8c4` client `3fb0279ed`), CHƯA gop_db (2026-12-03, @junfoke)
+Plan: `12082-quyen-dang-cap-hop-nhat`, `12250-tkt-giai-phap-ho-so-bomlist`.
+
+## QA #12401 #12402 #12404 #12405 #12407 (+ #12410 không lỗi) danh mục Mua hàng + CTKM sửa giao diện / file đính kèm — ĐÃ PUSH develop (api `0a032f539` `c42141172` `32f93949b`; client `93314c8a9` `c3d22d4c9` `824e9accb` `9dde8ac89` `ab765ede8`), CHƯA gop_db (2026-12-03, @junfoke)
+Plan: `danh-muc-cang-dkgh`, `khai-bao-ctkm`. `0a032f539` sửa chung `DynamicExport` (banner Excel co vừa bảng). CTKM: deploy API trước client (endpoint `upload-attachment` mới).
+
+## gop_db 03/12: tiền cơm bỏ ngày lễ/cắt phép/không thực đơn (api `069223cf3`, prod đã tính lại 24+26/11) · báo cáo cơm chi tiết (client `d4dcc0a02`) · chat nhóm đã đóng không mở lại được (client `4df7cd281`) · Bảng chi trả lương kiểm quyền + phạm vi (api `e2fad0997`, cần `permission:catalog-sync`) · HSNS hiện tên học vấn/hôn nhân (api `0b69e04e4`, client `a3d0f0a84`) · "Xe công ty" (api `3343ff993`, client `955a11835`) — ĐÃ PUSH gop_db (2026-12-03, @junfoke)
+Plan: `ho-tro-van-hanh` (Ngày 03/12), `vehicle-catalogs`.
 
 ## Danh mục hợp đồng mua đầu kỳ (port ERP `buyDebtBeginning.index?type=all`, phân hệ Mua hàng) — CODE + SMOKE API XONG, sửa cả ERP, chưa commit, chưa kiểm trình duyệt (2026-12-02, @khoipv)
 - Plan: `.plans/gop-db/buy-debt-contract-beginnings/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-02-buy-debt-contract-beginnings-design.md`. Khuôn: màn anh em Hợp đồng bán đầu kỳ (`pages/sale/opening-contracts`) + YC hạch toán mua dịch vụ (lọc/phạm vi). Deploy: `permission:catalog-sync` + cấp mã `purchase.hop_dong_mua_dau_ky.view` (kèm mức) cho vai trò cần xem rộng hơn HĐ của mình.
@@ -636,8 +647,8 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
 
 ## Đang làm
 
-- purchase / **Danh mục cảng đến - Cảng đi + Danh mục điều kiện giao hàng + Danh mục địa chỉ lấy hàng (port ERP `Port`, `ShippingCondition`, `PickUpAddress`)** → @dangquang.tom → .plans/gop-db/danh-muc-cang-dkgh/
-  Trạng thái: LÊN DEV 02/12 — api develop `7c05473c9` (nhánh `c0f476a96`, 29 test xanh), client develop `dd34e0fdc` (nhánh `7ac85b0eb`), merge --no-ff, nhánh đã push. Không đụng ERP. Playwright chụp ảnh đủ 3 màn đạt. Deploy dev: `php artisan migrate` (1 migration thêm status/created_by/updated_by vào `pick_up_addresses`) + `permission:catalog-sync` + cấp 3 mã ở /admin/roles. Chưa lên gop_db. Không có task Redmine (chuyển đổi). Treo: CSS chung ép nền trắng select2 bị khoá (user để sau); ERP vẫn sửa địa chỉ kiểu xoá-ghi-lại + chưa lọc địa chỉ Khóa (xem khao-sat.md mục 4).
+- purchase / **Danh mục cảng đến - Cảng đi + Điều kiện giao hàng + Địa chỉ lấy hàng + Danh sách loại hình XNK (port ERP `Port`, `ShippingCondition`, `PickUpAddress`, `ImportExportType`)** → @dangquang.tom → .plans/gop-db/danh-muc-cang-dkgh/
+  Trạng thái: 3 màn đầu LÊN DEV 02/12 (api develop `7c05473c9`, client develop `dd34e0fdc`). Loại hình XNK LÊN DEV 03/12 (api develop `b96181409`, client develop `81ba23cd0`; gỡ xung đột với 4 danh mục của khoipv `c4e9dca6d`, giữ cả hai; 36 test xanh trên cây đã merge). Deploy dev: `php artisan migrate` (1 migration `pick_up_addresses`) + `permission:catalog-sync` + cấp 4 mã ở /admin/roles. Chưa lên gop_db. Không có task Redmine. Treo: CSS chung ép nền trắng select2 khoá (user để sau); ERP địa chỉ lấy hàng xoá-ghi-lại + chưa lọc Khóa (khao-sat.md mục 4).
   Khảo sát + quyết định: khao-sat.md cùng thư mục
 - finance / **Khai báo Chương trình khuyến mại (port ERP newComboCategory) + duyệt 1 cấp theo công ty** → @dangquang.tom → .plans/gop-db/khai-bao-ctkm/
   Trạng thái: CODE XONG Task 1-8 (01/12) trên nhánh `khai-bao-ctkm` tách origin/gop_db, ĐÃ push nhánh + LÊN DEV 02/12 (api develop `bf460b248`, client develop `6de80f72c`, ERP develop_02 `66427525b5` cherry-pick riêng commit menu) — api `8a5c3aa7f` (worktree `.worktrees/khai-bao-ctkm`), client `96c1415e3` (worktree cùng tên), ERP `TanPhatDev` inner `647f851515` (chỉ đổi 2 link menu). 31 test BE xanh; Playwright 2 tài khoản đạt; review toàn nhánh xong (đã sửa 4 lỗi). Test UI toàn bộ 01/12 chiều (3 TK: tạo/duyệt/không quyền, S3 giả lập): đạt, sửa thêm 4 lỗi FE (popup Từ chối nhân đôi, ô phạm vi chi tiết trống, API gọi 2 lần khi về trang 1, cột cắt chữ). Chờ test trên dev; deploy dev cần: migrate 2 bảng Finance + `permission:catalog-sync` + cấp `sale.khuyen_mai.manage`/`.approve` ở /admin/roles. Chưa lên gop_db. Không có task Redmine (chuyển đổi).

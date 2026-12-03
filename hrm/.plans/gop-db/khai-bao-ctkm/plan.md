@@ -177,3 +177,12 @@ Vừa hoàn thành: user duyệt "cho lên dev" ⇒ push nhánh `khai-bao-ctkm` 
 Đang làm dở: —
 Bước tiếp theo: deploy dev (migrate 2 bảng, `permission:catalog-sync`, cấp `sale.khuyen_mai.manage`/`.approve` ở /admin/roles, ERP deploy sau HRM) rồi test trên dev; chưa lên gop_db.
 Blocked:
+
+### Checkpoint — 03/12/2026 14:30
+Vừa hoàn thành:
+- [x] 03/12/2026 — Xử lý giao diện form CTKM: ô nhập "Mua đủ" của mốc khuyến mại cao bất thường (~44px) do kế thừa `line-height: 30px` của dòng chữ "Mốc 1: Mua đủ … thì nhận:" ⇒ đặt lại line-height cho khối ô số lượng, về 27.5px (cỡ `sm`). `CheckpointEditor.vue`, nhánh `df516b98c`, develop `824e9accb` (đã push). Kiểm bằng ảnh chụp.
+- [x] 03/12/2026 — Xử lý giao diện form CTKM: nút "Chọn tệp" dài nửa màn hình ⇒ thu vừa chữ (~98px, chỉ trong form CTKM); nút "Thêm mã khuyến mại" / "Thêm nhóm hàng tặng" dí sát viền trên ⇒ bỏ `mb-2`. `PromotionProgramForm.vue`, nhánh `cd98ebcc7`, develop `9dde8ac89` (đã push).
+- [x] 03/12/2026 — File đính kèm CTKM làm lại theo khuôn chung (user: "nhiều chỗ xử lý đẹp rồi sao màn này làm tệ thế"): chọn file là tải lên ngay (endpoint mới `upload-attachment` + endpoint lấy dung lượng file), Lưu / Gia hạn gửi danh sách URL thay vì file, Sửa thay cả danh sách nên gỡ được file đã lưu, lịch sử ghi "Thêm/Gỡ N file"; dữ liệu vẫn lưu dạng chuỗi như ERP. Giao diện: Ghi chú nửa trái thẳng cột Tên chương trình, ô file gọn nửa phải (nhãn ⓘ + nút "+" + bảng nhỏ STT · File · Dung lượng · Xem trước / Tải xuống / Xóa), component mới `PromotionAttachmentField.vue` dùng chung cho popup Gia hạn. 34/34 test CTKM xanh; thử Tạo mới (tải file), Chi tiết CTKM 508, popup Gia hạn. Develop: api `32f93949b`, client `ab765ede8` (đã push, API phải deploy trước client).
+Đang làm dở: —
+Bước tiếp theo: thử trên dev luồng Lưu / Sửa CTKM có thêm + gỡ file (mới có test API). Nhánh `khai-bao-ctkm` chưa có 2 commit file đính kèm (đang đi sau develop) — làm tiếp trên nhánh thì kéo develop về.
+Blocked:

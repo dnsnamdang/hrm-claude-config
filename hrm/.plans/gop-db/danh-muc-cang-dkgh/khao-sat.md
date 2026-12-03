@@ -96,3 +96,17 @@ Import mỗi dòng = THÊM 1 địa chỉ (Mã NCC, Mã ĐKGH, Địa điểm, T
 **Còn treo (ERP vẫn chạy song song, chưa sửa ERP)**: (1) ERP Lưu NCC = xoá-ghi-lại ⇒ địa chỉ của NCC đó mất trạng thái Khóa,
 người tạo, lịch sử HRM; (2) form vận chuyển ERP vẫn gợi ý cả địa chỉ đang Khóa. Hướng: trỏ menu ERP sang màn HRM (như CTKM) +
 lọc `status = 1` ở `PickUpAddress::getData()` — chờ user quyết.
+
+## 5. Danh sách loại hình XNK (thêm 03/12/2026)
+
+**ERP**: `/admin/import_export_types` (`Order\ImportExportTypeController`, blade `orders/import_export_types/*`), quyền
+`master_data.loai_hinh_xnk.manage` (gate cả xem), menu Danh mục › Mua hàng. Bảng `import_export_types`: `code` (unique toàn
+bảng), `type_name`, `combined_declaration` (Khai kết hợp 0/1), `instruct_using` (HTML CKEditor), `note`, `status` (**1/0**),
+`company_id` (ERP lọc danh sách theo công ty người đăng nhập, tạo mới gán công ty). Xoá ERP = xoá cứng không kiểm.
+Có In + Xuất Excel, không Import. Nơi dùng: tờ khai hải quan `custom_declarations.import_export_type_id` (+ chép code/name).
+Local: 2 dòng (A11, H11), công ty 1, cả 2 đã có tờ khai dùng.
+
+**HRM**: khuôn PurchaseCatalogService, bó công ty đang làm (như ERP + màn Đơn vị thu ngân sách), Khóa = 0 (giữ giá trị ERP),
+mã unique toàn bảng. Xoá chỉ khi Hoạt động + chưa có tờ khai dùng; Khóa/Mở khóa riêng; Lịch sử; In/Xuất/Import (Import thêm
+cho đồng bộ 2 màn cảng/ĐKGH). Hướng dẫn sử dụng: popup CKEditor (giữ HTML), danh sách/Excel/In/lịch sử dùng chữ thường.
+Không migration.
