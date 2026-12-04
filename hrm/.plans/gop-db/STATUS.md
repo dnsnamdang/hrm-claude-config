@@ -55,6 +55,10 @@ Plan: `danh-muc-cang-dkgh`, `khai-bao-ctkm`. `0a032f539` sửa chung `DynamicExp
 ## gop_db 03/12: tiền cơm bỏ ngày lễ/cắt phép/không thực đơn (api `069223cf3`, prod đã tính lại 24+26/11) · báo cáo cơm chi tiết (client `d4dcc0a02`) · chat nhóm đã đóng không mở lại được (client `4df7cd281`) · Bảng chi trả lương kiểm quyền + phạm vi (api `e2fad0997`, cần `permission:catalog-sync`) · HSNS hiện tên học vấn/hôn nhân (api `0b69e04e4`, client `a3d0f0a84`) · "Xe công ty" (api `3343ff993`, client `955a11835`) — ĐÃ PUSH gop_db (2026-12-03, @junfoke)
 Plan: `ho-tro-van-hanh` (Ngày 03/12), `vehicle-catalogs`.
 
+## HRM issue #127 (ISS-202612-0025) Nhóm trao đổi — cấu hình Quản lý nhóm kiểu Zalo (9 công tắc, Ghi chú, Nhắc hẹn, đề xuất thành viên qua Trung tâm phê duyệt, link tham gia) web + app — CODE + TEST XONG (BE PHPUnit 14 ca / 136 assertion, web Playwright, app iOS simulator 73 bước), chưa commit — worktree issue127-api / issue127-client / issue127-app nhánh feat/issue127-cau-hinh-nhom (2026-12-04, @cuong61n) → [plan](issue127-cau-hinh-quan-ly-nhom/plan.md)
+
+## HRM issue #139 (ISS-202612-0037) Chat — Chia sẻ vị trí (kiểu Zalo: gửi 1 vị trí cố định, thẻ bản đồ + Chỉ đường) web + app — HOÀN THÀNH (BE PHPUnit 4 ca mới + 37 ca cũ, web Playwright 82/82, app iOS simulator 13/13) — ĐÃ PUSH gop_db (api `ea07d25e1`, client `08c39bccd`) + ĐÃ DEPLOY PROD tpe 04/12; app ĐÃ PUSH TPE_APP develop `0070efd`, chưa merge tpe, cần build app (2026-12-04, @cuong61n) → [plan](chat-chia-se-vi-tri/plan.md)
+
 ## Danh mục hợp đồng mua đầu kỳ (port ERP `buyDebtBeginning.index?type=all`, phân hệ Mua hàng) — CODE + SMOKE API XONG, sửa cả ERP, chưa commit, chưa kiểm trình duyệt (2026-12-02, @khoipv)
 - Plan: `.plans/gop-db/buy-debt-contract-beginnings/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-02-buy-debt-contract-beginnings-design.md`. Khuôn: màn anh em Hợp đồng bán đầu kỳ (`pages/sale/opening-contracts`) + YC hạch toán mua dịch vụ (lọc/phạm vi). Deploy: `permission:catalog-sync` + cấp mã `purchase.hop_dong_mua_dau_ky.view` (kèm mức) cho vai trò cần xem rộng hơn HĐ của mình.
 
@@ -3209,6 +3213,8 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
 
 ## Hoàn thành
 
+- assign / **YCGP – Tiếp nhận: "Ngày dự kiến xong GP" chọn từ hôm nay, bỏ chặn theo ngày KH cần (HRM issue #104)** → @cuong61n → .plans/gop-db/issue104-ycgp-ngay-du-kien-xong-gp/
+  Trạng thái: CODE + TEST UI XONG 04/12 (FE popup Tiếp nhận + BE after_or_equal:today), chưa commit.
 - decision-transfer-part-mismatch — chưa có số Redmine → @cuong61n → .plans/gop-db/decision-transfer-part-mismatch/plan.md
   Trạng thái: 🟢 Đã push gop_db + deploy PROD (31/10/2026). QĐ điều chuyển: đổi phòng ban tự bỏ bộ phận phòng cũ, BE chặn bộ phận không thuộc phòng; đã sửa dữ liệu prod (14 QĐ, 14 PLHĐ, 8 hồ sơ NV → bộ phận để trống).
 
