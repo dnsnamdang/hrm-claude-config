@@ -327,3 +327,22 @@ Blocked: —
 Vừa hoàn thành: đối chiếu shadow thực tế 30 phiếu → 29 khớp tuyệt đối, tinh chỉnh 2 điểm (dòng 0đ + tách creator). Engine giờ khớp legacy trên đại đa số phiếu.
 Bước tiếp theo: (tuỳ chọn) đối chiếu diện rộng hơn / phiếu nhiều thưởng; gói seed vào UpdateDB; migrate DB đích + merge/push khi sẵn sàng.
 Blocked: —
+
+---
+
+## PHASE 10 — Đưa lên code gop_db (2026-12-04)
+- [x] Worktree `ERP/TanPhatDev-wt-posting`, nhánh local `gop_db-cau-hinh-hach-toan` từ `origin/gop_db` (e490986c25), merge `cau_hinh_hach_toan` → commit merge `9d37b9173d` (CHƯA push).
+- [x] Xung đột duy nhất: `PermissionsTableSeeder` (gop_db đã gỡ seeder quyền cũ, RBAC theo mã) → xoá.
+- [x] Quyền: route group + menu gate theo mã mới `accounting.cau_hinh_hach_toan.manage` (kind=action, scopes=[], platforms=['erp'], legacy=[]). Khai ở `HRM/hrm-api/app/Support/Permissions/Catalog/accounting.php` (sau `accounting.danh_muc_chi_phi.manage`, **working tree develop, CHƯA commit**) + fixture `tests/Feature/Rbac/Concerns/AccountingCatalog.php` MAP.
+- [x] Soát legacy gop_db: `FirmContractProductExportService::prepareData` đổi làm tròn theo dòng (e490986c25) → provider lấy qua Reflection nên tự theo; Account không tách theo cty; ProductExportsController hook shadow merge sạch.
+- [x] Verify local `erp_hrm_check` (DB gộp, 127.0.0.1): migrate 2 migration posting_* + chép config v4 (doc 6, 8 nhóm/18 dòng) từ `dev_erp_2`. Đối chiếu engine vs legacy (script scratch, nạp class từ worktree): 30 mới nhất 30/30; 179 ngẫu nhiên 178/179; 300 ngẫu nhiên cty 2/3/4/8 299/300. 2 phiếu lệch (#360, #19357) đều 2đ TK 5211 cụm Thưởng thực hiện HĐ — loại đã chốt Phase 9 (guard I1 fallback legacy). API config/history/index view OK.
+
+### Checkpoint — Phase 10 (2026-12-04)
+Vừa hoàn thành: merge vào gop_db + chuyển quyền sang mã Catalog + verify shadow trên DB gộp.
+Bước tiếp theo (user): review → push nhánh/merge vào gop_db; commit Catalog hrm-api; deploy: `permission:catalog-sync` + cấp mã cho vai trò kế toán; server chạy `composer update symfony/expression-language` (composer.lock bị gitignore — thiếu gói thì màn cấu hình 500, shadow tự bỏ qua); `migrate` tạo posting_*; dựng config qua màn (hoặc chép từ dev_erp_2) rồi theo dõi `posting_shadow_logs` → bật `POSTING_ENGINE_DOCS`.
+Blocked: —
+
+### Checkpoint — 2026-12-04 17:15 (wrap up tự động) — QUYẾT ĐỊNH MỚI
+User chốt 04/12 (11:03–11:23): màn Cấu hình hạch toán **chuyển sang HRM** (`HRM/.plans/posting-rule-engine-hrm/`); ERP giữ nguyên hạch toán code cứng. Nhánh local `gop_db-cau-hinh-hach-toan` (merge `9d37b9173d`) coi là **superseded, KHÔNG push**. Các bước "Bước tiếp theo" của Phase 10 ở trên KHÔNG thực hiện nữa.
+Bước tiếp theo: không có việc ERP; theo dõi feature HRM.
+Blocked: —

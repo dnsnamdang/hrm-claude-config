@@ -37,7 +37,10 @@ Báo 27/11/2026: TPV_HTCXK_00447 (`/admin/warehouse/other_delivery_trip_accounti
 - 447: dòng 1339969 45k→200k, 1339971 310k→45k, Có 3311 1339974 758k→648k.
 - [x] 28/11/2026 ĐÃ SỬA phiếu 447 trên hrm_erp_gop (user duyệt "chỉ sửa 447"): 1 transaction, kiểm giá trị cũ trước khi update. Kết quả Nợ 200/45/45/310 + 1331 48k = Có 3311 648k. Backup: scratchpad `backup_447_account_details.json`.
 - [x] 28/11/2026 ĐÃ SỬA 69 phiếu còn lại (user duyệt): 1 transaction, kiểm giá trị cũ + Nợ=Có từng phiếu. 240 dòng 6427 + 69 dòng Có 3311. Backup `backup_69_account_details.json` (412 dòng), danh sách `danh_sach_phieu_da_sua.csv` (scratchpad).
-- [ ] 249, 380 (có dòng công lái xe): xem tay.
+- [x] 04/12/2026 ĐÃ SỬA 249 + 380 trên hrm_erp_gop (user duyệt "sửa cả"). Nhóm 2 công lái xe vốn đã cân, chỉ sửa nhóm 1.
+  - 380: Nợ 33481 1133392 → 1,800,000, 1133393 → 1,500,000; Có 3311 1133395 3,948,429 → 4,616,143.
+  - 249: Nợ 6427 765909/765910 90,817 → 90,816; Có 3311 765913 544,902 → 544,900.
+  - 1 transaction, kiểm giá trị cũ + Nợ=Có từng nhóm, đọc lại khớp. Backup scratchpad `backup_odta_249_380_account_details.tsv`.
 - [x] 28/11/2026 push: develop_02 a5615c740f, gop_db 0b21160845 (cherry-pick). Chưa kiểm màn thật.
 
 ### Checkpoint — 2026-11-28 17:30 (wrap up cuối ngày)
@@ -56,3 +59,9 @@ Vừa hoàn thành: Fix `mergeRequestActivities()` + mô phỏng đúng — CHƯ
 Đang làm dở: User hỏi 17:10 "sửa lại dữ liệu chưa": tra hrm_erp_gop phiếu 447 (NV request 127, NV chuyến 408/407) không tái tạo được 45/45/310/310 theo giả thuyết — nghi phiếu tạo từ HRM; điều tra dở, CHƯA sửa dữ liệu.
 Bước tiếp theo: Xác minh nguồn tạo phiếu 447 (HRM?) → nếu bug ở HRM thì fix bên HRM; kiểm màn thật; commit + push fix ERP; user quyết cách sửa phiếu cũ.
 Blocked: Chờ user quyết cách sửa dữ liệu
+
+### Checkpoint — 2026-12-04 17:15 (wrap up tự động)
+Vừa hoàn thành: sửa data prod phiếu 380 + 249 (1 transaction, backup scratchpad). Hết phiếu sót của lỗi này.
+Đang làm dở: —
+Bước tiếp theo: báo kế toán thay đổi số dư; kiểm màn thật.
+Blocked: —

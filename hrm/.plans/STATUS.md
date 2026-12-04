@@ -9,7 +9,7 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
 ## Đang làm
 
 - sale / **Redmine 03/12 chiều — #12411–#12447 + phản hồi #12377 #12378 #12381 #12383 #12386 #12389** → @nguyentrancu97 → `.plans/redmine-0312-chieu/plan.md`
-  03/12/2026: 6 nhóm A–F đã sửa code, CHƯA commit/test tuần tự/kiểm UI. Chờ user ~14 câu hỏi (tab Bốc xếp, #12381, #12438, #12431, #12437, #12435…).
+  04/12/2026: user chốt câu hỏi; ✓push develop api `941788995`, client `9a201f104`; 40 vé → Code xong chờ test (Redmine). CHƯA gop_db; chưa kiểm UI 3 thay đổi (#12431/#12411/#12437).
 
 - sale / **Redmine 03/12 — 16 vé (#12399 #12396 #12382 #12369 #12386 #12395 #12374 #12377 #12393 #12362 #12361 #12359 #12394 #12206 #12207 #12208)** → @nguyentrancu97 → `.plans/redmine-0312/plan.md`
   03/12/2026: ✓push develop api `412a22c1f`, client `a6ac3b7e9`; 16 vé → Code xong chờ test. CHƯA gop_db. DB local đã migrate.
@@ -101,6 +101,7 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
   26/11/2026: Fix cả 2 bên (ERP + HRM). HRM `ProductTransferRequestService::stockOfProducts()` suy `companyId` từ công ty sở hữu kho được chọn (bỏ ép `CurrentCompany::id()`). Verify Playwright: kho SG-CSKH (cty4) hiện in_stock=1 đúng, kho cùng cty không đổi. ERP dùng cờ opt-in `stock_by_selected_warehouse` trong `getStockQty`. KHÔNG sửa hàm tồn dùng chung/detail(). ✓push develop `2adbbe4e8` (ERP develop_02 `78eb05d8f1`); Redmine → Code xong chờ test. Chưa gop_db.
 
 - masterdata / **#11924 Chặn khoá hàng khi còn phiếu mua/nhập/xuất hoặc HĐ chưa xuất hết** → @nguyentrancu97 → `.plans/khoa-hang-chan-tien-trinh/{design.md,plan.md}`
+  04/12/2026: bổ sung chặn khoá khi còn tồn ở cty đang làm việc (ETGN-EG-EQ3107) ✓push develop `b7cf30c57` + gop_db `2e8c87b15` (gop_db CHƯA có #11924). Chờ deploy; Green tự Khôi phục mã.
   25/11/2026: ĐÃ push develop — api `5621f7503` (`ProductInProgressService` + guard `lock()` → 422 theo luồng); final review + fix YCXH status 8/12. Chưa gop_db; vé Redmine chưa chuyển trạng thái; QA kiểm toast trên dev-hrm.
 
 - sale / **Port Cảnh báo thu nợ đến hạn (xét theo quy chế)** → @nguyentrancu97 → `.plans/canh-bao-thu-no-den-han/plan.md`
@@ -955,6 +956,10 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
   Việc 2026-07-12 (chờ test): (1) màn `/assign/product-project` hiện cả hàng ERP + hàng tạm (chỉ hàng cha; cột "Mã đồng bộ ERP"; trạng thái Đã/Đang/Chưa); (2) bugfix FK created_by popup "Thêm nhanh Model/Thương hiệu/Xuất xứ/ĐVT" (map ERP employee id).
   Điều tra tồn: mã sync ERP dài do model.name là chuỗi số quá dài (data) — chờ user chọn hướng (A validate tên Model [khuyến nghị]/B dọn data/C sửa generateCode). Audit quyền giá vốn màn duyệt tạm gác (BE gate ổn). Chi tiết + checkpoint xem plan.md.
 
+- posting-rule-engine-hrm → @nguyentrancu97 → .plans/posting-rule-engine-hrm/plan.md
+  Scope: Cấu hình hạch toán (Posting Rule Engine) chuyển sang HRM — toàn bộ nghiệp vụ ghi sổ HRM trừ PXH loại 14 (HĐ hãng); ERP giữ nguyên (nhánh ERP gop_db-cau-hinh-hach-toan KHÔNG push). Hướng A (port nguyên engine công thức ERP), 5 đợt, đợt 1 = nền + loại 21/20. Bật/Tắt trên màn bằng quyền riêng `accounting.cau_hinh_hach_toan.toggle`.
+  04/12/2026 17:15: **đợt 1 + đợt 1.5 (đăng lại phiếu bị chặn, toggle kiểm version) CODE XONG + test trình duyệt đạt, CHƯA push.** hrm-api HEAD `1179f0e0c`, hrm-client HEAD `c95bc3bd3` (nhánh feature/posting-rule-engine-hrm). Còn: xác nhận test/re-review vòng fix cuối → user chọn merge/PR → deploy.
+  Trạng thái cũ: **ĐỢT 1 CODE XONG 04/12/2026 (SDD 8 task + final review + fix wave), chưa merge/push.** hrm-api `feature/posting-rule-engine-hrm` c52aa6816..1abd48934 (base develop 941788995); hrm-client `feature/posting-rule-engine-hrm` b07ff8852. Engine loại 21/20 mặc định Tắt (shadow); prod chưa có PXH 20/21 nên chưa đối chiếu được trên prod (local 1/1 mỗi loại, regression 22.437 phiếu byte-identical). Còn trước khi cho Bật (đợt 1.5): lệnh đăng lại phiếu blocked + toggle kiểm version. Deploy steps: plan.md mục Triển khai.
 - accounting-posting-config → @dnsnamdang → .plans/accounting-posting-config/plan.md
   Trạng thái: **UI CODE DONE (6/6 task, FE mock data)** trên nhánh `tpe-develop-accounting` (hrm-client). 8 commit `4f63af86..cd7fb13a`, CHƯA push. Qua subagent-driven (impl+review mỗi task) + final review opus (0 Critical, 2 Important đã fix).
   Scope: UI/UX màn "Cấu hình hạch toán cho các phiếu". Master-detail: danh sách loại phiếu (ERP/HRM) + bảng bút toán (Diễn giải/TK Nợ/TK Có/Nguồn/Điều kiện/Hệ số) + kéo-thả + validation inline + Lưu/Huỷ + cảnh báo chưa lưu + modal "Xem thử bút toán". Toàn bộ mock data.

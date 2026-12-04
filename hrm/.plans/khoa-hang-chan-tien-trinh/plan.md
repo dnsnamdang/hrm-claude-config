@@ -230,3 +230,20 @@ Ruling khi code (ngoài 3 quyết định user chốt ở design §5: chỉ 5 H�
 Đang làm dở: —
 Bước tiếp theo: QA kiểm toast trên dev-hrm; chuyển trạng thái vé #11924 trên Redmine (chưa làm); gộp gop_db khi user yêu cầu. Minor hoãn: `root_order_request_products.product_id` không có index (perf).
 Blocked: —
+
+---
+
+## Bổ sung 04/12/2026 — chặn khoá khi còn tồn ở công ty đang làm việc
+Báo: ETGN-EG-EQ3107 (id 36067). Green (cty 9) khai đầu kỳ 5 cái 14/10 → 26/11 Nguyễn Thị Thu Hương khoá lúc vẫn còn tồn → 01/12 xoá đầu kỳ để khai lại thì không chọn được hàng. User chốt: thêm điều kiện.
+- [x] `ProductLifecycleService::lock()`: sau check Đang kinh doanh, trước #11924 → `stock_of_companies` (product, `current_company_role`, qty > 0) ⇒ 422 "Hàng còn tồn kho tại công ty, không khoá được." Tồn cty khác không chặn.
+- [x] Test `khoa_chan_khi_con_ton_o_cong_ty_dang_lam_viec`; `--filter khoa` 7/7 OK, `ProductLockedScreenTest` 6/6 OK. File đủ 22 test: 2 fail sẵn có từ trước (FK 1451 / danh sách FK — phần Xoá, chạy bản chưa sửa cũng fail y vậy).
+- [x] Prod `stock_of_companies` 19,592 dòng, chỉ PK — 1 lần quét/lần khoá, chấp nhận.
+- [x] 04/12 push develop `b7cf30c57` + gop_db `2e8c87b15` (gop_db CHƯA có #11924 → cherry-pick chỉ lấy phần chặn tồn, test `--filter khoa` 7/7 OK trên worktree gop_db). Bản copy ở nhánh feature/posting-rule-engine-hrm đã gỡ.
+- [ ] Deploy (user).
+- [ ] Green tự Khôi phục mã ở màn Hàng hoá đang khoá (04/12 prod vẫn status 4) rồi khai đầu kỳ lại — user comment cho Green.
+
+### Checkpoint — 2026-12-04 17:15 (wrap up tự động)
+Vừa hoàn thành: chặn khoá khi còn tồn ở công ty đang làm việc — push develop `b7cf30c57` + gop_db `2e8c87b15`.
+Đang làm dở: —
+Bước tiếp theo: deploy; user comment Green tự Khôi phục ETGN-EG-EQ3107 (prod vẫn status 4); kiểm toast trên trình duyệt; gop_db còn thiếu #11924 — gộp riêng khi user yêu cầu.
+Blocked: —
