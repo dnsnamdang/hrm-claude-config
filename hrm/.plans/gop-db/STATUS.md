@@ -99,6 +99,11 @@ Deploy cần `php artisan migrate` (migration `2026_12_02_120000`). Plan: `kiem-
 
 ## Redmine #12226 + #12073 (task HRM 146) Căn cứ tính giờ làm thêm theo cấu hình (theo đơn / theo chấm ra / cả hai) + hạn mức giờ làm thêm tối đa THEO NĂM + kiểm hạn mức tháng/năm khi lập/duyệt phiếu (gồm phiếu chờ duyệt, tách kỳ) + 2 báo cáo thêm cột còn lại — CODE + TEST XONG (PHPUnit 14/14 + Playwright :3002), chưa commit, prod cần migrate (2026-12-01, @cuong61n) → [plan](12226-can-cu-tinh-gio-lam-them/plan.md)
 
+## Sắp lại menu phân hệ CSKH trước bán + Bán hàng — HOÀN THÀNH, ĐÃ PUSH gop_db (client `df1cdc1ed`) + ĐÃ DEPLOY PROD TPE 04/12 (client `e50570d94`) + dev hrm_crm có sẵn; chưa kiểm Playwright; còn việc tay ở Cài đặt phân hệ + gắn màn HĐNT khi merge (2026-12-04, @dnsnamdang) → [plan](sap-lai-menu-cskh-ban-hang/plan.md)
+
+## Tạo nhu cầu khách hàng độc lập (không qua meeting, 2 biến thể TPE/Toyota) — ĐÃ COMMIT 03/12 (api f3abf1195+3254c9032+2b0a6bba1 · client 4b004e4c2+2b3e8e74b), CHƯA PUSH/MERGE — checkpoint 04/12: chờ user xem thử + báo push/merge; server :8000/:3000 đang chạy code worktree — worktree wt-tao-nhu-cau-doc-lap, nhánh gop_db-tao-nhu-cau-doc-lap; 3 migration 2026_12_03_* đã chạy db_gop_6_11 (@dnsnamdang) → [design](tao-nhu-cau-khach-hang-doc-lap/design.md)
+  - **Hồ sơ con 04/12:** [app CSKH trước bán](tao-nhu-cau-khach-hang-doc-lap/app-cskh-truoc-ban/design.md) — mockup Pen 26 màn × 2 (TPE/Toyota), đã chốt A1–A15, chưa code · [danh mục Nguồn khách hàng](tao-nhu-cau-khach-hang-doc-lap/danh-muc-nguon-khach-hang/design.md) — thiết kế N1–N4 + mục 3 đã duyệt; **CHỜ USER DUYỆT thiết kế Pen** rồi mới viết plan
+
 ## Tiền hỗ trợ cơm: phiếu công tác kỹ thuật cách Nơi xuất phát ≥ 5km không tính + thiết lập 'không ăn cơm' chọn thêm danh sách nhân sự — HOÀN THÀNH, ĐÃ PUSH gop_db (api `246ab4087`, client `7cf8fc83a`) + ĐÃ DEPLOY PROD tpe 30/11 (2026-11-30, @cuong61n) → [plan](rice-tien-com-ct-kythuat-5km/plan.md)
 
 ## Sửa phiếu ăn dài ngày theo yêu cầu NSHC (xoá suất từ 01/12 của Trương Văn Long + Phạm Trí Dũng, đổi nơi ăn của Nguyễn Văn Chinh sang "Tại phòng BGĐ") + fix phiếu khách dài ngày quá hạn hiện Hết hiệu lực (api `5a794b01c`) — ĐÃ XỬ LÝ DỮ LIỆU + DEPLOY PROD 30/11 → .plans/gop-db/rice-sua-phieu-dai-ngay-301126/plan.md (2026-11-30, @cuong61n)
@@ -674,6 +679,9 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
 - chat / **#110 Chat gửi danh thiếp (tham khảo Zalo)** → @cuong61n → .plans/gop-db/chat-gui-danh-thiep/plan.md
   Trạng thái 02/12: BE + web ĐÃ DEPLOY PROD (api 3e76fcccf, client 2739c10e6, E2E web 47/47). App đã push develop 7881d0b, CHƯA phát hành, chưa test tay Android/iOS.
   Bước tiếp theo: test tay app Android + iOS; user chốt màu đầu thẻ app (#225AA6 vs #0E8FA8); phát hành app khi user bảo.
+
+- assign / **Báo giá / Hợp đồng nguyên tắc HRM** → @dnsnamdang → .plans/gop-db/hop-dong-nguyen-tac/design.md · spec docs/superpowers/specs/gop-db/2026-12-03-hop-dong-nguyen-tac-design.md
+  Trạng thái 04/12: Đợt 1 + Đợt 2 CODE XONG trên nhánh gop_db-hop-dong-nguyen-tac (api 1c2f2a37d · client 4290e1939), CHƯA push (user chọn). Bàn giao: .plans/gop-db/hop-dong-nguyen-tac/HANDOFF.md. Tiếp: user chọn viết Đợt 3 ĐHNT hoặc merge/push.
 
 - finance / **#12319 Mã công ty đứng đầu mã phiếu (28 nơi sinh mã các màn @khoipv)** → @khoipv → .plans/gop-db/12319-ma-cong-ty-dau-ma-phieu/plan.md
   Trạng thái: ĐÃ PUSH develop 30/11 (api `80a55c422`), chưa tạo phiếu thật qua trình duyệt. Cùng đợt push: #12335 (migration `2026_11_30_000001`), #12339, #12326/#12331, #12341, #12350, #12329.

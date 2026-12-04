@@ -527,3 +527,168 @@ Bước tiếp theo: user gán tên trên dev → Tạo lại các phần → đ
   chặn Hoàn thành khi bảng "Ghi nhận nội dung meeting" trống (MeetingUpdateApiRequest::withValidator). Khi Hoàn thành
   hiện chỉ kiểm: đã tới giờ bắt đầu, điểm danh đủ, phiếu thu thập dự án TKT, khảo sát (loại giới thiệu SP).
   Không kiểm biên bản AI đã "Đưa vào biên bản" hay chưa. Kiểm bằng: đọc code prod + git log -S trên prod.
+
+### Checkpoint — 01/12/2026 ~10:40 — TẠM DỪNG phase tối ưu AI (user: "chất lượng đã tốt hơn khá nhiều")
+Còn treo: lên prod TPE · dọn ~12 GB ~/meeting-ai-bench trên dev · user soát dòng "đoán nghĩa".
+Việc mới: cơ cấu lại phần biên bản meeting (gộp tab "Biên bản" nhập tay + tab "AI tạo biên bản") — tư vấn trước.
+
+---
+
+# Phần 5 — Gộp tab Biên bản (Nhập tay / Dùng AI) — KẾ HOẠCH (user duyệt mockup 01/12/2026)
+Thiết kế: design-gop-bien-ban.md (mục 1–13 + Bố cục tab v2) · Mockup: mockup-gop-bien-ban.html.
+Phạm vi đề xuất: worktree wt-meeting-ai, nhánh meeting-ai-bien-ban (hrm-api + hrm-client). CHƯA được phép code.
+
+## Hiện trạng đã đọc (01/12)
+- Bảng biên bản chỉ sửa ở màn Sửa (`MeetingReport.vue` `!isShow`); BE `MeetingController::update()` chặn: không phải người
+  tạo / chủ trì (403), Hoàn thành / Huỷ, quá hạn nhập biên bản (#11014 `reportDeadline()`). ⇒ "điều kiện lập biên bản"
+  (mục 11) = đúng các điều kiện này.
+- `MeetingService::syncReports()` XOÁ hết dòng rồi tạo lại (id mới) mỗi lần lưu; `tasks.meeting_report_id` trỏ dòng cũ
+  ⇒ (theo đọc code, CHƯA chạy thử) nhãn "Đã giao n nhiệm vụ" mất sau mỗi lần Lưu — lỗi có sẵn, ảnh hưởng Giao hàng loạt.
+- In (`MeetingPrintPreview.vue`) + Xuất Excel (ExcelJS trong `MeetingReport.vue`) dựng ở FE; Giao 1 dòng = mở form tạo
+  nhiệm vụ (`openAssignTask`, prefill title / assignee / due).
+
+## Task 1 — DB (1 migration, chạy local trước; dev/prod hỏi riêng)
+- [ ] `meetings.report_mode` tinyint default 1 (1 Nhập tay, 2 Dùng AI).
+- [ ] `meeting_reports.priority` tinyint default 1 · `meeting_reports.ai_timestamp` varchar(12) null (dòng do AI điền + mốc).
+- [ ] `meeting_ai_minutes.applied_at` datetime null (đã "Đưa vào biên bản" lúc nào).
+
+## Task 2 — BE biên bản
+- [ ] Request + `syncReports`: nhận `priority`, `ai_timestamp`; meeting nhận `report_mode` (validate in:1,2).
+- [ ] (Q1 chốt: làm) chạy thử xác nhận lỗi; `syncReports` cập nhật theo id thay vì xoá–tạo lại, giữ liên kết nhiệm vụ đã giao.
+- [ ] Transformer trả `priority`, `ai_timestamp`, `report_mode`.
+- [ ] API giao hàng loạt `POST meeting/{id}/reports/assign-ready`: tạo nhiệm vụ cho dòng có tick + người thực hiện là NV +
+      hạn + chưa giao (title = phương án ‖ nội dung, như giao 1 dòng; priority theo dòng; gắn meeting_id, meeting_report_id);
+      áp đúng điều kiện giao nhiệm vụ hiện có (meeting chưa Huỷ, quyền). Trả số đã giao.
+- [ ] Giao 1 dòng: form tạo nhiệm vụ nhận thêm `priority` từ dòng.
+
+## Task 3 — BE AI
+- [ ] Phần AI `tasks` → `records` ("Ghi nhận nội dung"): lời dặn mới trả mảng {content, solution, assign, proposer,
+      executors (khớp NV), due, priority, timestamp}; dựa trên Nội dung chi tiết. Giữ dữ liệu `tasks` cũ đọc được.
+- [ ] API `POST ai-minutes/{minute}/apply` (Đưa vào biên bản): áp điều kiện như `update()` (quyền, trạng thái, hạn) ⇒
+      thay TOÀN BỘ meeting_reports bằng dòng AI đã chọn (ids gửi lên) + `meetings.conclusion` = Kết luận AI (markdown → HTML),
+      `report_mode = 2`, `applied_at`. Transaction. Ghi lịch sử meeting (MeetingHistoryService).
+      (Q2 chốt) GIỮ LẠI dòng đã giao nhiệm vụ (có task trỏ meeting_report_id) — chỉ thay dòng chưa giao; popup cảnh báo số dòng giữ lại.
+- [ ] Bỏ "Gợi ý nhiệm vụ dạng thẻ" (AiTaskSuggestions) khỏi luồng mới.
+
+## Task 4 — FE tab Biên bản v2 (MeetingReport.vue + MeetingForm.vue)
+- [ ] Bỏ tab "AI tạo biên bản"; thanh đầu tab (cách lập · ⓘ I–III · hạn nhập · In · Xuất Excel).
+- [ ] Khảo sát KH: thu gọn 1 dòng tóm tắt + Mở chi tiết (bọc MeetingInvestmentSurvey, không sửa nội dung khảo sát).
+- [ ] Khối Ghi âm & AI (tách từ MeetingAiMinutes): 3 trạng thái, 3 phần (Chi tiết / Tóm tắt / Kết luận), popup Đưa vào
+      biên bản (xem trước, bỏ dòng, cảnh báo xoá cũ), sau khi đưa vào thu 1 dòng. Chỉ người tạo / chủ trì thấy.
+- [ ] Bảng gọn: 4 cột, khung sửa từng dòng (màn Sửa), Giao / Đã giao / Giao hàng loạt (màn Chi tiết), chip ưu tiên.
+- [ ] Kết luận: nút Lấy kết luận AI; Tài liệu: trạng thái rỗng 1 dòng.
+- [ ] In / Xuất Excel: thêm 3 mục AI (chỉ chế độ Dùng AI); phần cũ + đánh số La Mã giữ nguyên.
+
+## Task 5 — Kiểm
+- [ ] PHPUnit: report_mode, priority, apply (thay toàn bộ, chặn Hoàn thành / Huỷ / quá hạn / không quyền), assign-ready.
+- [ ] Playwright: 2 chế độ, khung sửa dòng, popup đưa vào, giao hàng loạt, in / excel có mục AI; ca không quyền.
+
+### Checkpoint — 01/12/2026 ~16:00 — Phần 5: BE xong (local, CHƯA commit)
+- Chạy thử xác nhận lỗi syncReports (dòng 4505 → 4506, task trỏ dòng không còn) ⇒ sửa: `saveReportRow` / `deleteReportRows`,
+  cập nhật theo id; dòng bị bỏ ⇒ gỡ liên kết nhiệm vụ (nhiệm vụ vẫn giữ meeting_id). Chạy lại: id giữ nguyên, task còn gắn.
+- Migration `2026_12_01_000002_add_report_mode_and_priority_for_meeting_reports` ĐÃ CHẠY local db_gop_6_11 (--path).
+- `report_mode` (store/update/transformer), `reports.*.priority|ai_timestamp` (request + model).
+- AI part `tasks` = "Ghi nhận nội dung" (Prompts::TASKS mới, parseTasks đọc cả bản cũ) · API `POST ai-minutes/{minute}/apply`
+  (giữ dòng đã giao, thay phần còn lại, Kết luận markdown→HTML, report_mode=2, applied_at, lịch sử meeting; chặn như update()).
+- ĐỔI so với kế hoạch: KHÔNG làm API giao hàng loạt riêng — FE gọi lần lượt `POST assign/tasks` (đúng API giao 1 dòng) ⇒ giữ
+  nguyên kiểm quyền / luật / thông báo của nhiệm vụ.
+- PHPUnit: MeetingReportMergeTest 5 ca mới + toàn bộ MeetingAi + MeetingReportAssigneeRules = 64/64 xanh.
+Bước tiếp theo: FE (MeetingForm bỏ tab AI, MeetingReport bố cục v2 + bảng gọn, khối AI nhúng + popup Đưa vào, In/Excel mục AI).
+
+### Checkpoint — 01/12/2026 ~13:30 — Phần 5: FE xong + kiểm Playwright (local, CHƯA commit)
+Vừa hoàn thành:
+- MeetingForm bỏ tab "AI tạo biên bản"; MeetingReport bố cục v2 (thanh Cách lập biên bản, khảo sát thu gọn ở Chi tiết, khối AI nhúng,
+  bảng Ghi nhận gọn + khung sửa dòng + ưu tiên, Kết luận + "Lấy kết luận AI", đính kèm rỗng 1 dòng).
+- Khối AI nhúng (MeetingAiMinutes `embedded`): bỏ phần Tạo nhiệm vụ tự động, dải "Đưa vào biên bản", thu gọn sau khi đưa vào.
+- Popup ai/AiApplyModal.vue: xem trước + tick dòng, cảnh báo xoá dòng chưa giao / thay Kết luận, dòng AI trùng dòng đã giao ⇒ không tick sẵn.
+- Giao hàng loạt ở FE (lặp POST assign/tasks) — KHÔNG làm API riêng. TaskForm nhận `defaults.priority` (user cho sửa 01/12).
+- In + Excel: 3 mục AI tuỳ chọn (utils/meetingAiPrint.js), Bản chữ mặc định không tick (MeetingPartsConfigModal `defaultOff`).
+- Sửa kèm: BE markdownToHtml tiêu đề dính vào gạch đầu dòng; Excel khối Kết luận không dời con trỏ hàng (lộ ra khi thêm mục sau).
+- MeetingInvestmentSurvey thêm `hideTitle` (tránh lặp tiêu đề trong thẻ). e2e meeting-complete-after-minutes chờ `[data-testid=mr-table]`.
+- Kiểm: Playwright trên meeting thử 6883 (DB local) — đưa vào, đưa vào lại (giữ dòng 4523 đã giao, không trùng), giao hàng loạt (task 7770
+  ưu tiên 3 + hạn + gắn dòng), Lưu ở màn Sửa (id giữ nguyên), xem trước In, đọc lại file Excel. PHPUnit 10 lớp = 64/64 xanh.
+Còn mở:
+- Dòng AI "cần giao" nhưng chưa rõ người thực hiện ⇒ vào bảng thành "Chỉ ghi nhận" vì `has_assignee` là thuộc tính tính từ executors
+  (MeetingReport::$appends), không phải cột. Cần user chọn: thêm cột (đổi migration) hay giữ.
+- Ngoài luồng (có sẵn, không vá): Excel Kết luận ra `&atilde;` — toPlainText không giải mã ký tự HTML; bản in BE
+  `meeting_record.blade.php` chưa có 3 mục AI (UI không dùng route in BE).
+- Chưa chạy bộ e2e (chỉ chạy khi user yêu cầu).
+
+### Checkpoint — 01/12/2026 ~13:55 — Phần 5: chốt "dòng cần giao chưa rõ người"
+Vừa hoàn thành: user chọn THÊM CỘT ⇒ `meeting_reports.need_assign` (boolean, mặc định 0) thêm vào chính migration
+2026_12_01_000002 (chưa commit); đã rollback + migrate lại riêng file đó bằng --path trên local db_gop_6_11.
+MeetingReport::getHasAssigneeAttribute = có người thực hiện HOẶC need_assign; saveReportRow đặt need_assign khi tick mà chưa có người.
+Lưu biên bản vẫn bắt buộc người thực hiện + hạn cho dòng tick (luật cũ). PHPUnit MeetingReportMergeTest 6 ca + AssigneeRules 5 ca xanh;
+Playwright: dòng AI "cần giao" hiện "Chưa chọn người · Chưa có hạn".
+Đang làm dở: —
+Bước tiếp theo: user xem thử trên local; sau đó (hỏi riêng) commit/push nhánh meeting-ai-bien-ban, deploy dev (migration 2026_12_01_000002 lên hrm_erp_test).
+Blocked:
+
+### Checkpoint — 01/12/2026 ~14:40 — Phần 5 ĐÃ LÊN dev-hrm
+- Nhánh api 917fb3742 · client 1869d5df0 → develop api 1f6f74988 · client 266de7b89 (user cho push; kéo kèm commit người khác:
+  timesheet #12226, kho).
+- dev (/var/www/tpe, hrm_erp_test): migrate --path đúng 2026_12_01_000002; route:cache; queue:restart; client build tay (Node 14 —
+  lần đầu chạy nhầm Node 12 ⇒ node-sass lỗi, chưa tráo nên site không ảnh hưởng) → tráo .nuxt → pm2 reload, site 200.
+- CÒN CHỜ trên dev (KHÔNG chạy — của người khác): Modules/Timesheet/.../2026_12_01_000001_add_maximum_year_time_to_overtime_regulations_table.
+Bước tiếp theo: user thử trên dev-hrm; prod hỏi riêng.
+
+## ✅ 01/12/2026 ~18:40 — ĐÃ DEPLOY PROD TPE (Phần 1–5)
+
+- Gộp `meeting-ai-bien-ban` vào `gop_db`: api `843ad7e3f` · client `01773931b` (xung đột `TaskForm.vue`: giữ bố cục gop_db, bỏ bắt buộc Số giờ). Kiểm local sau gộp: PHPUnit MeetingAi 30 test xanh, Playwright tab Biên bản + form giao việc.
+- `~/build_tpe.sh` EXIT 0; 5 migration đã chạy prod: 2026_11_20_000001, 2026_11_21_000001, 2026_11_30_000001, 2026_12_01_000001, 2026_12_01_000002. Site 200.
+- Máy chủ prod: `apt install ffmpeg` (4.4.2); `/var/www/tpe/shared/meeting-ai/{venv, models/phowhisper-large-int8, models/diar}` chép từ dev (checksum khớp); `.env` thêm 5 biến MEETING_AI_* (sao lưu `.env.bak_truoc_meeting_ai_20261201`); supervisor `/etc/supervisor/conf.d/tpe-meeting-ai.conf` 2 worker www-data RUNNING. Chạy thử 30 s: 28 s, có tách người nói.
+- Tab hiện ngay cho người tạo / chủ trì meeting (theo Cài đặt phân hệ Meeting), không cần cấp quyền.
+- Còn: `~/whisper-test` cũ trên prod (3,4 GB, large-v3 + venv 20/11) chưa dọn; RAM 16 GB — tránh build client lúc đang chuyển chữ (OOM 04/11 do build node).
+
+## ✅ 01/12/2026 ~20:40 — Tạo lại bản chữ (số người nói) + Xuất Word — CODE XONG LOCAL (chưa commit / deploy)
+
+- Lý do: prod meeting 4083 (50', 4 người) tự đoán ra 3 người (1 người 38,5'). Thử trên prod: ép 4 ⇒ 22,4' + 15,5' tách đúng; ngưỡng 0,4 ⇒ 6 người (thừa).
+- User chốt: giữ 3 phần AI + nhãn "dựa trên bản chữ cũ"; ô số người nói mặc định = số người dự (cả lúc gửi lần đầu); Word 1 file chọn phần, đầu file như bản in biên bản.
+- BE: migration `2026_12_01_000003_add_num_speakers_and_stale_parts_to_meeting_ai_minutes` (2 cột null — đã chạy local db_gop_6_11, CHƯA chạy dev/prod); `POST ai-minutes/{m}/retranscribe`, `GET ai-minutes/{m}/export-word?parts[]=`; upload nhận `num_speakers`; transcribe.py/diarize.py `--num-speakers`; job bỏ hiệu đính + tên người nói cũ, đánh `stale_parts`; tạo lại phần khác khi Chi tiết cũ ⇒ chạy cả Chi tiết; service `MinuteWordExporter` (PhpWord, giữ màu/viền tiêu đề, chấm đầu dòng, nhãn màu, chip mốc giờ).
+- FE: `MeetingAiMinutes.vue` (ô Số người nói, nút Tạo lại bản chữ, Xuất Word, chấm cam tab cũ), `ai/AiRetranscribeModal.vue`, `ai/AiWordExportModal.vue`, `ai/AiPartViewer.vue` (dải "soạn từ bản chữ cũ").
+- Kiểm: PHPUnit MeetingAi 38 test xanh (mới: MeetingAiRetranscribeWordTest 8). Playwright local meeting 6883: xuất Word tải về docx 8,8 KB; tạo lại với 4 người ⇒ script nhận `--num-speakers 4`, 3 tab chấm cam + dải cảnh báo; validate 0 ⇒ báo lỗi.
+- Local .env hrm-api worktree trỏ MEETING_AI_SCRIPT/MODEL_DIR/DIAR_* sang script giả ở scratchpad phiên 89028100 (bản sao .env cũ: scratchpad/env.bak_truoc_fake_20261201).
+- **01/12 ~21:00 ĐÃ DEPLOY PROD TPE** (gop_db api `de6a68ec2` · client `6e8aedf77`); migration 2026_12_01_000003 đã chạy prod; site 200; 2 worker meeting_ai RUNNING. Chưa lên dev-hrm (develop).
+
+## 01/12/2026 ~22:15 — Nâng VM prod 12 vCPU / 24 GB + MEETING_AI_THREADS=8
+
+- Reboot lộ 3 lỗi (apache2 giành cổng 80, socket pm2 quyền 755, ufw thiếu 8081) — đã sửa bền (xem memory prod-vps-tpe-topology).
+- `.env` prod thêm `MEETING_AI_THREADS=8`, restart 2 worker. Tạo lại bản chữ meeting 4083 (4 người) bắt đầu 22:16:44: transcribe.py chỉ dùng TB ~4,3 lõi (429%), tới 23:12 (55') CHƯA xong — chậm hơn mốc 49'54" (4 luồng, 8 vCPU). Web không ảnh hưởng (login 0,09–0,22 s).
+
+## ✅ 01/12/2026 ~23:15 — Nghe file ghi âm trên màn biên bản — CODE XONG LOCAL (chưa commit / deploy)
+
+- User chốt: link ký tạm phát dần (Range); bấm mốc giờ ⇒ nhảy tới + tô dòng đang phát.
+- BE (không migration): `GET ai-minutes/{m}/audio-url` (kiểm quyền như tải file, ký tương đối 240') + route ngoài auth `GET v1/assign/meeting/ai-audio/{minute}` (`signed:relative`, name `meeting.ai.audio.stream`, `response()->file` ⇒ Range 206, Content-Type theo đuôi).
+- FE: `utils/meetingAiAudio.js` (1 Audio dùng chung, tự xin link mới khi hết hạn), `ai/AiAudioPlayer.vue` (phát/dừng, ±10 s, kéo, tốc độ 1–2x); thanh phát ở khối file ghi âm (cả khi đã thu gọn) + dính đầu popup bản chữ; bấm giờ dòng bản chữ / chip mốc giờ ở 3 phần AI (`meetingAiFormat` gắn `data-ts`) / căn cứ Giao việc ⇒ phát từ đó; dòng đang phát tô xanh + cuộn theo.
+- Kiểm: PHPUnit MeetingAi 42 test xanh (mới MeetingAiAudioPlayerTest 4: phát + Range 206, chữ ký sai/đổi id/không ký/hết hạn 403, quyền 403, mất file 404). Playwright local meeting 6883: phát, 1.25x, +10 s, tua 200 s, bấm 00:10 bản chữ ⇒ phát từ 10 s, dòng đang phát tô theo, chip 00:01:10 ở Chi tiết ⇒ phát giây 70.
+- Local: `storage/app/meeting-ai/zz-thu.webm` (worktree) thay bằng sóng sine 5' thật để thử (bản cũ: scratchpad phiên 89028100 `zz-thu.webm.bak`).
+- **01/12 ~23:45 ĐÃ DEPLOY PROD TPE** (gop_db api `e0cd7771e` · client `8f35fe9ab`), không migration; site 200; link ký qua proxy công khai + Range ⇒ 206 audio/mp4; không ký ⇒ 403; socket client 777 sau restart (UMask pm2 đã sửa có tác dụng).
+- Kết quả tạo lại bản chữ 4083 (8 luồng, 4 người): 79'23" (22:16:44 → 23:36:07), 625 dòng / 47k ký tự; người nói 23,5' · 15,3' · 9,1' · 1,2'. 8 luồng KHÔNG nhanh hơn (chỉ dùng ~4–5 lõi) ⇒ cân nhắc batched faster-whisper / trả luồng về 4–6.
+- 01/12 ~23:55: prod `MEETING_AI_THREADS=4` (restart riêng tpe-meeting-ai, worker text đang soạn Chi tiết không bị ngắt).
+
+## ✅ 02/12/2026 ~00:00 — Bấm mốc giờ ở bảng Ghi nhận nội dung để nghe — CODE XONG LOCAL (chưa commit / deploy)
+
+- FE `MeetingReport.vue`: chip `ai_timestamp` mỗi dòng ⇒ `$refs.aiMinutes.seekTo(giây)` (trình phát khối Ghi âm & AI); `@click.stop` không mở dòng. Chỉ bật khi lượt hiện tại có `applied_at` (lượt đã Đưa vào biên bản) — ghi / tải file mới thì mốc cũ không khớp file ⇒ chip thường.
+- Playwright local meeting 6883: bấm 00:02:05 ⇒ phát giây 125, không mở dòng sửa; giả lượt chưa đưa vào ⇒ chip không con trỏ tay, bấm không phát.
+
+## ✅ 02/12/2026 ~00:15 — Sửa người nói theo dòng bản chữ — CODE XONG LOCAL (chưa commit / deploy)
+
+- User chốt: 1 dòng + chọn nhiều dòng (Shift = cả đoạn); danh sách = người nói đã tách + người dự họp (chọn người dự họp chưa có ⇒ tạo người nói mới); sửa xong gắn "dựa trên bản chữ cũ" cho các phần AI đã có.
+- BE (không migration): `PUT ai-minutes/{m}/segment-speakers` {indices[], speaker | name+employee_id} — sửa `transcript_json[i].speaker`, lần đầu lưu `speaker_auto` (máy nhận), gán về đúng máy nhận thì bỏ; trùng employee_id / tên (không phân biệt hoa thường) ⇒ dùng lại người nói đó, không có ⇒ key mới + speakers_json; người nói đã hết dòng vẫn gán lại được; 409 khi AI đang soạn; stale_parts ∪ filledParts. Văn bản gửi AI (TranscriptFormatter) dùng ngay người nói đã sửa.
+- FE: `ai/AiSpeakerPicker.vue` (menu, tự cuộn popup cho menu hiện đủ); popup Bản chữ: tên người nói ở dòng thành nút mở menu, icon ✎ "máy nhận: Người N", thanh "Chọn nhiều dòng / Đã chọn N dòng / Gán người nói / Bỏ chọn" dính đầu cùng trình phát.
+- Kiểm: PHPUnit MeetingAi 45 xanh (mới MeetingAiSegmentSpeakerTest 3). Playwright local 6883: sửa dòng 2 ⇒ Người 1 + ✎ "máy nhận: Người 2" + toast; Shift tick dòng 3→5 = 3 dòng ⇒ gán DNS NamDang (người dự họp) ⇒ tạo "Người 5 = DNS NamDang", 4 phần gắn cũ; menu dòng gần đáy hiện đủ (đo đáy menu = đáy khung). Dữ liệu 371 đã trả về như cũ.
+- **02/12 ~00:20 ĐÃ DEPLOY PROD TPE** (gop_db api `c186086db` · client `b2490a5cc`) gồm sửa người nói theo dòng + bấm mốc giờ bảng Ghi nhận; không migration; site 200; route segment-speakers có; bundle có testid mới; 2 worker RUNNING.
+
+### 02/12/2026 — Báo khi chuyển chữ xong / lỗi (CODE XONG local, chưa commit)
+- `Services/MeetingAi/MeetingAiNotifier.php` + gọi từ `Jobs/TranscribeMeetingAudio` (xong ⇒ `transcribed`, lỗi ⇒ `failed`, chỉ báo 1 lần).
+- Người nhận: người lưu lượt cuối (`updated_by` = người bấm Tạo lại bản chữ, upload thì = người gửi) — chốt "chỉ người tải file".
+- Chuông + push + toast qua `EmployeeInfoService::sendNotification` (người gửi = chính người nhận vì job không có auth) + tin My Documents (`postNotice`, source `meeting_ai`).
+- `[BBH] Cập nhật|Lỗi: {tên cuộc họp}`; push_title "Bản chữ cuộc họp đã xong" / "Chuyển chữ cuộc họp bị lỗi", push_body lấy từ khuôn chung.
+- url `/assign/meeting/{id}/show?active_tab=reports`, type `meeting`, id = meeting id (app đã có case 'meeting').
+- Test `Feature/MeetingAi/MeetingAiNotifyTest` (4); toàn bộ MeetingAi 79 test xanh. Không migration, không FE, không app.
+
+### 02/12/2026 — Chọn thiết bị ghi âm (CODE XONG local, chưa commit)
+- User chốt phương án 1 (đủ 5 mục). Chỉ hrm-client: `utils/audioRecorder.js` (viết lại: micro → AudioContext → MediaStreamDestination → MediaRecorder; `MicSource` đổi nguồn không ngắt file; đo RMS 10 lần/s; im lặng ≥30 s ⇒ onSilence; track ended ⇒ tự nối micro mặc định + onSourceLost; `listMicrophones`, `isBluetoothLabel`), mới `ai/AiMicPanel.vue` (V2BaseSelect "Mặc định của máy" + micro đang cắm, nút Thử micro xin quyền + thanh âm lượng, nhớ localStorage `meeting_ai_mic_device`, devicechange: chưa ghi ⇒ tự chuyển + toast, đang ghi ⇒ chỉ toast; đổi tay khi đang ghi ⇒ switchTo; cảnh báo im lặng / Bluetooth), gắn vào `MeetingAiMinutes.vue`.
+- Kiểm Playwright local meeting 6883 với thiết bị giả (init script): ô chọn trước/sau cấp quyền; thử micro mức 78% / im lặng 0%; cắm Jabra ⇒ tự chọn + localStorage; AirPods ⇒ cảnh báo Bluetooth; rút khi chưa ghi ⇒ về mặc định; đang ghi cắm RODE ⇒ chỉ báo; rút Jabra khi đang ghi ⇒ toast + về MacBook, vẫn ghi; đổi tay sang RODE khi ghi; im lặng 20 s chưa báo, 32 s báo, có tiếng lại tắt; dừng ⇒ 1 file 59,6 s (đồng hồ 00:59), mono, RMS liền qua 3 lần đổi thiết bị; mở lại trang thiết bị nhớ đã rút ⇒ về mặc định + báo. Console chỉ lỗi cũ (hasCustomer, contracts 400). Bản nháp đã bỏ, không gửi.
+- Cần thử máy thật: cắm USB / Bluetooth thật, Safari (AudioContext + MediaRecorder).
+- **02/12 ~10:08 ĐÃ DEPLOY PROD TPE** (gop_db api `f25a1125d` · client `cf7403d48`) gồm báo chuyển chữ xong/lỗi + chọn thiết bị ghi âm (kéo theo commit chat danh thiếp #110 đã có sẵn trên prod); Nothing to migrate; bundle có ai-mic-panel; socket 777; 2 worker RUNNING; site 200.

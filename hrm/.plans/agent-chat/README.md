@@ -54,6 +54,7 @@
 | Chat — GĐ48 **khoá tự rời nhóm + Xin rời nhóm (Quản lý duyệt) + nghỉ việc tự ra nhóm** (HRM issue #107 + #109) — 02/12 CODE + TEST XONG (BE + web :3002 + app iOS), CHƯA commit/push; 2 migration; lịch dọn người nghỉ việc 06:05 ⇒ hỏi trước khi deploy prod — @cuong61n | `chat/gd48-xin-roi-nhom/design.md` · `plan.md` · Pencil `meeting-mobile_v2.pen` frame bW1qA |
 | Chat — bàn giao gốc 11/11 (bẫy 2 phiên song song — nay đã gộp phiên) | `chat/ban-giao-phien-chat.md` |
 | Chat — **spec gốc + mockup + Nhiệm vụ trong nhóm (GĐ2)** — để nguyên chỗ cũ vì thuộc Phân hệ Công việc | `.plans/gop-db/phan-he-cong-viec/` (`plan.md`, `design.md`, `gd0-mockup/`, `gd2-nhiem-vu-trong-nhom/`) · spec `docs/superpowers/specs/gop-db/2026-11-02-phan-he-cong-viec-design.md` §3, §11 |
+| Chat — Mã hoá dữ liệu chat + bắt buộc cập nhật app (02/12 thiết kế chốt, chưa code) · spec `docs/superpowers/specs/agent-chat/2026-12-02-ma-hoa-chat-bat-cap-nhat-app-design.md` | `chat/ma-hoa-tin-nhan-va-bat-cap-nhat-app/design.md` · `plan.md` |
 
 Việc mới: Agent ⇒ append vào `agent/plan.md`; Chat ⇒ tạo `chat/gd{N}-<ten>/plan.md`; việc đụng CẢ HAI (vd "@Agent" trong nhóm chat) ⇒ `chat-agent/<ten>/plan.md` hoặc ghi ở `agent/plan.md` kèm link.
 
