@@ -2680,3 +2680,27 @@ Blocked:
 ### Sửa Phần 5 SRS theo mẫu YC kiểm tra sửa chữa – bảo hành (04/11/2026) @khoipv
 - [x] Phần 5 về khuôn: 1 câu dẫn + 1 bảng 4 cột STT | Nhóm (phân hệ) | Màn hình (giải thích trong ngoặc) | Đường dẫn "Phân hệ -> nhóm menu"; bỏ bảng chi tiết / bảng 7 cột / bảng 2. gen_srs thêm ngắt trang trước Mục lục + căn giữa; gen_checklist dòng 161 → N/A (không có Khóa / Mở khóa); sinh lại SRS (selfcheck khớp) + Đối chiếu checklist
 - [x] Drive (bản người dùng tải lên 02/11, 0 nhận xét): sửa TRỰC TIẾP trên Google Docs — thay nội dung dưới tiêu đề Phần 5, thêm ngắt trang trước Mục lục + căn giữa (file nào chưa có), file đang khổ ngang chuyển khổ đứng. Tải về kiểm: Phần 1–4 không đổi chữ, số ảnh không đổi
+
+---
+
+## Fix #12482 — Yêu cầu điều chỉnh công nợ: ẩn Người tạo / Mã phiếu, cột "+" cố định, icon Lưu nháp, chữ lỗi (04/12/2026)
+
+Redmine: http://quanly.dnsmedia.vn/issues/12482
+
+- [x] 1+4. Bỏ ô "Người tạo" (Tạo + Sửa) và ô "Mã phiếu" (Sửa) — header đã có "Người tạo - Ngày tạo", tiêu đề màn Sửa đã có mã phiếu. Giữ ô Phòng ban
+- [x] 2. Bảng Chi tiết: cột nút "+" (thêm nhóm) + cột nút xoá nhóm dính cố định mép phải khi cuộn ngang (`position: sticky; right: 0`)
+- [x] 3. Nút Lưu nháp: icon `ri-draft-line` -> `ri-save-3-line` (skill button-convention, khớp V2Footer)
+- [x] 5. Chữ lỗi: 4 chỗ `div.invalid-feedback` ở đầu form -> `V2BaseError` cho cùng kiểu với lỗi trong bảng (icon + 12px + đậm 500)
+- [x] Verify: compile FE
+
+Kết quả verify (04/12/2026): compile FE 2 file OK. Mục 5 — nguyên nhân: đầu form trộn 2 kiểu lỗi (`div.invalid-feedback`
+Bootstrap chữ thường không icon vs `V2BaseError` đậm 500 có icon trong bảng) -> đổi hết sang V2BaseError.
+Cột dính phải: vùng cuộn là `.v2-table-scroll` body (`overflow-x: auto`); nền header giữ nền gốc của th (theme Bán hàng đặt
+`!important` trên th), chỉ td tô trắng. Màn Xem dùng chung form nên cũng không còn ô Mã phiếu / Người tạo — tiêu đề Xem/Sửa đều có mã.
+CHƯA mở trình duyệt (cột dính khi cuộn ngang, viền cột dính).
+
+### Checkpoint — 2026-12-04
+Vừa hoàn thành: Fix #12482 (5 mục)
+Đang làm dở: —
+Bước tiếp theo: đã push develop 04/12 (api d8d3084d7, client 0cb8525fc), đã trả lời Redmine; còn kiểm trình duyệt + chạy migration trên dev
+Blocked:

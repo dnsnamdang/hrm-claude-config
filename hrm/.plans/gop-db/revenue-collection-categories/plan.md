@@ -45,3 +45,42 @@ Vừa hoàn thành: Phase 1 BE + FE + smoke API + compile FE
 Đang làm dở: —
 Bước tiếp theo: user chốt chạy `permission:catalog-sync` + cấp mã local → mở `/purchase/revenue-collection-categories` kiểm UI trên trình duyệt
 Blocked:
+
+---
+
+## Fix — Mã tiểu mục tối đa 50 ký tự (04/12/2026)
+
+Ảnh user: nhập Mã tiểu mục dài báo "Tối đa 2,147,483,647" (cột INT). Yêu cầu: tối đa 50 ký tự.
+ERP không validate ô này (input text thường) -> chỉ đổi schema + HRM, ERP không cần sửa code.
+
+- [x] Migration `ALTER revenue_collection_categories MODIFY subsection_code VARCHAR(50) NULL` (giữ số 0 đầu)
+- [x] FormRequest: chỉ chữ số + `max:50` ("Tối đa 50 ký tự"); import validate cùng luật
+- [x] Service lưu chuỗi (bỏ ép int cho subsection_code); doc Entity
+- [x] FE modal: `maxlength="50"` ở ô Mã tiểu mục (vẫn chặn chữ lúc gõ)
+
+- [x] Verify: `php -l` 4 file · migrate local (cột đã `varchar(50)`) · validate 50 số OK / 51 số "Tối đa 50 ký tự" / có chữ "Chỉ được nhập số" / "0012" giữ nguyên (cả FormRequest lẫn import). Chưa mở trình duyệt.
+
+---
+
+## Fix #12461 — 5 góp ý QA màn DM thu nộp ngân sách (04/12/2026)
+
+Redmine: http://quanly.dnsmedia.vn/issues/12461
+
+- [x] 1. Nút × xoá nhanh ở ô Loại hình nộp / Tài khoản / Mã tiểu mục (khuôn `har-clear` HandoverAcceptanceRecordForm)
+- [x] 2. Tài khoản tối đa 50 ký tự như Mã tiểu mục: migration `account_number` INT -> VARCHAR(50) NOT NULL, FormRequest + import cùng luật (chỉ chữ số, ≤ 50), FE `maxlength`
+- [x] 3. Rule khoá mục cha: chỉ khoá khi KHÔNG còn mục con Hoạt động — BE chặn ở `lock()` + popup Sửa chọn Khóa; cờ `is_can_lock` (list + detail); FE ẩn nút Khóa, khoá ô Trạng thái kèm ⓘ (khuôn customer-scope-groups)
+- [x] 4. Bỏ text thừa "(mục cấp 1 trong hệ thống hoặc dòng phía trên trong file)" ở lỗi import Mục cha
+- [x] 5. Tài khoản tự chép theo mục cha: user chốt GIỮ NHƯ ERP (`chooseParent` ghi đè) — không sửa code
+- [x] Verify: php -l, migrate local, smoke validate/lock, compile FE
+
+Kết quả verify (04/12/2026): `php -l` 6 file · migrate local (`account_number` đã `varchar(50)`) · smoke tinker trong transaction rồi ROLLBACK (DB sạch):
+50 số OK / 51 số "Tối đa 50 ký tự" / có chữ "Chỉ được nhập số" (form + import) · "0123" giữ số 0 đầu · lỗi Mục cha import đã bỏ text thừa ·
+`lock()` mục cha còn con Hoạt động -> chặn đúng câu báo · popup Sửa chọn Khóa -> 422 ở ô Trạng thái · khoá con xong thì khoá cha được.
+Compile FE 2 file OK. CHƯA mở trình duyệt (nút ×, ẩn nút Khóa, ô Trạng thái bị khoá kèm ⓘ).
+Deploy: chạy migration `2026_12_04_000002_change_account_number_to_varchar_on_revenue_collection_categories`.
+
+### Checkpoint — 2026-12-04
+Vừa hoàn thành: Fix #12461 (mục 1-4), mục 5 giữ như ERP; đã trả lời Redmine
+Đang làm dở: —
+Bước tiếp theo: đã push develop 04/12 (api d8d3084d7, client 2fe02050f); deploy chạy migration 2026_12_04_000002; kiểm trình duyệt
+Blocked:

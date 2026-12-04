@@ -4434,3 +4434,27 @@ Blocked: không.
       `table.no-border` về 13px → ô hiện ra thành "THỦ QUỸ" thứ 2. Sửa cục bộ ở
       `BillIncomePrintService::fill()`: gỡ ô 1px khỏi HTML đã fill (không sửa mẫu DB dùng chung
       với ERP, không sửa CSS dùng chung)
+
+---
+
+## Fix #12467 — Phiếu thu: link HĐ, ghi chú textarea, link popup, phòng ban người đề nghị (04/12/2026)
+
+Redmine: http://quanly.dnsmedia.vn/issues/12467
+
+- [x] 1. Form Phiếu thu, bảng Chi tiết: "Số đơn hàng/Hợp đồng" thành link mở tab mới (`utils/contract-link.js`, theo `objectable_type` + `objectable_id`)
+- [x] 2. Ghi chú từng dòng bảng Chi tiết: V2BaseInput -> V2BaseTextarea (xem: giữ xuống dòng)
+- [x] 3. Popup "Chọn phiếu đề nghị thu": Mã phiếu đề nghị thành link sang `/finance/bill-income-requests/{id}` tab mới (`.stop` để không chọn dòng)
+- [x] 4. Danh sách: cột Người đề nghị "Tên - Mã phòng" (`employeeAuditLabel`, eager load `.department`)
+- [x] Verify: php -l, smoke API danh sách, compile FE
+
+Kết quả verify (04/12/2026): `php -l` 2 file BE · smoke tinker render danh sách 10 phiếu: Người đề nghị ra "Nguyễn Thị Cần - HN_KD1",
+render chỉ 1 query (không N+1) · DB local có 6 loại `objectable_type` ở chi tiết phiếu (FirmContract, OpeningContract,
+WrServiceContract, BuyDebtContractBeginning, HĐ HRM, InlandBuyContract) — cả 6 đều có trong bảng route `utils/contract-link.js`
+(FirmContract / NCC mở sang ERP) · compile FE 2 file OK. CHƯA mở trình duyệt.
+Ghi chú tổng của phiếu vốn đã là textarea -> "ghi chú dạng textarea" hiểu là ô Ghi chú TỪNG DÒNG bảng Chi tiết.
+
+### Checkpoint — 2026-12-04
+Vừa hoàn thành: Fix #12467 (4 mục)
+Đang làm dở: —
+Bước tiếp theo: đã push develop 04/12 (api d8d3084d7, client 0cb8525fc), đã trả lời Redmine; còn kiểm trình duyệt + chạy migration trên dev
+Blocked:

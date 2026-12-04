@@ -159,3 +159,23 @@ Bước tiếp theo: user mở 3 màn kiểm popup → commit → trả lời QA
 Blocked:
 
 ĐÃ PUSH 23/11/2026 lên `develop`: client `2cc88e7bc` (merge `15ad09b9a`) — #12175, #12186, #12274. hrm-api không đổi.
+
+### 2026-12-04 — Check: bấm "In báo cáo" trên dev lỗi (chỉ điều tra, CHƯA sửa code)
+- [x] Gọi thẳng API dev `print-list-data`: `mode=summary` (In bảng theo dõi) KHÔNG lọc ngày → **HTTP 502 Bad Gateway** sau ~2s; `mode=detail` OK (vượt trần → báo thu hẹp lọc); lọc riêng 2025 hoặc 2026 → OK (trả `truncated`); lọc từ 2000 → 502. `/export` (Xuất Excel) không lọc cũng **502**
+- Nguyên nhân: `InstallDeliveryRepairPrintService::renderSummary()` gọi `index($request, true)` nạp + `present()` TOÀN BỘ 9.062 dòng / 8.342 nhóm TRƯỚC rồi mới so trần 2.000 → PHP chết giữa chừng (nghi vượt memory_limit: local 6.942 dòng đã ăn 164MB đỉnh; dev 9.062 dòng ≈ 210MB+). Export dùng cùng `index(..., true)` nên chết theo. Chưa xem được log dev (log viewer file quá lớn)
+- Đề xuất (chờ user chốt): (1) In: đếm tổng bằng `index($request)` không `$all` trước, vượt trần thì trả `truncated` luôn; (2) Excel: giảm bộ nhớ (không giữ cả `lines` thô sau present / chunk) hoặc nâng memory_limit riêng cho export
+- Đo thêm trên dev: Excel lọc 06–12/2026 (3.395 dòng) OK 6s; cả 2026 (6.407 dòng) → 502. Local 6.942 dòng: index 164MB, dựng sheet 236MB, ghi file 260MB → dev nhiều khả năng memory_limit ~256M
+
+### 2026-12-04 — Sửa 502 khi In / Xuất Excel không lọc (user: "sửa cho tôi đi chứ")
+- [x] P3-T11. `InstallDeliveryRepairPrintService::renderSummary()`: đếm tổng bằng `index($request)` (1 trang) TRƯỚC, vượt trần 2.000 → trả `truncated` luôn; chỉ nạp `index($request, true)` khi dưới trần (filteredLines có cache nên không truy vấn 2 lần)
+- [x] P3-T12. `InstallDeliveryRepairReportController::export()`: nâng `memory_limit` 1024M + `set_time_limit` riêng cho lần xuất (tiền lệ MarketCommodityReportController)
+- [x] P3-T13. Kiểm màn chi tiết `install-delivery-repair-detail` trên dev: In tab lắp đặt OK (vượt trần), Excel tab lắp đặt (13.637 dòng) **502** → thêm cùng `ini_set` vào `InstallDeliveryRepairDetailReportController::export()`. Tab SC/BD bắt buộc chọn HĐ nên nhỏ
+- Kiểm: `php -l` 3 file OK; giả lập dev bằng tinker `-d memory_limit=256M` (local 6.942 dòng): In summary không lọc → `truncated` total 13.374, đỉnh 128MB, 0,7s; In lọc 11–12/2026 ra HTML; Excel màn chính 980KB đỉnh 292MB (vượt 256M vẫn chạy = ini_set có hiệu lực); Excel màn chi tiết tab lắp đặt 552KB đỉnh 176MB. CHƯA deploy dev, CHƯA commit
+
+### Checkpoint — 2026-12-04
+Vừa hoàn thành: P3-T11..13 — sửa 502 In / Xuất Excel không lọc (màn chính + Excel màn chi tiết)
+Đang làm dở: — (CHƯA commit hrm-api: InstallDeliveryRepairPrintService.php, InstallDeliveryRepairReportController.php, InstallDeliveryRepairDetailReportController.php)
+Bước tiếp theo: commit + deploy dev → bấm lại In / Xuất Excel không lọc trên dev. Nếu Excel vẫn 502 thì máy chủ khoá memory_limit (php_admin_value) → phải nâng ở cấu hình PHP-FPM
+Blocked:
+
+ĐÃ PUSH 04/12/2026 lên `develop`: hrm-api `f6d8d117f` (merge `018eaf970`) — P3-T11..13; cùng lượt push `110e6eb67` (Mã tiểu mục thu nộp NS) + client `c986665dc`, `eba1953c4` (#12459), merge `96899dcec`. Chờ deploy dev để kiểm lại In / Xuất Excel không lọc.

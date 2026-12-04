@@ -123,6 +123,13 @@
   - [x] P16a. `ExportForm.vue` `save()`: Lưu nháp + Duyệt xuất kho (tạo / sửa) → `/warehouse/exports` (như PNK `ReceiptForm` và ĐNXK P13), thay vì sang màn chi tiết
   - [x] P16b. `ExportDetail.vue` `doApprove()`: duyệt thành công → `/warehouse/exports`; lỗi thì ở lại tải lại như cũ
   - [x] P16c. Spec §11 footer ghi hành vi điều hướng
+- [ ] P17. (04/12) Bảng "Hàng hóa xuất kho" form PXK khó phân biệt giữa các hàng + ô quét seri chưa lùi vào. User: "bảng hàng hóa xuất kho đang hơi khó phân biệt giữa các hàng, và cho chỗ quét nhập seri lùi vào trong được không? xem thiết kế lại cho tôi để dễ nhìn, khoa học" (Screenshot_28)
+  - Giữ quyết định P5/P8: KHÔNG tô nền dòng nhóm — phân khối bằng kẻ viền + vạch trái
+  - [x] P17a. `ExportForm.vue`: body-class thêm `pxk-goods--form` (chỉ form, không ảnh hưởng `ExportDetail`); ô Lô của dòng lô thêm icon nhánh ↳
+  - [x] P17b. `pxk-goods.scss` (`.pxk-goods--form`): kẻ đậm 2px trên mỗi dòng mặt hàng (trừ dòng đầu), chữ đậm 600; dòng lô + dòng quét có vạch trái xanh 3px, ô STT/Mã/Tên của dòng lô bỏ kẻ ngang (trông như gộp ô)
+  - [x] P17c. Dòng phụ (quét seri / đổi hàng / lỗi dòng): sửa rule nền bị `er-goods` đè (nền vàng + vạch cam do selector er-goods mạnh hơn) → nền trắng; khối lùi vào thẳng cột Mã hàng + icon nhánh; khung quét viền liền, nhãn "Quét seri", giới hạn rộng
+  - [x] P17e. (04/12) Fix nút "Bỏ chọn hết" tràn ra ngoài khung quét. User: "button bỏ chọn hết đang bị tràn ra ngoài". Nguyên nhân: P17c đặt thanh quét `nowrap` + ô nhập `min-width 220` → thiếu chỗ thì tràn; `.pxk-after` max-width `100vw - 80px` rộng hơn khung bảng thật. Sửa: thanh quét `wrap` lại (thiếu chỗ thì xuống dòng), ô nhập `flex 1 1 260px; min-width 0`, `.pxk-after` max-width `100vw - 130px`
+  - [ ] P17d. User xem trình duyệt
 
 ### Checkpoint — 27/11/2026
 Vừa hoàn thành: P15a–g — `stock_serials.unit_factor` (migration + backfill, PNK ghi hệ số), PXK BE `lotOptions` / `validateItems` / `prepare` / duyệt theo ĐVT dòng + hệ số seri, FE `exportRules.js` (lineFactor / toLine / serF / serBase, setSerials(line, lot, ids, capBase), autoSerials(line, …), suggestFefo, computeLines `sum` cơ bản + `sum_q` ĐVT dòng), `ExportForm.vue` (cột ĐVT, SL đề nghị, tồn, tổng, popup seri / quét theo hệ số), `ExportDetail.vue` + `printExport.js` theo ĐVT dòng; spec D5 / D8 / §6 / §7 / §8 / §10b / §11

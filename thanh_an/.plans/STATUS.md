@@ -5,7 +5,7 @@
 
 ## Đang làm
 
-- **Quản lý thiết bị theo khách hàng — màn thật (BE + FE V2)** — @khoipv — Bắt đầu 03/12/2026 — Làm từ demo `demos/demo-quan-ly-thiet-bi-theo-khach-hang.html`. **TẠM DỪNG 03/12/2026 theo yêu cầu user** — mới rà code + hỏi dở 4 câu nghiệp vụ, chưa code.
+- **Quản lý thiết bị theo khách hàng — màn thật (BE + FE V2)** — @khoipv — Bắt đầu 03/12/2026 — Làm từ demo `demos/demo-quan-ly-thiet-bi-theo-khach-hang.html`. **Làm lại 04/12/2026:** đã chốt D1–D9 (thời hạn BH nhập ở HĐ, bắt buộc với hàng mảng Thiết bị `TB`, đơn vị Ngày/Tháng/Năm; mốc = ngày xuất kho; không phân quyền theo cấp; sửa/xóa lần BH = người tạo + quyền quản lý; nút Cập nhật thời hạn BH ở HĐ đã duyệt; menu Kho → Xuất kho). Spec + plan Phase 1–4 xong, chờ user xác nhận G1–G6 rồi code.
   - Plan: [.plans/quan-ly-thiet-bi-theo-khach-hang/plan.md](quan-ly-thiet-bi-theo-khach-hang/plan.md) · Spec: [docs/superpowers/specs/2026-12-03-quan-ly-thiet-bi-theo-khach-hang-design.md](../docs/superpowers/specs/2026-12-03-quan-ly-thiet-bi-theo-khach-hang-design.md)
 
 - **Demo: Quản lý thiết bị theo khách hàng (thiết bị đã xuất cho KH, HĐ, hạn bảo hành, lịch sử bảo hành)** — @khoipv — Bắt đầu 02/12/2026 — Demo xong `demos/demo-quan-ly-thiet-bi-theo-khach-hang.html` (V2 + skill, đã chạy thử jsdom). **Checkpoint 02/12/2026:** chờ user chốt Q1–Q8 (phân quyền theo cấp, mốc tính hạn BH, thời hạn BH theo dòng / cả HĐ, quyền sửa-xóa lần BH + `is_can_delete`…) → lên plan màn thật.

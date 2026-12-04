@@ -94,3 +94,8 @@ Vừa hoàn thành:
 Đang làm dở: —
 Bước tiếp theo: deploy dev (`migrate` 1 migration `pick_up_addresses` + `permission:catalog-sync` + cấp 4 mã `master_data.cang.manage`, `master_data.dieu_kien_giao_hang.manage`, `master_data.dia_chi_lay_hang.update`, `master_data.loai_hinh_xnk.manage`); chưa lên gop_db.
 Blocked: phần ERP địa chỉ lấy hàng (xoá-ghi-lại, chưa lọc địa chỉ Khóa) chờ user quyết.
+
+## Task 6 — #12460 Ẩn chữ "Danh mục" ở tên màn menu Mua hàng › Danh mục
+- [x] 04/12/2026 — `components/subsystem-menu/purchase.js`: bỏ tiền tố "Danh mục " ở 7 mục (thu nộp ngân sách, quy cách vận chuyển,
+      chi phí phải trả, hợp đồng mua đầu kỳ, cảng đến - Cảng đi, điều kiện giao hàng, địa chỉ lấy hàng → viết hoa chữ đầu).
+      Chỉ đổi nhãn menu; tiêu đề trang (header) giữ nguyên. Mục "Danh sách …" không đụng (issue chỉ nói "danh mục").

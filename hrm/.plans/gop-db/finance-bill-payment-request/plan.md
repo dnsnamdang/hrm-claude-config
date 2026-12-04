@@ -5474,3 +5474,28 @@ Bước tiếp theo: mở trình duyệt bấm Xuất Excel → chọn cột →
 Blocked:
 
 - [x] Commit + push develop 01/12/2026: #12308 hrm-api de6d7337d, hrm-client 514d2b793
+
+---
+
+## Fix #12479 — Đề nghị thanh toán: ẩn ô Người tạo, link Phiếu xuất kho, sort Ngày nhận / Số tiền (04/12/2026)
+
+Redmine: http://quanly.dnsmedia.vn/issues/12479
+
+- [x] 1. Form: bỏ ô "Người tạo" (header đã hiện "Người tạo - Ngày tạo" ở Thêm/Sửa/Xem) — giữ ô Phòng ban
+- [x] 2. `utils/contract-link.js` (helper chung — user cho phép 04/12): thêm `App\Model\Warehouse\WarehouseExport` -> `/finance/warehouse-exports/{id}`, `WarehouseImport` -> `/finance/warehouse-imports/{id}` (HRM đọc chung bảng, id khớp)
+- [x] 3. Danh sách: sort "Ngày nhận" (`manage_approved_time`) + "Số tiền" (tổng chi tiết theo cột tiền của cấp duyệt — `MONEY_COLUMN_BY_STATUS`, derived table quét chi tiết 1 lần như `applyObjectNameSort`); FE bật `sortable` + `minWidth`
+- [x] Verify: php -l, smoke sort (thứ tự khớp số hiển thị), compile FE
+
+Kết quả verify (04/12/2026): `php -l` entity · smoke tinker (gọi thẳng `applySort`, DB local 4.053 phiếu):
+Số tiền tăng/giảm dần trang đầu đúng thứ tự, đối chiếu TOÀN BỘ 4.053 phiếu với công thức `totalMoney()` -> 0 cặp sai, ~150ms ·
+Ngày nhận giảm/tăng dần đúng, phiếu chưa có Ngày nhận nằm cuối ở cả 2 chiều (lần đầu ASC ra cả trang ô trống -> đã sửa) ·
+`contractLink()` chạy thử: PXK -> /finance/warehouse-exports/{id}, PNK -> /finance/warehouse-imports/{id}, loại cũ không đổi ·
+compile FE 2 file OK. CHƯA mở trình duyệt. Phiếu PXK-38146 trong ảnh chỉ có trên dev.
+Lưu ý: thêm 2 loại vào helper chung `contract-link.js` -> mọi màn dùng helper (Biên bản bàn giao, Đề nghị thu/thanh toán…) cũng có link cho PXK/PNK.
+Còn thiếu link (chưa đụng, ngoài issue): `App\Model\Insurance\InsurancePrincipleForm` (đơn bảo hiểm nguyên tắc) trong cùng popup.
+
+### Checkpoint — 2026-12-04
+Vừa hoàn thành: Fix #12479 (3 mục)
+Đang làm dở: —
+Bước tiếp theo: đã push develop 04/12 (api d8d3084d7, client 0cb8525fc), đã trả lời Redmine; còn kiểm trình duyệt + chạy migration trên dev
+Blocked:

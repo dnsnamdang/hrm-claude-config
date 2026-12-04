@@ -26,6 +26,12 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - ERP gop_db: PNH loại 11 arrived_qty cộng dồn `3185475034`.
 - CHƯA lên gop_db: redmine-0312, product-import-type11-hold (HRM), pxk-create-ui-sync-erp, kiem-kho-chan-xuat-nhap.
 
+## #12459 [ERP => HRM] Đồng bộ màu chữ bảng theo màn Dự án TKT (TOÀN HỆ THỐNG) — CODE XONG, chưa kiểm trình duyệt, chưa commit (2026-12-04, @khoipv)
+- Plan: `.plans/gop-db/12459-dong-bo-mau-chu-bang/plan.md`. Sửa chung (user đồng ý): td V2BaseDataTable + `.field-line` = `#323a46`, `.v2-hint` toàn cục; 47 file bỏ chữ đậm/`text-muted` trong ô; skill list-page mục 3b-2a.
+
+## #12428 [ERP => HRM] Đồng bộ cắt bớt khoảng trắng tiêu đề bảng + dưới ô tìm kiếm (TOÀN HỆ THỐNG) — ĐÃ PUSH develop `ab5170d5a`, chưa kiểm trình duyệt (2026-12-04, @khoipv)
+- Plan: `.plans/gop-db/12428-dong-bo-khoang-trang-tieu-de/plan.md`. Sửa chung (user đồng ý): `.v2-btn-row` bỏ margin-bottom con, V2BaseDataTable lề header 8/4px, V2BaseSmartFilterPanel bỏ lề dưới hàng tìm nhanh.
+
 ## #12422 [ERP => HRM] Đồng bộ UI loading xuất Excel (TOÀN HỆ THỐNG) — CODE XONG, verify script sạch, chưa commit, chưa kiểm trình duyệt (2026-12-03, @khoipv)
 - Plan: `.plans/gop-db/12422-dong-bo-loading-xuat-excel/plan.md`. 227 file hrm-client: bỏ overlay toàn màn khi xuất, khoá nút + dòng `.export-progress` (toàn cục ở default.scss) "Đã tải x/y dòng…" / "Đang xuất file…"; sửa 4 mixin chung (user đồng ý).
 

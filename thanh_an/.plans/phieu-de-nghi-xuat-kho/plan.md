@@ -54,6 +54,7 @@
   - Lô giữ cho HĐ = mục đích `h0` kind hold (KH + HĐ), lô hết hạn = lô có HSD quá khứ; số lô `LO<ymd>-NNN`, HSD mặc định +18 tháng
   - Dọn: thêm serial / lô / dòng / PNK theo kho giả + PGH / đơn mua mã `FAKE-%`
   - Đã chạy 2 lần local: PNK-2026-0003 (HN, 29 dòng) / PNK-2026-0004 (HCM, 20 dòng); `prepare()` ra số tồn như bản cũ (lô giữ 100, lô hết hạn không tính); `detail()` PNK đọc được
+- [x] 16k. (04/12) Form: bỏ gạch chân chấm (`border-bottom: dotted`) ở tiêu đề "SL còn lại HĐ" / "Tồn xuất được" (`er-goods.scss` `.er-tip`); vẫn giữ tooltip `title` + con trỏ help
 - [ ] 18. (25/11) Yêu cầu mới: chọn HĐ → ưu tiên hàng đã có phiếu đề xuất, **chọn thêm được hàng HĐ chưa có phiếu đề xuất** — đang chốt yêu cầu (xem Q-E, Q-F)
 - [ ] 17. User test trên trình duyệt (tạo → gửi kho → thủ kho trả lại → sửa gửi lại → thu hồi → xóa)
 

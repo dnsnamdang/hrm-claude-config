@@ -363,7 +363,7 @@ trị thì dùng badge / màu, không dùng chữ đậm.
 
 | Thuộc tính | Giá trị |
 | --- | --- |
-| Màu chữ | navy `#28539d`, `font-weight: 600` |
+| Màu chữ | navy `#28539d`, `font-weight: 400` (KHÔNG đậm — đo thật màn TKT 04/12/2026) |
 | Gạch chân | `1px dashed #b7c4cf` |
 | Hover | chữ `#088f84`, viền `#0aa699` |
 | Hậu tố | **KHÔNG** gắn mũi tên `↗` hay icon nào khác |
@@ -574,6 +574,34 @@ Tự kiểm: `getComputedStyle(el).color` phải KHÁC `rgb(220, 53, 69)`.
 
 ---
 
+## 3b-2a. CHUẨN CHỮ TRONG BẢNG — màn mẫu Dự án TKT (Redmine #12459, chốt 2026-12-04)
+
+Màn mẫu: **`/assign/prospective-projects`**. Số dưới đây ĐO THẬT trên dev-hrm (`getComputedStyle`), không chép từ code.
+"Mỗi màn 1 màu" trước đây là do từng màn tự chọn class — từ #12459 các giá trị nằm ở GỐC, màn mới chỉ cần
+**không tự đè**.
+
+| Thành phần | Màu | Cỡ | Đậm | Ai lo (đừng tự khai lại) |
+| --- | --- | --- | --- | --- |
+| Placeholder ô tìm nhanh / ô nhập | `#adb5bd` | 12.8px | 400 | Bootstrap + `V2BaseSmartFilterPanel` |
+| Chữ tiêu đề bảng (`th`) | `#10141b` | 12px | **700** | `V2BaseDataTable` (`$misa-head-fg`) |
+| Chữ nội dung ô | `#323a46` | 12px | 400 | `V2BaseDataTable` td + `.field-line` (`v2-styles.scss`) |
+| Link trong ô (mã → chi tiết) | `#28539d` + gạch chân đứt `#b7c4cf` | 12px | 400 | `.v2-cell-link` (`v2-styles.scss`) |
+| Chữ phụ trong ô (người liên hệ, đơn vị tiền, ghi chú) | `#6b7280` | 12px | 400 | `.v2-hint` (`default.scss`, toàn cục) |
+
+CẤM trong `#cell-*` / bảng của `V2BaseDataTable`:
+- `font-weight-bold`, `<b>`, `<strong>`, `isBold: true`, **`V2BaseTitleSubInfo` để mặc định** (component này mặc định
+  `titleBold = true` → tiêu đề đậm 13px): luôn truyền `:titleBold="false"`. Chỉ badge được đậm.
+- `text-muted` (ra ĐỎ, mục 3b-2) → dùng `v2-hint`. `text-primary` cho chữ bấm được → dùng `<button class="v2-cell-link">`.
+- Style riêng đè `th` / `td` (`color`, `font-size`, `font-weight`) trên bảng `V2BaseDataTable`. Ngoại lệ có chủ ý duy
+  nhất: dòng bị khoá trong popup chọn (`pick-row--off`, `tr-chosen`) làm mờ `#9ca3af`.
+- Bảng TỰ VIẾT (`<table>` con trong dòng mở rộng, `b-table` trong popup) chưa theo chuẩn này — vùng xám, chưa sửa ở #12459.
+
+Tự kiểm (phải ra 0 dòng, trừ `badge`):
+```bash
+python .claude/skills/new-screens-sweep/inventory.py --kind list --has "font-weight-bold|<b>|<strong|text-muted|isBold:\s*true" --format paths
+# rồi mở từng file xem có nằm trong <template #cell-*> không
+```
+
 ## 3b-2b. Màu chữ trong ô bảng — 3 mức, khai bằng ĐÚNG bộ class (chốt 2026-09-07)
 
 Ô bảng chỉ có **3 mức chữ**, mỗi mức một bộ class cố định. Màn mẫu: `pages/assign/customers/index.vue`.
@@ -581,7 +609,7 @@ Tự kiểm: `getComputedStyle(el).color` phải KHÁC `rgb(220, 53, 69)`.
 | Mức | Class | Màu | Dùng cho |
 | --- | --- | --- | --- |
 | Cột định danh (link) | `v2-cell-link field-line` | navy `#28539d` + gạch chân đứt | Mã bản ghi — link vào chi tiết |
-| **Nội dung chính** | **`field-line text-dark font-weight-normal`** | `#343a40` | MỌI ô dữ liệu còn lại |
+| **Nội dung chính** | **`field-line text-dark font-weight-normal`** | `#323a46` | MỌI ô dữ liệu còn lại |
 | Dòng phụ / ghi chú | `project-sub v2-hint` | `#6b7280` | "Người liên hệ: …", "SĐT: …", ngày phụ trong ô |
 
 ```vue
@@ -593,12 +621,19 @@ Tự kiểm: `getComputedStyle(el).color` phải KHÁC `rgb(220, 53, 69)`.
 <div class="field-line">{{ item.name }}</div>
 ```
 
-⚠️ **`.field-line` TRẦN là bẫy**: nó khai sẵn `color: #475569` trong `assets/scss/v2-styles.scss`,
+✅ Từ #12459 (04/12/2026) `.field-line` trần đã ra **cùng màu** `#323a46` (sửa ở gốc) — đoạn dưới giữ để hiểu lịch sử,
+màn mới vẫn viết đủ bộ class cho rõ ý.
+
+⚠️ (Trước #12459) **`.field-line` TRẦN là bẫy**: nó khai sẵn `color: #475569` trong `assets/scss/v2-styles.scss`,
 tức là một màu xám nhạt hơn hẳn `text-dark`. Nhìn một mình thì không thấy gì, nhưng đặt cạnh màn
 khác (hoặc cạnh cột dùng đúng class trong cùng bảng) là lộ ngay chữ bị "mờ". Đã dính thật ở 2 màn
 port đợt 2026-09-07 (`prospective-projects`, `product-project`) — 23 ô.
 
-⚠️ **`v2-hint` khai trong `<style scoped>` của từng màn** (`.v2-hint { color: #6b7280 }`), chưa nằm
+✅ Từ #12459 `.v2-hint` đã khai TOÀN CỤC ở `assets/scss/default.scss` — màn mới KHÔNG cần chép vào style riêng.
+⚠️ Đừng ghép `v2-hint` với `field-line` trên cùng 1 thẻ: `.v2-styles .field-line` nặng ký hơn, chữ ra màu chính chứ
+không xám — dùng `project-sub v2-hint`.
+
+(Trước #12459) **`v2-hint` khai trong `<style scoped>` của từng màn** (`.v2-hint { color: #6b7280 }`), chưa nằm
 ở file chung. Copy 3 dòng đó sang màn mới, ĐỪNG đè màu thẳng vào `.project-sub`: class đó ở
 `v2-styles.scss` chỉ khai cỡ chữ + line-height và còn được dùng cho cả ô nội dung chính ở vài màn cũ,
 đè màu là làm nhạt luôn những ô đó.

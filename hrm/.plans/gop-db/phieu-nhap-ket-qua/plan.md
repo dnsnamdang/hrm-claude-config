@@ -214,3 +214,26 @@ Nguyên nhân: chi tiết PGV "Quay lại" = lùi 1 bước lịch sử (#12139)
 DS → PGV → (link) Phiếu nhập KQ → Quay lại push PGV → Quay lại lùi về Phiếu nhập KQ → push PGV … vòng lặp mãi.
 - [x] `wr-import-results/_id/index.vue`: vào từ trong app → `backUrl = ''` (V2Footer go(-1)) như PGV; vừa lưu ở Sửa/Duyệt hoặc mở thẳng link → vẫn về danh sách
 - [x] Kiểm compile template + babel; chưa mở trình duyệt. CHƯA commit.
+
+## Tài liệu SRS / HDSD / Testcase (04/12/2026) @khoipv
+Khuôn chép: `../phieu-giao-viec/` (chỉ đọc). Output phẳng trong thư mục này, ảnh `pnkq_shots/` (icons/, uml/, _capture/).
+- [x] Đọc code FE `pages/customer-care/wr-import-results/**` + BE `WrImportResultService` / Controller / Notifier, quyền Catalog
+      (`customer_care.phieu_nhap_ket_qua.view` 3 mức Phòng ban / Công ty / Tổng công ty; `.approve` cùng công ty; `.create` chỉ khai ERP)
+- [x] Chụp ảnh dev-hrm (DNS Admin) chỉ đọc: chặn mọi request ghi, 3 lượt chạy — bị chặn 0 / lọt 0; không bấm nút ghi nào.
+      Ảnh giả lập trên trình duyệt: 42_validate, 42b_validate_p3, 47_approve_validate, 14b_reject_error (câu lỗi gán theo code);
+      43_confirm_send, 48_confirm_approve (gọi hộp xác nhận đúng câu code rồi bấm Hủy). Không dùng ảnh local. Đã xóa file đăng nhập
+- [x] `gen_srs.py` → `SRS - Phiếu nhập kết quả.docx`: 121 trang, 14 chức năng (8 có UC), Phần 4 BR-01..BR-12, Phần 5 10 màn (bảng 4 cột);
+      đo mỗi chức năng ui ≥ 11, ev ≥ 4, evch ≥ 868, intro ≥ 1374 — đạt
+- [x] `gen_hdsd.py` → `HDSD_Phieu nhap ket qua.docx`: 21 trang, 13 phần, khuôn gọn PhieuHdsd
+- [x] `gen_testcase.py` → `testcase.xlsx`: 209 TC, 15 nhóm, P0 86 (41%), check_tc phieu 0 lỗi
+- [x] `gen_checklist.py` → `Đối chiếu checklist.xlsx`: Testcase 250 có / 74 N/A; SRS 128 có / 35 N/A (dòng 161 N/A theo khuôn Drive)
+- Lệch design / nghi lỗi (chưa sửa): lối vào `type=wait_approve_result` thiếu quyền Duyệt hoặc `type` lạ không giới hạn phạm vi; Tạo PNKQ
+  BE không kiểm quyền / người thực hiện; chi tiết vài phiếu Không duyệt (9116, 9113, 9105) trên dev trả 500, FE trắng trang không báo;
+  Không duyệt từ Chờ duyệt giữ PGV ở Đã nhập kết quả (giữ như ERP); letterhead In danh sách theo công ty người in; comment Service
+  nhắc đặc cách Super admin nhưng code không có; design cũ ghi 4 quyền seeder type 24 + duyệt link ERP — code nay Catalog + duyệt ngay trong HRM
+
+### Checkpoint — 04/12/2026 11:27
+Vừa hoàn thành: bộ tài liệu SRS + HDSD + Testcase + Đối chiếu checklist màn Phiếu nhập kết quả
+Đang làm dở:
+Bước tiếp theo: user/QA review tài liệu; quyết định có sửa các nghi lỗi ở trên không
+Blocked:

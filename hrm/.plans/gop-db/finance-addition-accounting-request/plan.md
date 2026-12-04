@@ -1640,3 +1640,23 @@ Blocked:
 ### Sửa Phần 5 SRS theo mẫu YC kiểm tra sửa chữa – bảo hành (04/11/2026) @khoipv
 - [x] Phần 5 về khuôn: 1 câu dẫn + 1 bảng 4 cột STT | Nhóm (phân hệ) | Màn hình (giải thích trong ngoặc) | Đường dẫn "Phân hệ -> nhóm menu"; bỏ bảng chi tiết / bảng 7 cột / bảng 2. gen_srs thêm ngắt trang trước Mục lục + căn giữa; gen_checklist dòng 161 → N/A (không có Khóa / Mở khóa); sinh lại SRS (selfcheck khớp) + Đối chiếu checklist
 - [x] Drive (bản người dùng tải lên 02/11, 0 nhận xét): sửa TRỰC TIẾP trên Google Docs — thay nội dung dưới tiêu đề Phần 5, thêm ngắt trang trước Mục lục + căn giữa (file nào chưa có), file đang khổ ngang chuyển khổ đứng. Tải về kiểm: Phần 1–4 không đổi chữ, số ảnh không đổi
+
+---
+
+## Fix #12481 — Link Mã phiếu ở popup "Chọn phiếu xác nhận bảo hành" (04/12/2026)
+
+Redmine: http://quanly.dnsmedia.vn/issues/12481
+
+- [x] HRM chưa có màn Phiếu xác nhận bảo hành -> link sang ERP `/admin/orders/firm_warranty_confirms/{id}/show` (`erpUrl`, tab mới) — quy ước erp-link 2026-08-21
+- [x] `RecordSearchModal` (component riêng của màn): cột nhận thêm `link(row)` -> vẽ `<a>` + `@click.stop` (dòng đang bắt click để chọn); chỉ bật cho cột Mã phiếu popup bảo hành
+- [x] Verify: compile FE, kiểm route ERP
+
+Kết quả verify (04/12/2026): route ERP `firm_warranty_confirms/{id}/show` nằm trong nhóm `admin/orders` (routes/web.php:2122 -> 2649,
+cùng nhóm các HĐ mua đã link trong `contract-link.js`) · API `warranty-confirms` trả `f.id` · compile FE 2 file OK
+(slot động `#[\`cell-${key}\`]` qua v-for). Cổng thiếu `ERP_URL` -> chữ trơn, không link hỏng. CHƯA mở trình duyệt.
+
+### Checkpoint — 2026-12-04
+Vừa hoàn thành: Fix #12481
+Đang làm dở: —
+Bước tiếp theo: đã push develop 04/12 (api d8d3084d7, client 0cb8525fc), đã trả lời Redmine; còn kiểm trình duyệt + chạy migration trên dev
+Blocked:
