@@ -332,3 +332,8 @@ Người làm: @junfoke. Thứ tự: làm **sau** màn Điều chuyển hàng gi
 ⇒ Loại 1–4 nhiều khả năng là **nhánh code chết** của ERP, không phải chuyện local thiếu dữ liệu.
 Đã chốt vẫn port đủ 6 loại; nhưng nên hỏi lại bộ phận nghiệp vụ xem 4 loại đó còn dùng không
 trước khi bỏ công dựng 3 popup chọn hợp đồng (HĐ bán đời cũ, HĐ dự án) mà bảng nguồn đã rỗng.
+
+## Ngày 04/12/2026 — QA #12456 / #12457 (@junfoke)
+- [x] 04/12/2026 — Lỗi #12456 (Phiếu YC xuất giữ, màn Tạo): Lưu nháp chỉ bắt buộc tối thiểu (Hợp đồng loại 1–5 hoặc Khách hàng loại 99); chưa có hàng / SL trống vẫn lưu nháp, Gửi duyệt kiểm đủ như cũ; thiếu thông tin báo "Bạn chưa nhập đầy đủ thông tin." + tô đỏ đúng ô. "Giữ đến ngày" (user chốt thêm migration): migration `2026_12_04_000001_make_expire_date_nullable_on_product_prepick_requests` cho `product_prepick_requests.expire_date` để trống (rollback lấy tạm ngày tạo); chỉ bắt buộc khi Gửi duyệt, đã nhập thì vẫn kiểm ngày tương lai + không vượt tối đa; BGĐ duyệt vẫn bắt nhập lại như ERP. ⚠️ Deploy phải `migrate`; bảng dùng chung ERP — chưa kiểm ERP có chịu phiếu nháp trống hạn giữ không.
+- [x] 04/12/2026 — Lỗi #12457 (Phiếu YC xuất giữ, màn Chi tiết): bỏ ô Mã phiếu + Trạng thái (đã lên tiêu đề), màn Sửa cũng đưa trạng thái lên tiêu đề; popup Từ chối gợi ý "Nhập lý do trả lại phiếu...", "người lập" → "người tạo".
+- [x] 04/12/2026 — Api `d302acde7`, client `0822f096d` (develop, đã push, gộp cùng #12448–#12458). Bộ test API phiếu xuất giữ không chạy được (DB test thiếu cột `role_has_permissions.company_id`, lỗi có từ trước) ⇒ mới kiểm tay qua API + trình duyệt.

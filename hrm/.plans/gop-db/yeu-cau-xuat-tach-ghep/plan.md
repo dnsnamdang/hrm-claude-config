@@ -161,3 +161,6 @@ Blocked:
 
 ## Ngày 19/11/2026 (@junfoke)
 - [x] 19/11/2026 — Hỗ trợ #12185 QA báo "chưa thấy fix": bản sửa đã lên dev (`98b5646e9`, 17/11 15:38), mở dev-hrm xác nhận cột SL 150px + câu "Vượt tồn kho (cần X, còn Y)."; QA test khi dev đang lỗi build. Soạn câu nhắn QA F5 test lại. Không sửa code.
+
+## Ngày 04/12/2026 — QA #12458 (@junfoke)
+- [x] 04/12/2026 — Lỗi #12458 (Phiếu YC xuất tách / xuất ghép, dùng chung form): Lưu nháp chỉ bắt buộc Kho xuất (xuất ghép tick Xuất thẳng thì không cần); chưa có hàng vẫn lưu nháp, Gửi duyệt kiểm đủ. Form vẫn kiểm bắt buộc ở giao diện như cũ, chưa chuyển sang form-validate phía API (user đồng ý để nguyên). Api `d302acde7`, client `0822f096d` (develop, đã push).

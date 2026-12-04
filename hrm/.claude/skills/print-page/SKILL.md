@@ -1,6 +1,6 @@
 ---
 name: print-page
-description: Use when làm NÚT IN ở màn danh sách / màn chi tiết (popup xem trước gọi bằng this.$printPreview — chuẩn hiện hành, xem mục 0/0a; KHÔNG mở tab /print), khi tạo mới hoặc sửa trang in riêng (file **/print.vue trong hrm-client) hoặc SERVICE dựng bản in ở máy chủ, hoặc khi gặp lỗi in — ô "Thời gian" trên bản in danh sách bỏ trống, cột ngày thiếu giờ, mất viền (phải/dưới/trên khi sang trang), nội dung cột bị cắt/tràn lề phải, mất logo/letterhead, letterhead ra sai công ty (khác công ty ghi trên chứng từ), style khác preview, không tự bật hộp thoại in (phải Ctrl+P), bảng ô gộp (rowspan) vỡ khi in nhiều trang, ô gộp trống ở đầu trang sau, viền ngang đậm khác màu, tên người ký dính sát chức danh (cần tăng khoảng cách chỗ ký), IN DANH SÁCH lớn thì trình duyệt đơ / không bật được hộp thoại in.
+description: Use when làm NÚT IN ở màn danh sách / màn chi tiết (popup xem trước gọi bằng this.$printPreview — chuẩn hiện hành, xem mục 0/0a; KHÔNG mở tab /print), khi tạo mới hoặc sửa trang in riêng (file **/print.vue trong hrm-client) hoặc SERVICE dựng bản in ở máy chủ, hoặc khi gặp lỗi in — ô "Thời gian" trên bản in danh sách bỏ trống, cột ngày thiếu giờ, mất viền (phải/dưới/trên khi sang trang), nội dung cột bị cắt/tràn lề phải, mất logo/letterhead, letterhead ra sai công ty (khác công ty ghi trên chứng từ), style khác preview, không tự bật hộp thoại in (phải Ctrl+P), bảng ô gộp (rowspan) vỡ khi in nhiều trang, ô gộp trống ở đầu trang sau, viền ngang đậm khác màu, tên người ký dính sát chức danh (cần tăng khoảng cách chỗ ký), IN DANH SÁCH lớn thì trình duyệt đơ / không bật được hộp thoại in, bản xem trước KHÔNG NGẮT TRANG / ngắt khác lúc in (mục 0c), popup xem trước "Đang chia trang" lâu hoặc hiện "Không chia được bản in theo tờ A4".
 ---
 
 # Skill: Print Page (màn IN trong hrm-client)
@@ -78,6 +78,59 @@ Thêm màn mới:
 ⚠️ 2 màn mẫu cũ (`warranty-repair-requests/_id/print.vue` · `warranty-repair-handle-requests/print.vue`)
 **đã bị xóa** ngày 2026-08-22 (commit `ed1c24e53`): 3 màn luồng bảo hành chuyển hẳn sang popup, bỏ
 trang `/print` để không có 2 nguồn CSS in. Đó là hướng đi chuẩn cho mọi màn ERP→HRM còn lại.
+
+---
+
+## 0c. BẢN XEM TRƯỚC CHIA TỜ A4 — ngắt trang ĐÚNG như khi bấm In (chốt 04/12/2026)
+
+Popup `ReportPrintPreviewModal` không còn hiện 1 tờ dài liền: HTML chứng từ được **chia thành từng tờ A4** bằng
+Paged.js (cùng bộ chia của hợp đồng — `utils/print/pagedContract.js`), theo **đúng khổ + lề `pageMargin` + CSS nội
+dung** mà nút In dùng. Nút **In in đúng các tờ đang hiện** (`printSheets`), nên chỗ ngắt trên màn hình = trên giấy.
+Màn gọi popup **không phải làm gì** — mặc định đã bật.
+
+| Trường hợp | Chia tờ? | Vì sao |
+| --- | --- | --- |
+| Chứng từ khổ DỌC (`openPrintDetail`, `$printPreview({ url / decision / html })`) | **Có** (mặc định) | Mục đích chính |
+| Khổ NGANG (`openPrintList` — danh sách theo bộ lọc, tới 2.000 dòng) | Không, tờ liền | Chia nghìn dòng chậm, không ai soát từng tờ |
+| `$printPreview({ listRoute })` | Không (plugin tự truyền `paged: false`) | Như trên |
+| HTML có > 600 dòng bảng (`PAGED_ROW_LIMIT`) | Không | Giữ popup mở nhanh |
+| Trang nhúng `src` / slot `#paper` (hợp đồng tự vẽ tờ) | Không đụng | Trang đó tự lo |
+| Chia lỗi / Paged.js nạp lỗi / ảnh treo > 8s / quá 20s | Về tờ liền + dòng nhắc "Không chia được…", nút In in **cách cũ** | Không bao giờ chặn người dùng in |
+
+**Ép bật / tắt**: prop `paged` (`null` = tự động như bảng trên, `true` / `false` để ép) — vd nút Xem trước mẫu in
+khổ ngang vẫn muốn chia thì truyền `:paged="true"`; qua plugin thì `$printPreview({ ..., paged: false })`.
+**Hồ sơ khổ giấy dựng sẵn**: prop `sheet-profile-override` (vd `CONTRACT_SHEET_PROFILE` để xem như bản in hợp đồng —
+lề 12mm 10mm, "Trang x/y", khối ký nằm trọn 1 tờ).
+
+### Cách bộ chia hoạt động — biết để không phá
+
+- `createDocumentProfile({ landscape, pageMargin, contentCss })` dựng "hồ sơ khổ giấy": `@page`, bề rộng vùng chữ, ngưỡng
+  dòng quá cao (tỉ lệ theo vùng chữ). **`pageMargin` phải viết bằng `mm`** — đơn vị khác thì trả `null` và popup giữ tờ
+  liền. Không truyền hồ sơ = hồ sơ HỢP ĐỒNG như cũ (`paginateContract(html)` của màn hợp đồng không đổi gì).
+- Chứng từ: CSS nội dung chạy bản `forPrint: true` (vd `.page-break.active` của QĐ nhiều người ⇒ sang tờ mới, không phải
+  vạch đứt), `box-sizing: content-box` (= iframe in trắng xưa nay; `border-box` của bootstrap làm ô bảng hẹp, tiêu đề
+  "CỘNG HOÀ…" của HĐLĐ xuống dòng khác bản in). Ngắt tay `page-break-before: always` / `page-break-after: always` được tôn trọng.
+- Giữ sẵn từ hợp đồng: không cắt đôi dòng bảng (`tr { break-inside: avoid }`), **lặp tiêu đề bảng** ở tờ sau, tách dòng
+  bảng quá cao, tiêu đề "Điều N" cuối tờ đẩy sang tờ sau, khối ký (bảng `.no-border` cuối) nằm trọn 1 tờ, kiểm không mất chữ.
+- Popup chia trong **iframe riêng** (`isolate: true`) và gộp / huỷ lượt chia trùng (đổi khổ liên tục).
+
+### 3 cái bẫy Paged.js đã trả giá (đo 04/12/2026)
+
+1. **`requestIdleCallback`** — Paged.js chụp hàm này LÚC NẠP để dựng từng tờ. Trang nhiều việc nền (socket, HMR, poll)
+   hoặc iframe ngoài màn hình thì mỗi lượt "rảnh" bị dồn 1–2s ⇒ **phiếu 7 tờ mất 16,7s**. `pagedContract` thay tạm bằng
+   `setTimeout(0)` đúng lúc nạp script (`fastIdleWhileLoading`) ⇒ 231ms. Nghi chậm: thử bảng tổng hợp 250 dòng đơn giản —
+   cũng chậm thì là lỗi môi trường / bộ chia, không phải do mẫu.
+2. **Font web** — `Chunker.loadFonts` gọi `load()` MỌI FontFace của trang (cả Roboto Hy Lạp / Cyrillic của giao diện) và
+   chờ hết; mạng chặn `fonts.gstatic.com` là treo 20s rồi về tờ liền. Đã chặn chờ tối đa 1,5s (`capFontWait`) — bản in dùng
+   font hệ thống.
+3. **`requestAnimationFrame` trong iframe ẩn ngoài màn hình KHÔNG BAO GIỜ chạy** — đừng `await` rAF trong iframe chia tờ
+   (treo vĩnh viễn, đã làm treo Playwright MCP 30 phút).
+
+### Kiểm "xem trước = in thật" khi sửa CSS in / bộ chia
+
+Dựng iframe với `sheets.profile.legacyPrintCss` (đúng cách in CŨ: để trình duyệt tự ngắt) + `body { width: <bodyWidth> }`,
+đổ cùng HTML, so **số dòng của 1 đoạn đặc trưng** (tiêu đề "CỘNG HOÀ…") và **chiều cao nội dung ÷ chiều cao vùng chữ**
+với số tờ đã chia. Lệch ⇒ CSS hồ sơ khác CSS in thật (thường là box-sizing / normalize), sửa hồ sơ chứ không sửa mẫu.
 
 ---
 

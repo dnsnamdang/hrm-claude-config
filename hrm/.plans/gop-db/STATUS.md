@@ -37,10 +37,16 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 
 ## Danh mục mẫu in ERP (gộp ERP `/admin/report_templates` + `/admin/print-templates` vào 1 màn HRM) — ĐANG BRAINSTORM (2026-12-03, @khoipv)
 - Plan: `.plans/gop-db/erp-print-templates/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-03-erp-print-templates-design.md`. Ràng buộc: không làm vỡ ~50 chỗ đọc mẫu theo id/code/type.
-## Mẫu in ERP → HRM + Xem trước mẫu in (port `report_templates` + `print_templates`, Quản trị › Danh mục mẫu in) — CODE + TEST BE 43/43 + KIỂM TRÌNH DUYỆT + REVIEW XONG (3 Important đã sửa), chưa commit, chờ user quyết sửa `fillReport` (2026-12-03, @junfoke)
-- Plan: `.plans/gop-db/mau-in-erp-xem-truoc/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-03-mau-in-erp-xem-truoc-design.md`. Nhánh `feat/mau-in-erp-xem-truoc` (api+client, từ gop_db). Deploy: `migrate` + chạy `.plans/gop-db/mau-in-erp-xem-truoc/print_preview_variables_prod.sql`. ⚠️ GOTCHA: biến `CHI_TIET` dùng ở 282 mẫu khác loại — 1 giá trị mẫu chung không khớp mọi bảng.
+## QA #12448–#12458 DM khách hàng (Quản lý KH, xuất file) + lưu nháp phiếu YC xuất giữ / tách / ghép — ĐÃ PUSH develop (api `d302acde7`, client `0822f096d`), CHƯA gop_db (2026-12-04, @junfoke)
+- Plan: `customer-manager`, `finance-prepick-export-request`, `yeu-cau-xuat-tach-ghep`. Deploy: `migrate` (`2026_12_04_000001` — `product_prepick_requests.expire_date` cho để trống; bảng dùng chung ERP).
 
-## #12082 popup Quyền đang được cấp (gộp quyền, tìm/lọc, xuất Excel) + #12250 TKT tab Giải pháp (Hạng mục, Hồ sơ, Bomlist) — ĐÃ PUSH nhánh task + CHERRY-PICK develop (#12082 api `45f1c8089` client `05eee26fb`; #12250 api `6280fc8c4` client `3fb0279ed`), CHƯA gop_db (2026-12-03, @junfoke)
+## Mẫu in HRM giao diện V2 + Xem trước + bản xem trước CHIA TỜ A4 cho mọi mẫu in chứng từ — CODE + TEST BE 73/73 + KIỂM TRÌNH DUYỆT XONG, đã push nhánh feat + cherry-pick lên develop (api d1fc52c81, client f63761cc5) (2026-12-04, @junfoke)
+- Design: `.plans/gop-db/mau-in-hrm-xem-truoc/design.md`. Nhánh `feat/mau-in-hrm-giao-dien-moi` (api+client, tách từ feat/mau-in-erp-xem-truoc). Deploy: `migrate` (collation tên biến) + chạy lại `.plans/gop-db/mau-in-erp-xem-truoc/print_preview_variables_prod.sql` (1.130 INSERT, có biến HRM). ⚠️ Sửa popup dùng chung `ReportPrintPreviewModal` + `pagedContract.js` (khổ dọc tự chia tờ).
+
+## Mẫu in ERP → HRM + Xem trước mẫu in (port `report_templates` + `print_templates`, Quản trị › Danh mục mẫu in) — XONG Task 1–13 (giá trị mẫu theo loại + ẩn danh NCC), TEST BE 62/62 + KIỂM TRÌNH DUYỆT, đã push nhánh feat (2 repo) + cherry-pick lên develop (api ca0139390, client d977ae27e); chờ user quyết sửa `fillReport` (2026-12-04, @junfoke)
+- Plan: `.plans/gop-db/mau-in-erp-xem-truoc/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-03-mau-in-erp-xem-truoc-design.md`. Nhánh `feat/mau-in-erp-xem-truoc` (api+client, từ gop_db). Deploy: `migrate` + chạy `.plans/gop-db/mau-in-erp-xem-truoc/print_preview_variables_prod.sql`. ⚠️ GOTCHA: biến `CHI_TIET` dùng ở 282 mẫu khác loại — đã giải bằng cột `template_type` (giá trị riêng theo loại). SQL prod 702 INSERT.
+
+## #12082 popup Quyền đang được cấp (gộp quyền, tìm/lọc, xuất Excel) + #12250 TKT tab Giải pháp (Hạng mục, Hồ sơ, Bomlist) — ĐÃ PUSH nhánh task + CHERRY-PICK develop (#12082 api `45f1c8089` client `05eee26fb`; #12250 api `6280fc8c4` client `3fb0279ed`), #12250 ĐÃ LÊN gop_db 04/12 (merge `task_12250`: api `049a8a65f`, client `06faad2b2`), #12082 CHƯA gop_db (2026-12-03, @junfoke)
 Plan: `12082-quyen-dang-cap-hop-nhat`, `12250-tkt-giai-phap-ho-so-bomlist`.
 
 ## QA #12401 #12402 #12404 #12405 #12407 (+ #12410 không lỗi) danh mục Mua hàng + CTKM sửa giao diện / file đính kèm — ĐÃ PUSH develop (api `0a032f539` `c42141172` `32f93949b`; client `93314c8a9` `c3d22d4c9` `824e9accb` `9dde8ac89` `ab765ede8`), CHƯA gop_db (2026-12-03, @junfoke)

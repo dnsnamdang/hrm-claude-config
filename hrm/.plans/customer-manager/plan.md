@@ -447,3 +447,13 @@ tồn tại, middleware group chỉ `auth:api`, 3 method có trong `ServiceContr
 Bước tiếp theo: user test trình duyệt — tick "Hàng công ty không bán" → bấm kính lúp → popup tìm hàng hóa
 mở đè lên modal thiết bị, gõ tìm được, click 1 dòng → tên hàng điền vào ô → lưu.
 Blocked: không có.
+
+## Ngày 04/12/2026 — QA #12448–#12455 (@junfoke)
+- [x] 04/12/2026 — Lỗi #12448 (Xuất file DS khách hàng): PDF 21 cột ép vào A4 ngang làm chữ xuống dòng từng ký tự ⇒ trang rộng theo tổng độ rộng cột; CSV giữ số 0 đầu SĐT / MST, không còn dạng `9.01E+08` (`customerExportFile.js`).
+- [x] 04/12/2026 — Lỗi #12449 / #12450 (tab Thiết bị, Báo giá, Hợp đồng): nút In mở popup xem trước chuẩn thay vì sang trang khác; nút "Lọc" đổi "Tìm kiếm", màu theo khối lọc chuẩn.
+- [x] 04/12/2026 — Lỗi #12451 (tab Báo giá, áp cả tab Hợp đồng): Từ ngày – Đến ngày gộp 1 ô; "Ngày lập" → "Ngày tạo" (màn, bản in, Excel); số báo giá / số HĐ có link (dịch vụ mở HRM, hàng hoá mở ERP tab mới).
+- [x] 04/12/2026 — Lỗi #12452 (màn Quản lý): ẩn tiêu đề thừa dưới tên tab; Người tạo dạng "Tên - mã phòng", Ngày tạo có giờ; Tổng cộng ra số lẻ (HĐ lẻ `9679601673.9`) ⇒ làm tròn tiền như Excel; khoảng cách nút bằng Lưu / Quay lại.
+- [x] 04/12/2026 — Lỗi #12454 (tab Danh sách thiết bị): ô tìm có dấu ×; xác nhận xoá dùng popup chung; popup Thêm serial nút × → icon thùng rác; cột Phiếu YCXH có link, cột Số serial rộng hơn.
+- [x] 04/12/2026 — Lỗi #12455 (tab Thông tin khác): Tài liệu liên quan dùng khối "File tải lên" chung (chỉ nhận PDF như ERP), xoá / chọn tệp chỉ có hiệu lực khi bấm Lưu (user đồng ý); bỏ nút Lưu riêng của tab, 3 tab chỉ xem chỉ còn "Quay lại"; lỗi "chưa nhập đủ" mà không thấy ô đỏ (khách 34 có 3 SĐT người liên hệ sai định dạng ở tab Thông tin liên hệ) ⇒ lưu lỗi tự chuyển sang tab có lỗi và cuộn tới ô đỏ.
+- [x] 04/12/2026 — Commit gộp cùng #12456–#12458: api `d302acde7`, client `0822f096d` (develop, đã push). Kiểm trình duyệt + xem ảnh; chưa thử tải tệp thật lên S3.
+- [x] 04/12/2026 — Hỗ trợ BA ghi SRS: popup "Danh sách serial" (tab Danh sách thiết bị → Xem) — nguồn dữ liệu 4 cột Hình ảnh / Ngày nghiệm thu / Thời gian bảo hành / Thời gian hết bảo hành (hàm `serialRowsFor` của `CustomerManagerService`, API `assign/customers/{id}/equipment`), viết lại theo tên nghiệp vụ để dán SRS. Không sửa code.

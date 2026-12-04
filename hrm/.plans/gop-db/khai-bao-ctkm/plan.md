@@ -186,3 +186,7 @@ Vừa hoàn thành:
 Đang làm dở: —
 Bước tiếp theo: thử trên dev luồng Lưu / Sửa CTKM có thêm + gỡ file (mới có test API). Nhánh `khai-bao-ctkm` chưa có 2 commit file đính kèm (đang đi sau develop) — làm tiếp trên nhánh thì kéo develop về.
 Blocked:
+
+## Ngày 04/12/2026 (@junfoke)
+- [x] 04/12/2026 — Mở lại menu ERP "Chương trình khuyến mại" trên dev-erp (hoàn tác `66427525b` đã trỏ menu sang HRM) để ERP và HRM chạy song song khi test. ERP `0eb3fe8a3b` (develop_02, đã push). Chi tiết: `erp/.plans/erp-chuong-trinh-khuyen-mai/plan.md`.
+- [x] 04/12/2026 — Xuất TC màn CTKM phía ERP (phần khai báo, 67 ca): `erp/.plans/erp-chuong-trinh-khuyen-mai/testcase - Chuong trinh khuyen mai (khai bao).xlsx`.

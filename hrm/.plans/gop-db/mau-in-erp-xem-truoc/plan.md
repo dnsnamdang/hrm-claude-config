@@ -189,6 +189,24 @@
 - [x] So 1 mẫu: xem trước vs bản in thật của chứng từ đã dùng để chụp → bố cục giống (ảnh cạnh nhau).
 - [x] Chạy `print-preview:export-sql`, dán SQL vào chat cho user chạy prod; ghi Deploy note vào STATUS (migration hrm-api + SQL). Đánh `[x]`.
 
+### Task 12: Bổ sung phần BẮT BUỘC của skill list-page (rà lại 04/12 — sót ở Task 6-10)
+
+- [x] BE: Lịch sử thay đổi cho 3 bảng qua bảng chung `catalog_histories` (khai `CatalogHistoryService::TABLES` + trait `LogsCatalogHistory`); nội dung mẫu in ghi dạng tóm tắt (số ký tự + mã băm), không đổ cả HTML vào timeline.
+- [x] BE: Xuất Excel 3 màn (`GET .../export`, `ExportColumnRegistry` + `DynamicExport`, khuôn `CurrencyController::export`), route khai TRƯỚC `/{id}`.
+- [x] BE: sắp xếp `sort_by`/`sort_desc` (Mã, Tên, Ngày tạo, Ngày cập nhật); trả `created_by_name`/`created_at` cho mẫu mới + giá trị mẫu.
+- [x] FE: nút Xuất Excel + popup chọn trường (`exportFieldsMixin`), hành động "Lịch sử" (`CatalogHistoryModal`), cột mặc định STT → Mã → Tên → Người tạo → Ngày tạo → Hành động (cột khác `isVisible: false`), Mã/Tên sắp xếp được.
+- [x] Kiểm lại giao diện bằng Playwright: tạo mới / validate / sửa / xóa / lọc NCC / xem trước + nút In / popup giá trị mẫu (cảnh báo chưa lưu) / lịch sử / xuất Excel / khoảng cách nút.
+
+### Task 13: Giá trị mẫu RIÊNG THEO LOẠI + chụp đủ biến các loại mẫu in mới (user yêu cầu 04/12 "làm cho đầy đủ")
+
+Đo 04/12: 171/207 mẫu HĐ nhập khẩu dùng `CHI_TIET_HOP_DONG` (bảng nhập khẩu) trong khi giá trị chung là bảng HĐ bán → phải có giá trị theo loại.
+
+- [x] BE: cột `template_type` (0 = dùng chung, N = loại `print_templates.type`), unique (name, template_type); xem trước nhận `template_type`, ưu tiên bản của loại rồi mới tới bản chung; lệnh chụp/nhập nhận `--type`; SQL xuất upsert theo (name, template_type).
+- [x] BE: bộ ẩn danh thêm thông tin NHÀ CUNG CẤP (tên, địa chỉ, SĐT, fax, đại diện, MST, STK, email).
+- [x] FE: form mẫu mới gửi `template_type` khi xem trước; màn Giá trị mẫu thêm cột/lọc "Áp dụng cho".
+- [x] Dữ liệu: chụp theo loại — 3 (BuyContract2), 4/5/7 (HĐ mua trong nước ERP), 6 (HĐ dịch vụ SC-BH), 12 (BBGN), 1 (HĐ bán) → xuất lại SQL; đo lại số biến còn thiếu theo loại.
+- [x] Kiểm Playwright: xem trước 1 mẫu nhập khẩu + 1 BBGN.
+
 ### Checkpoint — 2026-12-03 (chiều)
 Vừa hoàn thành: Task 1–11 (BE 42 test xanh + test mốc xuất kho 3/3; FE 3 màn + 3 component dùng chung; kiểm Playwright có ảnh). Ledger + mọi Ruling: `hrm-api/.superpowers/sdd/plan/progress.md`.
 Đang làm dở: không. Review độc lập xong (0 Critical, 3 Important đã sửa, 8 Minor hoãn — xem ledger). Chưa commit (rule project).
@@ -204,3 +222,8 @@ Ghi chú lệch plan (chi tiết trong ledger):
 
 ## Ngày 03/12/2026 (@junfoke)
 - [x] 03/12/2026 — Làm chuyển đổi erp->hrm: Quản lý mẫu in + Quản lý mẫu in (mới) + chức năng Xem trước mẫu in - 100% code, chưa commit (nhánh `feat/mau-in-erp-xem-truoc`, không có task Redmine): khảo sát 2 màn ERP (`report_templates` 476 mẫu, `print_templates` 242 mẫu), user chốt hướng "giá trị mẫu theo biến + bảng mẫu chụp sẵn từ chứng từ thật", chụp ở DB local rồi gửi SQL chạy prod, xoá mẫu người khác tạo phải xác nhận kèm tên người tạo, 1 quyền `decision.mau_in.manage`. Làm 11 task: bảng `print_preview_variables`, hàm thay biến (gộp token bị CKEditor chèn thẻ, biến thiếu tô vàng), lệnh nạp biến từ 718 mẫu, tách hàm lấy biến khỏi `WarehouseExportPrintService` (test so mốc bản in không đổi 3/3), lệnh chụp bảng mẫu + ẩn danh KH + xuất SQL, API 3 màn + xem trước, FE 3 màn (thêm màn "Giá trị mẫu biến in") + nút / popup Xem trước dùng chung (slot `header-extra` trong `ReportPrintPreviewModal`, có gạt "Khổ ngang"). 43 test BE xanh; thử trình duyệt có ảnh; 81/509 biến có giá trị mẫu. Review độc lập: 0 Critical, sửa 3 Important (ẩn danh sót người theo dõi bên A, `{{ X }}` có khoảng trắng không được thay như in thật, popup sửa giá trị mẫu thiếu cảnh báo chưa lưu). Chờ user quyết sửa `fillReport` HRM (hàm dùng chung).
+
+## Ngày 04/12/2026 (@junfoke)
+- [x] 04/12/2026 — Làm chuyển đổi erp->hrm: Mẫu in + chức năng Xem trước - 100%. Rà lại theo skill list-page (Task 12): bổ sung Xuất Excel + popup chọn cột, Lịch sử (nội dung mẫu ghi tóm tắt số ký tự + mã băm), cột Ngày tạo / Người tạo, sắp xếp Mã / Tên; sửa lỗi Vue popup giá trị mẫu (`rows` truyền chữ). Kiểm Playwright toàn bộ (lọc, Excel 243 dòng, validate, chèn biến, cảnh báo chưa lưu, Xem trước + In, Xoá).
+- [x] 04/12/2026 — Task 13 (user: "làm luôn phần chụp biến NCC từ HĐ nhập khẩu, làm cho đầy đủ"): giá trị mẫu riêng theo loại (`template_type`), ẩn danh thông tin NCC + thông tin khách lộ ở BBGN, màn Giá trị mẫu có cột / lọc "Áp dụng cho", chụp dữ liệu 7 loại (HĐ nhập khẩu 192/207 mẫu đủ biến, HĐ bán 12/17, BBGN 4/8…). 62 test BE + 3 test bản in xuất kho xanh.
+- [x] 04/12/2026 — Push nhánh `feat/mau-in-erp-xem-truoc`: api `71b8e4b48` + test `ad322f718`, client `1e6983d74`; cherry-pick lên develop (không merge để khỏi kéo ~33 commit gop_db): api `02dea0f54` + `ca0139390`, client `d977ae27e`. Gỡ xung đột `CatalogHistoryService.php` (giữ cả danh mục Mua hàng). Deploy dev: `migrate` + chạy `print_preview_variables_prod.sql`. Vẫn chờ user quyết sửa `fillReport` dùng chung.

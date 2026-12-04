@@ -15,3 +15,6 @@ Vừa hoàn thành: #12250 lên develop.
 Đang làm dở: —
 Bước tiếp theo: QA test trên dev (chú ý hồ sơ hạng mục). Chưa lên gop_db.
 Blocked:
+
+## Ngày 04/12/2026 (@junfoke)
+- [x] 04/12/2026 — #12250 lên cổng chính theo yêu cầu user: merge `task_12250` vào `gop_db` cả 2 repo — api `ea07d25e1..049a8a65f`, client `08c39bccd..06faad2b2` (đã push). Không xung đột; các commit mới trên gop_db không đụng file của #12250; PHP qua kiểm cú pháp.
