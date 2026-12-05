@@ -762,6 +762,12 @@ Quy tắc kèm theo:
 - **Đỏ chỉ dành cho trạng thái xấu** (từ chối, dừng, quá hạn, khoá) — không dùng đỏ để trang trí.
 - **Badge không bấm được** — đổi trạng thái phải qua nút thao tác có xác nhận (còn ghi lịch sử).
 - **Cùng 1 bản ghi phải ra cùng chữ + cùng màu** ở danh sách, chi tiết, bản in và file Excel.
+- **Variant đã đúng mã chuẩn (#12480, 05/12/2026)**: `brand`/`status-ok` = #16A34A, `required` = #DC2626,
+  `muted`/`status-draft` = #64748B; class `tpl-status-draft/active/lock` cũng vậy. Variant CHỈ cho danh mục 2–3 trạng thái;
+  phiếu nhiều trạng thái mà map variant (vd "Chờ duyệt" → status-draft) là SAI — dùng `:color` BE.
+- **BE còn trả `status_type` (danger/success…) là di sản** — FE KHÔNG tô màu theo `status_type`, chỉ theo `status_color`.
+- **Tự kiểm**: script `be_audit.py` (chạy trong hrm-api: so tên trạng thái với 9 nhóm) + `fe_audit.py` (chạy trong hrm-client:
+  màn tự tô màu trạng thái) lưu ở `.plans/gop-db/12480-mau-trang-thai/` (cần `classify.py` cùng thư mục).
 - **Mức độ ưu tiên là thang RIÊNG**, không trộn vào 9 nhóm này:
   Thấp `#94A3B8` → Trung bình `#F59E0B` → Cao `#F97316` → Khẩn cấp `#DC2626`.
 
@@ -1831,17 +1837,45 @@ Chốt 2026-08-22 (Redmine #11165) sau khi đã làm sai một lần theo hướ
 Vẫn giữ nguyên quy tắc chung "nút không dùng được thì ẩn" cho các nút **thao tác** (Sửa, Xóa,
 Duyệt…) — chỗ đó điều kiện là quyền/nghiệp vụ của từng bản ghi, khác với 2 nút đọc dữ liệu này.
 
-### 3b-6. Phân trang: MỘT kiểu duy nhất cho mọi bảng
+### 3b-6. Phân trang: MỘT kiểu duy nhất cho MỌI bảng — màn danh sách, báo cáo, popup, bảng trong form
 
-Bảng ở màn danh sách dùng phân trang có sẵn trong `V2BaseDataTable`; bảng trong **form / popup** dùng
-`components/V2BasePagination.vue`. Hai chỗ này phải trông **y hệt** nhau — người dùng nhìn thấy cạnh
-nhau, lệch cỡ chữ là lộ ngay (chốt 2026-08-22):
+**Mẫu chuẩn = màn Phiếu thu `/finance/bill-incomes`** = khối phân trang của `V2BaseDataTable` (user chốt 05/12/2026,
+Redmine #12462 — "sau này dùng phân trang chỉ sử dụng phân trang đó", áp cả báo cáo lẫn popup). Đo thật trên dev:
 
-- Dòng trái: `Hiển thị {từ}–{đến} / {tổng}` — dấu **en dash `–`**, không phải `-`.
-- Cỡ chữ cả 2 cụm (`Hiển thị …` và `Số dòng/trang:`): **12px, màu `#6b7280`** (class `tp-small-text`).
-- Ô chọn số dòng cỡ `sm`, đứng TRƯỚC dãy số trang.
+| Thành phần | Chuẩn |
+|---|---|
+| Dòng trái | `Hiển thị {từ}–{đến} / {tổng}` — dấu **en dash `–`**; **12px `#6b7280`** (class `tp-small-text`, đã toàn cục) |
+| Nhãn | `Số dòng/trang:` 12px `#6b7280`, đứng trước ô chọn |
+| Ô chọn số dòng | `<select class="form-control form-control-sm tp-page-size mr-3" style="width: auto">` → cao **30px**, chữ **12px**, bo **8px**, viền `#d1d5db`, cách dãy số 1rem |
+| Dãy số trang | `<b-pagination class="mb-0">` **cỡ mặc định** → nút **vuông liền khối** 33×34, chữ 12.8px, trang hiện tại nền `#1abc9c` |
+| Bố cục | `d-flex justify-content-between align-items-center mt-2`, nền trắng (KHÔNG dải xám) |
 
-KHÔNG tự dựng phân trang riêng cho từng popup/màn.
+**Dùng gì (theo thứ tự ưu tiên):**
+1. Màn danh sách / tab danh sách → phân trang sẵn trong `V2BaseDataTable`.
+2. Bảng tự dựng (popup, form, bảng cây báo cáo) → `components/V2BasePagination.vue` (đã render y hệt khối của DataTable),
+   hoặc `components/report/ReportListPagination.vue` cho báo cáo tự gọi API theo trang / slot `#pagination` của `V2BaseReportModal`.
+3. Chỉ khi 2 cái trên không dùng được mới chép khối "Pagination" của `V2BaseDataTable` — **bắt buộc gắn `tp-page-size`** vào
+   ô chọn. Style của V2BaseDataTable là `scoped`, chép markup mà thiếu class này thì ô ra chữ 10.24px (gốc lỗi QA "số 10 nhỏ
+   quá" #12175/#12186/#12462).
+
+🚫 **CẤM** (đều đã gặp, đều bị QA bắt):
+- `size="sm"` trên `<b-pagination>` (nút bé 22px) · class `pagination-rounded` (nút tròn — CSS đã vô hiệu, đừng gắn lại)
+- khối `.row.paging` + `b-form-select` kiểu cũ ("Tổng số bản ghi: N", dải nền xám) cho màn MỚI
+- tự dựng nút `Trang trước` / `Trang sau` / `Trang x/y` (đã thay ở `ExportRequestSearchModal`)
+- style riêng của màn đè `.page-link` / `.custom-select` / `.pagination-page-size-select` / `.tp-page-size` (cỡ chữ, padding)
+  — kể cả popup ép "toàn bộ chữ 13px" thì phải loại trừ phân trang (khuôn `ProductPickerPanel` `.ppp`)
+
+**Tự kiểm trước khi báo xong** (chạy trong `hrm-client`, phải ra rỗng với file vừa sửa):
+```bash
+grep -rlzP '<b-pagination[^>]*size="sm"' pages components --include=*.vue          # nút cỡ nhỏ
+grep -rln 'Trang trước\|Trang sau' pages components --include=*.vue | grep -v components/print/   # phân trang tự dựng (thanh lật trang bản in hợp đồng không tính)
+for f in $(grep -rl '<b-pagination' pages components --include=*.vue); do               # ô chọn thiếu tp-page-size
+  grep -q 'form-control-sm' $f && ! grep -q 'tp-page-size' $f && echo $f; done | grep -v V2BaseDataTable
+```
+
+CSS gốc (sửa ở đây, đừng sửa từng màn): `assets/scss/default.scss` (`.paging`, `.tp-small-text`, `.tp-page-size`) +
+`assets/scss/custom-timesheet.scss` (`.paging` — layout import lồng cả 2 file, sửa thì sửa cả 2) +
+`assets/scss/custom/components/_pagination.scss` (`.pagination-rounded` để rỗng).
 
 ### 3b-7. Popup có bảng: rộng theo SỐ CỘT, đừng để mặc định 720px
 

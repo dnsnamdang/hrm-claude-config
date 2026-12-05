@@ -26,6 +26,18 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - ERP gop_db: PNH loại 11 arrived_qty cộng dồn `3185475034`.
 - CHƯA lên gop_db: redmine-0312, product-import-type11-hold (HRM), pxk-create-ui-sync-erp, kiem-kho-chan-xuat-nhap.
 
+## #12480 Đồng bộ màu trạng thái theo quy chuẩn chung (TOÀN HỆ THỐNG) — ĐANG LÀM (2026-12-05, @khoipv)
+- Plan: `.plans/gop-db/12480-mau-trang-thai/plan.md`. Gốc V2BaseBadge/tpl-status đã về 9 mã chuẩn; BE xong (~100 file); ĐÃ PUSH develop: api `08a76ab21` (BE xong), client `3af25f868` (FE một phần); đợt 2 (4 lô FE còn lại) ĐÃ PUSH: api `7c92520bc`, client `bb727e5a8`. Còn chờ user chốt vài nhóm màu (xem plan) + kiểm trình duyệt.
+
+## #12477 Đồng bộ thứ tự nút toàn hệ thống — ĐÃ PUSH develop `3af25f868`, chưa kiểm trình duyệt (2026-12-05, @khoipv)
+- Plan: `.plans/gop-db/12477-dong-bo-thu-tu-nut/plan.md`. V2Footer thêm slot danger-actions/reset-actions; ~160 file xếp lại; skill button-convention mục 5. Cả 4 màn từng chốt ngoại lệ (phiếu thu/chi, #12028, #12039) đã áp chuẩn mới theo user 05/12.
+
+## #12465 [ERP => HRM] UI tìm kiếm popup theo popup Chọn khách hàng — ĐÃ PUSH develop `3af25f868`, chưa kiểm trình duyệt (2026-12-05, @khoipv)
+- Plan: `.plans/gop-db/12465-ui-tim-kiem-popup/plan.md`. Component mới `V2BasePickerFilter` (khuôn popup Chọn khách hàng) áp cho 142 popup tìm/chọn + popup drill báo cáo + popup giao diện cũ toàn hệ thống (2 lượt); skill modal-popup 4c; bỏ ý 2 (nút tròn) theo user. Chờ quyết `hideSearch` cho ô chọn.
+
+## #12462 [ERP => HRM] Đồng bộ phân trang + cỡ ô Số dòng/trang theo màn Phiếu thu (TOÀN HỆ THỐNG) — ĐÃ PUSH develop `3af25f868`, chưa kiểm trình duyệt (2026-12-05, @khoipv)
+- Plan: `.plans/gop-db/12462-dong-bo-phan-trang/plan.md`. Lượt 2: xoá khối `.paging` chép lại ở 136 màn cũ (assign/human/payroll/timesheet/components/modals). Sửa gốc: `.paging` (default.scss + custom-timesheet.scss), bỏ `.pagination-rounded`, V2BasePagination = markup V2BaseDataTable, class toàn cục `tp-page-size`/`tp-small-text`; 27 file lẻ.
+
 ## #12459 [ERP => HRM] Đồng bộ màu chữ bảng theo màn Dự án TKT (TOÀN HỆ THỐNG) — CODE XONG, chưa kiểm trình duyệt, chưa commit (2026-12-04, @khoipv)
 - Plan: `.plans/gop-db/12459-dong-bo-mau-chu-bang/plan.md`. Sửa chung (user đồng ý): td V2BaseDataTable + `.field-line` = `#323a46`, `.v2-hint` toàn cục; 47 file bỏ chữ đậm/`text-muted` trong ô; skill list-page mục 3b-2a.
 

@@ -181,33 +181,41 @@ Hai hành động giống nhau ở 2 màn khác nhau PHẢI dùng **cùng một 
 
 ## 5. Thứ tự hiển thị button
 
-### Trong modal footer (trái → phải)
+> **#12477 (05/12/2026) — 1 thứ tự chuẩn cho MỌI nhóm nút**: footer form, thanh nút màn chi tiết,
+> footer popup, toolbar danh sách. Trong cùng 1 hạng giữ thứ tự nghiệp vụ.
 
-| Vị trí | Nhóm | Ví dụ |
-|--------|------|-------|
-| 0 | Lưu nháp (secondary) — nếu có, **luôn đứng đầu tiên** | Lưu nháp |
-| 1 | Action chính (primary) | Lưu, Xác nhận, Duyệt |
-| 2 | Action phụ (secondary) | Lưu & Tiếp tục, Xuất file |
-| 3 | Nguy hiểm (danger) | Xoá, Từ chối |
-| 4 | Reset / Phụ trợ (tertiary) | Nhập lại, Làm mới |
-| 5 | Thoát / Huỷ (tertiary) | Đóng — **luôn cuối cùng** |
+| Hạng | Nhóm | Ví dụ |
+|------|------|-------|
+| 0 | Lưu nháp (secondary) — nếu có, **luôn đứng đầu**. Nút "Lưu" secondary đi kèm "Lưu và gửi/duyệt" chính là lưu nháp | Lưu nháp |
+| 1 | Action chính (primary) | Lưu, Lưu và gửi duyệt, Xác nhận, Duyệt, Gửi duyệt, Sửa, Tạo mới |
+| 2 | Action phụ (secondary / light) | Lưu & Tiếp tục, In, Xuất file, Import, Lịch sử |
+| 3 | Nguy hiểm (`status="danger"`) | Xoá, Từ chối, Không duyệt, Hủy phiếu, Hủy duyệt |
+| 4 | Reset / Phụ trợ (tertiary) | Làm mới, Nhập lại |
+| 5 | Thoát (tertiary) | Đóng, Hủy (đóng popup), Quay lại — **luôn cuối cùng** |
 
-### Trong toolbar danh sách (trái → phải)
+- Popup kiểu cũ "Hủy | Lưu" là SAI → "Lưu | Hủy".
+- Toolbar danh sách: Tạo mới (1) → Import / Xuất Excel / Cấu hình cột (2) → Quay lại / Xem log (5).
+  Nút bật bộ lọc / Tìm kiếm thuộc hàng lọc, không tính vào thứ tự này.
 
-| Vị trí | Nhóm | Ví dụ |
-|--------|------|-------|
-| 1 | Action chính (primary) | Thêm mới |
-| 2 | Action phụ (secondary) | Import, Xuất Excel, Cấu hình cột |
-| 3 | Phụ trợ (light/tertiary) | Quay lại, Xem log |
+### Màn dùng `V2Footer` — đặt nút riêng vào ĐÚNG slot
 
-### Trong form page (nhóm nút trên cùng hoặc dưới cùng)
+V2Footer xếp: Lưu nháp → nút chính có sẵn → **`#custom-actions`** → Lưu và tiếp tục / Lịch sử có sẵn →
+**`#danger-actions`** → Không duyệt / Xóa / Hủy có sẵn → **`#reset-actions`** → Quay lại.
 
-| Vị trí | Nhóm | Ví dụ |
-|--------|------|-------|
-| 0 | Lưu nháp (secondary) — nếu có, **luôn đứng đầu tiên** | Lưu nháp |
-| 1 | Action chính (primary) | Lưu, Gửi duyệt, In |
-| 2 | Action phụ (secondary) | Xuất file, Preview |
-| 3 | Quay lại (light/tertiary) | Quay lại danh sách |
+```vue
+<V2Footer :menu="menu" ...>
+    <template #custom-actions><!-- CHỈ nút hạng 0/1/2: Duyệt, Gửi duyệt, In, Xuất Excel --></template>
+    <template #danger-actions><!-- Từ chối, Xóa, Hủy phiếu --></template>
+    <template #reset-actions><!-- Làm mới (hiếm) --></template>
+</V2Footer>
+```
+**CẤM** để nút `status="danger"` trong `#custom-actions` (sẽ đứng trước Lịch sử / Lưu và tiếp tục).
+
+### Tự kiểm
+
+Script kiểm kê (xếp hạng từng nút, báo nhóm nút anh em lệch thứ tự + slot custom-actions chứa nút nguy hiểm):
+`python -X utf8 btn_order.py --list` chạy trong hrm-client — bản lưu trong `.plans/gop-db/12477-dong-bo-thu-tu-nut/btn_order.py`.
+Có báo động giả (nút trong `v-for`, nút bật bộ lọc, 2 cụm trái/phải có chủ đích) — đọc rồi bỏ qua.
 
 ### Trong table (action column)
 
@@ -443,7 +451,7 @@ Khuôn panel Nhiệm vụ v2 (`components/assign/task/panel/`) — KHÔNG tự d
 - [ ] Variant đúng theo nhóm hành động
 - [ ] Không dùng `type="primary"` — dùng prop `primary`
 - [ ] Không dùng `light` trong modal footer
-- [ ] Thứ tự button: action chính → phụ → danger → reset → thoát (cuối cùng)
+- [ ] Thứ tự button: Lưu nháp → action chính → phụ → danger → reset → thoát (cuối cùng) — mục 5; màn V2Footer: nút danger vào `#danger-actions`, không để trong `#custom-actions`
 - [ ] Icon phản ánh đúng ngữ nghĩa hành động
 - [ ] Nút cùng variant đứng cạnh nhau đã phân biệt màu bằng `status` (mục 2b); nhóm nút CÙNG bản chất (3 nút Xuất) phải CÙNG màu
 - [ ] Chữ trên nút đúng bảng text chuẩn mục 4 (dấu kiểu mới: Xóa/Hủy/Khóa; nêu rõ đối tượng: Import Excel)

@@ -578,6 +578,21 @@ grep -rn "add-on-row-click\|addOnRowClick" pages/ components/ | grep -v "<compon
 
 ## 4c. Popup có BỘ LỌC — dùng `V2BaseSmartFilterPanel in-modal`, KHÔNG tự dựng lưới ô lọc (chốt 2026-09-28)
 
+> **Cập nhật 05/12/2026 (#12465, user chốt "tất cả các màn"):** popup **TÌM / CHỌN bản ghi** có hàng ô lọc phẳng
+> (chọn hợp đồng, phiếu nguồn, nhà cung cấp, khách hàng, kế hoạch…) dùng **`components/V2BasePickerFilter.vue`** —
+> khuôn popup **"Chọn khách hàng"** (`components/modals/ChooseErpCustomerModal.vue`): nhãn NỔI trên viền, ô cao 32px
+> có ×, nút Tìm kiếm + Làm mới cùng hàng cùng trục, 4 cột / hàng:
+>
+> ```vue
+> <V2BasePickerFilter :fields="filterFields" :model="$data" @search="search" @reset="resetSearch" />
+> <!-- ô lọc nằm trong object: :model="filters"; việc phụ (debounce, nạp ô con): @change="(key, value) => …" -->
+> ```
+> `filterFields` cùng định dạng field của `V2BaseSmartFilterPanel` (`text` / `number` / `select` / `date` /
+> `date-range` + `rangeKeys`). Ô chọn / ô ngày đổi là tìm luôn, ô chữ chờ Enter. Mẫu: `bill-income-requests/components/
+> SupplierSearchModal.vue`, `ContractSearchModal.vue`. Popup ĐÃ dùng `V2BaseSmartFilterPanel in-modal` (nhiều ô, có "Tìm
+> kiếm nâng cao" / "Cài đặt bộ lọc" — khuôn dưới đây) giữ nguyên. 🚫 Cả 2 khuôn đều CẤM `V2BaseLabel` nằm trên +
+> `V2BaseInput` kiểu cũ, cấm tự chế nút × (`.picker-text-field`).
+
 Khuôn gốc: bộ lọc popup **"Thêm hàng hoá"** màn Báo giá
 (`pages/assign/quotations/components/QuotationProductSearchModal.vue` :33-110 — dùng chung BOM + Báo giá).
 Các popup đã bám đúng: `customer-care/services/components/ProductSearchModal.vue`,
@@ -634,7 +649,8 @@ là **đúng component bộ lọc của màn danh sách**, chỉ thêm `in-modal
   nhất `flex: 1; min-height: 0; overflow: auto`) chứa `<table class="table table-bordered table-hover
   table-sm mb-0">` — `thead` sticky, `td` `padding: 3px 6px; font-size: 12px`, cột chữ dài
   `.cell-clamp` + `:title`, dòng đang tải/trống màu xám `#6b7280` (KHÔNG `.text-muted` — ra đỏ);
-  dưới bảng là `V2BasePagination` (`:page-size-options="[20, 50, 100]"`, dòng "Hiển thị x–y / N"). Riêng **popup CHỌN bản ghi**
+  dưới bảng là `V2BasePagination` (`:page-size-options="[20, 50, 100]"`, dòng "Hiển thị x–y / N"; kiểu hiển thị theo
+  chuẩn chung `list-page` 3b-6 — y hệt phân trang màn Phiếu thu, không đè style). Riêng **popup CHỌN bản ghi**
   dùng `[10, 20, 50, 100]`, mặc định 10 — xem mục 4b.
   Badge trạng thái trong ô vẫn là `V2BaseBadge`, ô badge `text-nowrap`.
 - **Footer popup chỉ xem**: KHÔNG truyền slot `#footer` → `V2BaseModal` tự render đúng nút chuẩn
@@ -660,10 +676,13 @@ khi đó là `V2BaseSelect`, dropdown bị modal cắt/che (mục 2).
 - [ ] Mọi select trong modal dùng `V2BaseSelectInModal`, KHÔNG dùng `V2BaseSelect`
 - [ ] **Popup Xem bản ghi đã tồn tại: có khối "Lịch sử" (`SystemInfoSection`) ở CUỐI body**, `v-if="isShow && id"`, thu gọn sẵn, lazy load (mục 3c-a)
 - [ ] **Đáy body KHÔNG có dòng `Người tạo / Ngày tạo`** — `V2BaseMetaInfo` chỉ được dùng `variant="chip"` ở header (mục 3c-b)
+- [ ] **Popup có bảng nhiều trang → phân trang ĐÚNG chuẩn chung** (skill `list-page` mục 3b-6, mẫu màn Phiếu thu, #12462):
+  `V2BasePagination` (hoặc slot `#pagination` của `V2BaseReportModal`). KHÔNG `size="sm"`, KHÔNG nút tròn, KHÔNG
+  "Trang trước / Trang sau" tự dựng, KHÔNG đè cỡ chữ `.page-link` / ô Số dòng/trang (popup ép chữ 13px phải loại trừ phân trang)
 
 **Nếu popup có bộ lọc — thêm (xem mục 4c):**
 
-- [ ] Bộ lọc là `V2BaseSmartFilterPanel` có `in-modal` + `floating` + `table="<khoá riêng>"` — KHÔNG tự dựng lưới `V2BaseLabel` + select rời
+- [ ] Popup TÌM / CHỌN bản ghi: hàng lọc là `V2BasePickerFilter` (khuôn popup Chọn khách hàng, #12465); popup nhiều ô cần "Tìm kiếm nâng cao" thì `V2BaseSmartFilterPanel` có `in-modal` + `floating` + `table="<khoá riêng>"` — KHÔNG tự dựng lưới `V2BaseLabel` + ô rời
 - [ ] CÓ ô tìm nhanh (thiếu thì thêm `keyword` ở BE), nâng cao thu gọn sẵn
 - [ ] Bảng gọn `table-bordered table-sm` trong khung cuộn + `V2BasePagination` — KHÔNG `V2BaseDataTable`; khung 98vh (mục 4)
 - [ ] Nút Đóng để `V2BaseModal` tự render (`fas fa-arrow-left`), không tự khai icon khác

@@ -155,6 +155,8 @@ Popup lọc / phân trang ở BE (gọi API mỗi lần) → BE tự nhận cùn
 | Ô lọc danh mục có khoá (thương hiệu, hãng SX, nhóm hàng, kho…) | BE `filter-options` trả danh mục RIÊNG của báo cáo qua `LockedCatalogOptions::activeOrUsed` (đang hoạt động + đã khoá mà báo cáo còn bản ghi dùng tới) kèm `is_locked`; FE giữ `is_locked` khi map options + `keepLockedOptions: true`. Không dùng endpoint danh mục dùng chung (chỉ có mục đang hoạt động). Ô chọn 1 có công tắc 🔒 trên nhãn, ô chọn nhiều luôn hiện mục khoá kèm 🔒 — chi tiết `erp-to-hrm-screen` checklist A |
 | Bề rộng ô lọc | Để mặc định của panel (`col-md-3`, 4 ô / hàng) — KHÔNG trộn `col: 2` / `col: 3` (ra hàng "cái dài cái ngắn") |
 | Cỡ trang | Theo mẫu: 20, chọn `[10, 20, 50, 100]`, đếm theo nhóm cấp 0 (`item-label` = tên cấp 0) |
+| Ô tìm / ô lọc của popup drill (slot `#filters` của `V2BaseReportModal`) | **`V2BasePickerFilter`** — khuôn popup "Chọn khách hàng" (user chốt 05/12/2026 #12465, bỏ khuôn `.report-drill-filters` + `V2BaseInput` + nút × tự chế #12350). Lọc tại chỗ: `:search-on-change="false"` + `@change` → hàm lọc (gõ/chọn là lọc ngay như cũ), `@search` cùng hàm, `@reset` xoá ô rồi lọc lại; dòng đếm "x / y …" đặt trong slot `#actions`. Tham số In/Excel (`q`, `f_*`) giữ nguyên. Xem skill `modal-popup` mục 4c |
+| Kiểu thanh phân trang (bảng chính + popup drill) | **Một kiểu duy nhất = phân trang màn Phiếu thu** (`V2BaseDataTable`, user chốt 05/12/2026 #12462) — chuẩn + lệnh tự kiểm ở skill `list-page` mục 3b-6. Dùng `V2BasePagination` / `ReportListPagination`; popup drill đặt qua slot `#pagination` của `V2BaseReportModal`. Báo cáo cũ có `ReportPagination.vue` riêng / tự chép khối DataTable: ô Số dòng/trang PHẢI có `tp-page-size`. KHÔNG `size="sm"`, KHÔNG nút tròn, KHÔNG đè `.page-link` / `.pagination-page-size-select` |
 | Màn cũ có biểu đồ | Khuôn không có biểu đồ. Bỏ hay giữ là câu hỏi NGHIỆP VỤ cho user; giữ thì đặt giữa `.rsum` và bảng |
 
 ## 6. Kiểm (Playwright, đo DOM)
@@ -166,6 +168,7 @@ Popup lọc / phân trang ở BE (gọi API mỗi lần) → BE tự nhận cùn
 - Ở 1366px: ô `.rsum-blk__item` không xuống dòng nhãn, có 2 thanh cuộn khi bảng tràn.
 - Ở 1366px: MỌI `th` chỉ 1 dòng chữ (đếm `top` khác nhau của `Range.getClientRects()` trên text node = 1); ô chọn cấp cao 26px, chữ không tràn đáy, cùng hàng với nhãn — helper e2e `e2e/utils/levelSelect.ts`.
 - In / Excel theo đúng bộ lọc đang hiển thị. Test cả tài khoản CÓ quyền và KHÔNG quyền.
+- Phân trang (bảng chính + popup drill) đo như màn Phiếu thu: nút `.page-link` cao 34px chữ 12.8px góc vuông; ô Số dòng/trang cao 30px chữ 12px (list-page 3b-6).
 - In (mục 4b): bỏ 2 cột → request có `cols` đúng, bản xem trước đúng bộ `th` còn lại; đổi bản in → danh sách cột đổi; bỏ hết →
   báo đỏ, không request `print-list-data`; In danh sách popup → danh sách cột = `thead` popup, popup drill vẫn mở sau khi in.
 
