@@ -2919,6 +2919,7 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
   ngữ cảnh file bàn giao khác màn hình. Không migration, không quyền mới.
 
 - khai-quy-che-cau-hinh → @namdangit → .plans/gop-db/khai-quy-che-cau-hinh/plan.md
+  05/12/2026 (@nguyentrancu97): Task #20 lịch sử bậc thang thưởng quý hiện chuỗi đọc được — ✓push hrm-api develop `28cd4260f`; bỏ bắt buộc bậc thang đã trên develop từ 04/12. CHƯA lên gop_db, chưa verify UI.
   **#24 Giới hạn bề rộng cột bảng "Lịch sử thay đổi" — ✅ XONG + ĐÃ COMMIT/PUSH gop_db** (03/10/2026):
   Cột "Nội dung thay đổi" không khai width + table-layout auto + mọi ô nowrap → nở theo nội dung, đẩy bảng tràn ngang.
   Fix CSS scoped trong `.history` (không đụng bảng hoa hồng cùng `.grid`): `table-layout: fixed` + khai width 4 cột

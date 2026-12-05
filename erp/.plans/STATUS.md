@@ -2,6 +2,10 @@
 
 ## Đang làm
 
+- [Kiểm kê EG.KKK-01216: xuất kiểm kê báo "Tồn kế toán không đủ" (7 vs 9)](kiem-ke-1216-ton-ke-toan-khong-du/plan.md) — @nguyentrancu97 2026-12-05. KHÔNG phải bug: PNK-11608/11878 bị từ chối (trùng) chưa xuất lại → tồn vật lý ảo. Chờ user gửi lỗi chính xác "xuất lại bị chặn bởi kiểm kê".
+- [Đề nghị thanh toán: các bước duyệt max = số đề nghị chi](dntt-duyet-max-bang-so-de-nghi/plan.md) — @nguyentrancu97 2026-12-05. ✓push develop_02 `95b58f8df5` + gop_db `bf6ca9c419`. Chờ deploy, thử phiếu 5252.
+- [BC thực hiện KH bán hàng: HĐ chỉ có dịch vụ đi kèm không được tính](bc-thkh-ban-hang-hd-chi-dich-vu/plan.md) — @nguyentrancu97 2026-12-05. Helper `FirmContractRevenueLines`, 42 chỗ/12 file. ✓push develop_02 `55ee77ea58` + gop_db `1a25d53ee3`. Chờ deploy, kiểm BC NV Lâm T11.
+- [PKT 12463: dòng Thu Hương hạch toán sang TPE + ô "Phòng ban NV" trên phiếu kế toán](pkt-12463-thu-huong-sai-cong-ty/plan.md) — @nguyentrancu97 2026-12-05. Data prod đã sửa. Code ✓push develop_02 `2ab3e1e601` + gop_db `2952467ada`. Chờ deploy + migrate; kế toán HP lập KCCPPT 30/06 cho Thu Hương.
 - [Phiếu kiểm kê EG.KKK-01233: màn lập phiếu xuất kiểm kê không load (thiếu index cây kiểm kê)](kiem-ke-1233-xuat-khong-load/plan.md) — @nguyentrancu97 2026-12-04. Migration 5 index ✓push develop_02 `cbc6d2fbe2` + gop_db `30ea254725`. Local 25,7s → 1,3s. Chờ deploy + `migrate` prod, mở lại màn 1233.
 - [Popup chọn Invoice (Tổng hợp chi phí NK) chỉ hiện invoice lập được phiếu](popup-invoice-tong-hop-chi-phi-nk/plan.md) — @nguyentrancu97 2026-12-04. ✓push develop_02 `d1cd862ac4` + gop_db `283b73e1db`. Chờ deploy prod.
 - [UNC: cho phép dòng duyệt chi = 0, tổng > 0 (ĐNTT 5945)](unc-dong-duyet-chi-0/plan.md) — @nguyentrancu97 2026-12-04. ✓push develop_02 `834515673b` + gop_db `1303099de6`. Chờ deploy prod để kế toán lập UNC 5945.

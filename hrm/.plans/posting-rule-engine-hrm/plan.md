@@ -345,3 +345,585 @@ Vừa hoàn thành: đợt 1 + test trình duyệt + sửa 5 lỗi UI + đợt 1
 Bước tiếp theo: chạy lại tuần tự các test Posting* + regression; user chọn merge/PR; deploy theo mục Triển khai (migrate, catalog-sync + cấp `.manage`/`.toggle`, `posting:seed-config all`, để Tắt 1–2 tuần theo dõi Nhật ký đối chiếu).
 Blocked: —
 Ghi chú: DB local namdangit (emp 13) vẫn đang tạm `company_role`=1 (chưa trả về 2); tiến trình Chromium cũ từ 20/11 treo Playwright MCP.
+
+---
+
+# Đợt 2 — Mở rộng engine cho các loại PXH còn lại, bốc xếp, nhập cha, xuất bán hàng mượn
+
+> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development hoặc superpowers:executing-plans, thực hiện từng task theo thứ tự. Các bước dùng checkbox `- [ ]`.
+
+**Goal:** Đưa 11 loại chứng từ còn lại trong spec §5 vào Posting Rule Engine:
+- PXH loại 4, 17, 3, 19, 9/10, 18, 12, 99
+- bốc xếp
+- nhập cha tự động
+- xuất bán hàng mượn
+
+Mỗi loại cần:
+- có provider biến
+- có cấu hình mẫu cho ra bút toán y hệt luồng cũ
+- cắm `PostingRuntime::choose` để chạy được Tắt (shadow) và Bật
+- đăng lại được khi bị chặn
+
+Đích: shadow trên dữ liệu prod khớp 100% phiếu thật. Riêng các chênh lệch được chấp nhận phải liệt kê tường minh (mục "Chênh lệch chấp nhận").
+
+**Architecture:**
+- Giữ nguyên khung đợt 1: provider + resolver + engine + runtime + comparer.
+- Luồng cũ chỉ refactor để TÁCH hàm "build" thuần (không ghi DB). Hàm build được dùng chung cho legacy và provider, và được khoá bằng regression test trước khi tách.
+- Engine thay đổi đúng 3 điểm, ghi ở mục "Thay đổi engine": E1 TK động theo dòng lặp, E2 độ chính xác theo loại chứng từ, E3 legacy rỗng.
+- Mỗi loại chứng từ có hook và khoá idempotent riêng:
+  - bốc xếp: dòng `contractable_type = CONTRACTABLE_WAREHOUSE_EXPORT`
+  - PXH chính: `hasMainEntries`
+  - nhập cha: invoiceable `PRODUCT_IMPORT`
+  - bán mượn: invoiceable `BORROW_SELL`
+
+**Tech Stack:** giống đợt 1 (Laravel 8 / PHP 7.4, `symfony/expression-language`, Nuxt 2).
+
+**Spec:** `design.md` §5 (phạm vi đợt 2) và §10b (bốc xếp/nhập cha/xuất bán là loại chứng từ riêng; TK động 18/19/9/10 đi qua DynamicAccountResolver).
+
+## Đợt 2 — Global Constraints
+
+- **Engine Tắt = byte-identical.** Mọi loại phiếu ghi `account_details` y hệt trước đợt 2, gồm số tiền (kể cả phần thập phân), ref, group, contractable và meta.
+  - Mỗi lần refactor đều phải xanh `ProductExportPostingRegressionTest`, các test `PxkPhase2*`/`PxkPhase3*`, và `BorrowSellPosting*Test`.
+  - Regression mới viết TRƯỚC khi tách hàm (Task 1).
+- **phpunit:**
+  - Không chạy 2 process song song (DB thật, non-transactional).
+  - Chỉ chạy đường dẫn test cụ thể, đặt trong nháy, ví dụ `vendor/bin/phpunit 'Modules/Finance/Tests/Feature/Posting/Type4ShadowTest.php'`.
+  - KHÔNG BAO GIỜ chạy cả suite.
+- **DB:**
+  - Chỉ dùng DB local `erp_hrm_check`.
+  - Prod `hrm_erp_gop` chỉ được đọc qua script shadow read-only (Task 10): `SET SESSION TRANSACTION READ ONLY`, guard `beforeExecuting` chặn mọi câu không phải SELECT, rollback từng phiếu.
+  - Không lấy mật khẩu từ Sequel Ace/Keychain.
+- **Git:**
+  - `git add` chỉ đường dẫn cụ thể.
+  - KHÔNG BAO GIỜ commit `hrm-api/Modules/MasterData/Http/Requests/ScheduleRegulationVersionRequest.php` và `hrm-client/components/regulation-config/RegulationConfigScreen.vue`.
+  - Trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+  - KHÔNG push.
+- **Migration:** chỉ thêm migration MỚI (module Finance). Không sửa `2026_12_05_000001_create_posting_rule_tables.php`.
+- **Nơi đặt file:** file tạm và script shadow đặt ở scratchpad của session, KHÔNG để ở `ERP-HRM/` hay trong repo code.
+- **Không viết lại công thức nghiệp vụ trong provider.** Provider chỉ gọi các hàm build tách ra từ luồng cũ, nên số liệu là một nguồn duy nhất.
+- **Cấu hình mẫu mặc định Tắt:**
+  - `posting:seed-config` không đổi `engine_enabled`.
+  - `--force` vẫn giữ trạng thái Bật/Tắt như đợt 1.
+
+## Đợt 2 — Thay đổi engine (chỉ những gì bắt buộc)
+
+| Mã | Thay đổi | Vì sao không tránh được |
+|---|---|---|
+| **E1** | TK động theo dòng lặp: `account = '@item.<field>'`. Engine đọc `$item['vars'][field]` như **số hiệu TK** và phải tồn tại trong `accounts`; nếu không có thì `loi_engine` (Bật → blocked `tk_khong_ton_tai:`). Chỉ hợp lệ trong nhóm có `loop_source`. Sửa ở `PostingEngine::resolveAccountIdentifyNumber` (:439) — nhận thêm `$item`. Validate lưu ở `PostingRuleController` (:376-377): `@item.*` chỉ cho nhóm lặp và `field` phải thuộc `itemFields` của collection; `@KEY` giữ như cũ. | Loại 19/9/10: Có `acc->account_has` **theo từng dòng kho kế toán** (`ProductExportPostingService.php:508-516`, `:533-541`). `DynamicAccountResolver::resolve($key, $record)` chỉ theo phiếu, không theo dòng. |
+| **E2** | Độ chính xác theo loại chứng từ: migration MỚI thêm `posting_doc_types.value_precision` (tinyint, default 0). `PostingEngine::buildLine` (:332) đổi `round((float)$value)` → `round((float)$value, $precision)`. Precision đọc 1 lần/generate. Dòng `== 0` sau làm tròn vẫn bị bỏ. | Loại 3/4/9/10/17/18/19, bốc xếp, bán mượn: luồng cũ KHÔNG round. Số được lưu decimal(16,2) qua `saveAccountDetail`. Nếu engine round về đồng theo từng dòng (vd loại 4: Nợ 3311 = round(giamua+vat) so với Có 156 round(giamua) + Có 33311 round(vat)) thì lệch ±1đ/sản phẩm, cộng dồn qua N sản phẩm vượt dung sai `isBalanced` ±1đ → Bật sẽ blocked `lech_no_co` hàng loạt, và Tắt sẽ ghi giá trị khác legacy. Loại 21/20 giữ 0 → byte-identical đợt 1. |
+| **E3** | Legacy rỗng: (a) `PostingRuntime::choose` — nếu `$legacy` rỗng VÀ engine sinh rỗng thì trả `log = null` ở cả Tắt và Bật (không spam shadow); legacy rỗng mà engine có dòng → log diff như thường. (b) Hook `postAccounting` (:102) gọi `choose` TRƯỚC `if (empty($accounts)) return`. Cũng làm như vậy cho hook bốc xếp, nhập cha và bán mượn. | Loại 12/99 (`:556-557`) luồng cũ trả `[true, [], '']`. Spec muốn cấu hình được bút toán cho các loại này, nên engine phải được gọi khi legacy rỗng. Hành vi khi Tắt không đổi: legacy rỗng → không ghi gì. |
+
+Không đổi gì thêm ở engine. Các chỗ sau đã đủ, không cần sửa:
+- `cost_debt_id`/`work_id` đưa vào bằng túi đối tượng `@<key>`, vì `objectValues` merge mọi key vào dòng.
+- TK động theo phiếu (`account_debt`, `account_has`, `delivery.account`) dùng resolver hiện có.
+- Một mã cho nhiều nhánh dùng `attributes()` + điều kiện nhóm (`cond_expr`) hiện có.
+
+## Đợt 2 — Review Focus
+
+1. **Byte-identical khi Tắt cho mọi loại đã refactor (17, bán mượn) và mọi hook mới.** Test ghim:
+   - `ProductExportPostingRegressionTest::test_type17_tat_byte_identical_snapshot` (Task 1, chạy lại ở Task 6)
+   - `BorrowSellPostingRegressionTest::test_firm_hrm_wr_tat_byte_identical_snapshot` (Task 1, chạy lại ở Task 7)
+2. **E2 — precision 2 giữ cân Nợ/Có và khớp phần thập phân legacy; precision 0 không đổi đợt 1.** Test ghim:
+   - `PostingEnginePrecisionTest::test_precision_2_keeps_cents_and_balance_type4_multi_product`
+   - `PostingEnginePrecisionTest::test_precision_0_default_unchanged_type21` (Task 2)
+3. **E1 — `@item.<field>` chỉ hợp lệ trong nhóm lặp, TK không tồn tại → blocked chứ không ghi.** Test ghim:
+   - `PostingEngineItemAccountTest::test_item_account_resolves_per_row`
+   - `test_item_account_missing_blocks_when_enabled`
+   - `PostingRuleApiTest::test_save_rejects_item_account_outside_loop` (Task 2)
+4. **Idempotency theo từng loại chứng từ không giẫm nhau.** Bốc xếp và PXH chính cùng invoiceable PRODUCT_EXPORT nhưng khoá khác nhau; đăng lại bốc xếp không xoá/ghi đè cụm chính và ngược lại. Test ghim: `ArrangeDeliveryShadowTest::test_repost_boc_xep_khong_dung_cum_chinh_va_nguoc_lai` (Task 5).
+5. **E3 — 12/99 không sinh shadow log khi cấu hình rỗng, và loại 21/20 có phiếu 0đ không đổi hành vi.** Test ghim:
+   - `Type12And99ShadowTest::test_empty_config_no_log_no_entries`
+   - `test_enabled_with_config_posts_when_legacy_empty` (Task 8)
+
+## Đợt 2 — Bảng quyết định theo loại chứng từ
+
+Mỗi loại có đủ các mục: mã chứng từ, nguồn số liệu (tái dùng), biến/collection/TK động, bút toán legacy cần tái tạo, khoá idempotent, chỗ hook, và cách đăng lại.
+
+### PXH loại 4 — Xuất trả NCC
+- **Mã:** `product_export.xuat_tra_ncc`.
+- **Precision:** 2.
+- **Nguồn:** inline `:467-482`. Tách thành `public function returnSupplierLines(ProductExport $pxh): array` → `[['product_id','giamua','vat','vat_percent'], ...]` (giữ nguyên `(float)`, không round). Legacy gọi lại hàm này.
+- **Biến:** `TIEN_HANG` = Σgiamua; `THUE` = Σvat.
+- **Collection** `products`: vars `{product_id, giamua, vat}`, object `{product_id}`.
+- **Đối tượng:** `ncc` → `{supplier_id}` của YCNH nguồn (`resolveReturnSourceImportRequest`, 1 nhà cung cấp/phiếu).
+- **Cấu hình mẫu:** 1 nhóm lặp `products`, mỗi sản phẩm 1 group như legacy:
+  - Nợ 3311 `{item.giamua}+{item.vat}` obj `@ncc`
+  - Có 156 `{item.giamua}` obj `@item`
+  - Có 33311 `{item.vat}` không đối tượng. Dòng 0 bị bỏ, khớp `if ($p->vat_percent)`.
+- **Hook:** `postAccounting` (đã có); thêm `4 => 'product_export.xuat_tra_ncc'` vào `DOC_CODE_BY_TYPE` (:62-65). Meta contractable = HĐ mua (:841) giữ nguyên, vì engine không đụng meta.
+- **Đăng lại:** reposter PXH hiện có (map tự sinh từ `DOC_CODE_BY_TYPE`, `PostingRepostService.php:82-85`). Gate HOAN_TAT; 12/13 → hạch toán tay.
+
+### PXH loại 3 — Xuất mượn
+- **Mã:** `product_export.xuat_muon`.
+- **Precision:** 2.
+- **Nguồn:** `:487-493`. Tách `public function borrowExportLines(ProductExport $pxh): array` → `[['product_id','total']]` (total = ep×qty×coef, không round).
+- **Biến:** `TIEN_HANG`.
+- **Collection** `products`: `{product_id, total}`.
+- **Cấu hình mẫu:** nhóm lặp `products`:
+  - Nợ 157 `{item.total}` obj `@item`
+  - Có 1561 `{item.total}` obj `@item`
+- **Hook và đăng lại:** như loại 4.
+
+### PXH loại 18 — Xuất sản xuất
+- **Mã:** `product_export.xuat_san_xuat`.
+- **Precision:** 2.
+- **Nguồn:** `:544-555`. Tổng = Σ ep×qty×coef. Tách `public function productionExportTotal(ProductExport $pxh): float`.
+- **Biến:** `TIEN_HANG`.
+- **Resolver mới:**
+  - `TK_NO_PHIEU` → id TK theo số hiệu `$pxh->account_debt`
+  - `TK_CO_PHIEU` → id TK theo `$pxh->account_has`
+  - Đăng ký trong `FinanceServiceProvider` (:54-58), cạnh provider.
+- **Đối tượng** `chung_tu` → `{cost_debt_id: $pxh->cost_debt_id, work_id: $pxh->work}`. Giá trị `''`/null coi như nhau ở comparer.
+- **Cấu hình mẫu:** 1 nhóm, không lặp:
+  - Nợ `@TK_NO_PHIEU` `{TIEN_HANG}` obj `@chung_tu`
+  - Có `@TK_CO_PHIEU` `{TIEN_HANG}` obj `@chung_tu`
+- **Hook và đăng lại:** như loại 4.
+
+### PXH loại 19 — Xuất thực hiện HĐ; loại 9/10 — Xuất ghép/tách
+- **Mã:**
+  - `product_export.xuat_thuc_hien_hd` (19)
+  - `product_export.xuat_ghep_tach` (9 và 10 dùng CHUNG một mã). Thuộc tính `LOAI_PHIEU` (9 = Ghép, 10 = Tách) để sẵn cho kế toán tách bút toán nếu cần; cấu hình mẫu không dùng.
+  - Đăng ký: `DOC_CODE_BY_TYPE` thêm `19`, `9`, `10`; 9 và 10 trỏ cùng mã.
+- **Precision:** 2.
+- **Nguồn:** `:494-543`. Tách `public function accWarehouseLines(ProductExport $pxh): array` → `[['product_id','account_has','total']]` (total = `export_price×export_qty`, không round, không hệ số — giống legacy).
+- **Biến:** `TIEN_HANG` = Σtotal.
+- **Collection** `acc_rows`: vars `{product_id, account_has, total}`, object `{product_id}`.
+- **Đối tượng:**
+  - `chung_tu` → `{cost_debt_id, work_id}` cho 19
+  - `chung_tu` → `{work_id}` cho 9/10 (legacy 9/10 KHÔNG có cost_debt — `:529-532`)
+- **Cấu hình mẫu**, dạng shared-group: một nhóm `loop_source = acc_rows` có dòng không tham chiếu item, để Nợ tổng chỉ xuất hiện 1 lần — khớp legacy dồn 1 group:
+  - Nợ `@TK_NO_PHIEU` `{TIEN_HANG}` obj `@chung_tu`
+  - Có `@item.account_has` (**E1**) `{item.total}` obj `@item`
+- **Hook và đăng lại:** như loại 4.
+
+### PXH loại 17 — Xuất bán SC-BĐ theo HĐ dịch vụ
+- **Mã:** `product_export.xuat_bd_sc`.
+- **Precision:** 2.
+- **Nguồn:** `getDataProductExportAccountingType17` (:624-818) + `prepareDataType17` (:578-603, private → public).
+- **Refactor:** tách `public function buildType17Data(ProductExport $pxh): array{ok: bool, err: string, values: array, recipients: array, cost_lines: array}` thuần.
+  - `values`: gross, gross_vat, discount, discount_vat, sale_invoice, sale_invoice_vat, percent, các con số HTHT.
+  - `recipients`: từng dòng đã tính sẵn số tiền KHÔNG round như legacy, gồm `kind` (bonus/tndn/commission/risk/…), `account`, `employee_id`, `employee_department_id`, `obj_*`, `amount`.
+  - `cost_lines`: từng sản phẩm, đã round như `costAccounting` :949.
+  - `getDataProductExportAccountingType17` dựng lại bút toán từ `buildType17Data`.
+  - Giữ nguyên các lỗi:
+    - `' Không tìm thấy hạch toán của hợp đồng X\n'`
+    - lỗi `managerLeadId`
+    - quirk `rootDeptId`
+    - dedup trưởng BP
+- **Biến:** `TIEN_HANG`, `THUE_TIEN_HANG`, `CHIET_KHAU`, `THUE_CHIET_KHAU`, `GIAM_TRU_DT`, `THUE_GIAM_TRU_DT`, `TY_LE_XUAT`, `GIA_VON_1561`, cùng các số HTHT cần cho công thức.
+- **Collection:**
+  - `products` (giá vốn) `{product_id, line_total}`
+  - một collection cho mỗi cụm người nhận, mỗi item có `amount` + `rate` (giống loại 21)
+  - `risk_departments` `{obj_key, obj_id, risk_fund_amount}`
+- **Đối tượng:**
+  - `customer` → KH của HĐ DV
+  - `creator_dept` → người lập + phòng HĐ, dùng ở Có 5111. Thêm `work_id` = 15 qua `job_code` của dòng (đã có).
+- **Cấu hình mẫu** tái tạo đúng thứ tự group của legacy:
+  - Doanh thu: Nợ 1311 / Có 5111 (`DOANH_THU` 15) / Có 33311
+  - Chiết khấu: Nợ 5211 (20) / Nợ 33311 / Có 1311
+  - Giảm trừ: Nợ 5213 (16) / Nợ 33311 / Có 1311
+  - Giá vốn Nợ 632 / Có 1561 theo từng sản phẩm. TK Nợ lấy đúng như `costAccounting`.
+  - Các cụm phòng: 5211 / 35241 / 3335 / 6411
+  - Quỹ rủi ro: 6411 / 35241
+  - Mỗi dòng con là 1 group: nhóm lặp per-item.
+- **Hook:** `postAccounting` (sẵn có).
+- **Đăng lại:** như loại 4.
+- **Rủi ro cao nhất của đợt**, vì vậy Task 6 nằm sau khi E1/E2 và các loại đơn giản đã ổn.
+
+### PXH loại 12 — Xuất hàng gửi; loại 99 — Xuất khác
+- **Mã:** `product_export.xuat_hang_gui` (12) và `product_export.xuat_khac` (99).
+- **Precision:** 2.
+- **Provider:** `SimpleExportProvider` dùng chung cho 12/99 (và tái dùng cho 3 nếu muốn). Biến `TIEN_HANG` = Σ ep×qty×coef; collection `products` `{product_id, total}`.
+- **Cấu hình mẫu:** RỖNG (chỉ tạo loại chứng từ, không nhóm). Theo đợt 1, không Bật được khi chưa có nhóm active.
+- **Hook:** `postAccounting` sau E3(b).
+- **Đăng lại:** reposter PXH; `has_main` = `hasMainEntries`.
+- **Không áp dụng cho loại 6/7:** vẫn nằm ngoài `DOC_CODE_BY_TYPE`, nên không gọi `choose`.
+
+### Bốc xếp (cụm phụ của PXH)
+- **Mã:** `product_export.boc_xep`.
+- **Precision:** 2.
+- **Record:** `ProductExport` (phiếu cha). Provider tự tìm delivery bằng đúng truy vấn `:297-299` (`parent_id`, `TYPE_EXPORT`, `first()`).
+- **Nguồn:** tách `public function arrangeDeliveryData(ProductExport $pxh): ?array` từ `:291-374` → `{rent_type, account, total_money, vat, vat_amount, total_cost, cost_debt_id, work_id, supplier_id, executors:[{employee_id, employee_price, work_id}]}`. Trả về `null` khi không có bốc xếp hoặc khi `rent_type` rỗng.
+- **Thuộc tính:** `HINH_THUC` (1 = Công ty tự làm, 2 = Thuê ngoài).
+- **Biến:** `TIEN_BOC_XEP` (total_money), `VAT_PERCENT`, `THUE_BOC_XEP` (vat_amount, không round), `TONG_TIEN` (total_cost).
+- **Collection** `executors` `{employee_id, employee_price}`, object `{employee_id, work_id}`.
+- **Resolver:** `TK_BOC_XEP` → id TK theo `$delivery->account`.
+- **Đối tượng:**
+  - `chi_phi` → `{cost_debt_id, work_id}`
+  - `ncc` → `{supplier_id}`
+- **Cấu hình mẫu:**
+  - Nhóm "Thuê ngoài có VAT", điều kiện `HINH_THUC == 2 && VAT_PERCENT > 0`:
+    - Nợ `@TK_BOC_XEP` `{TIEN_BOC_XEP}` obj `@chi_phi`
+    - Nợ 1331 `{THUE_BOC_XEP}`
+    - Có 3311 `{TONG_TIEN}` obj `@ncc`
+  - Nhóm "Thuê ngoài không VAT", điều kiện `HINH_THUC == 2 && VAT_PERCENT == 0`:
+    - Nợ `@TK_BOC_XEP` `{TIEN_BOC_XEP}` obj `@chi_phi`
+    - Có 3311 `{TIEN_BOC_XEP}` obj `@ncc`
+  - Nhóm "Công ty tự làm", điều kiện `HINH_THUC == 1`, nhóm lặp `executors` dạng shared:
+    - Nợ `@TK_BOC_XEP` `{TIEN_BOC_XEP}` obj `@chi_phi`
+    - Có 33481 `{item.employee_price}` obj `@item`
+- **Hook:** trong `postArrangeDeliveryAccounting`, sau khi dựng `$accounts` và trước khi save.
+  - Gọi `PostingRuntime::choose('product_export.boc_xep', $pxh, $accounts)`.
+  - Group engine cộng offset = `max(group)` hiện có (như legacy `$group + 1`).
+  - Log `invoiceable_type = PRODUCT_EXPORT`; mã chứng từ tách riêng khỏi cụm chính.
+  - Meta contractable = WAREHOUSE_EXPORT giữ nguyên.
+- **Idempotent:** giữ khoá `contractable_type = CONTRACTABLE_WAREHOUSE_EXPORT` (:303-309).
+- **Đăng lại:** reposter riêng `product_export.boc_xep`:
+  - `post` = `postArrangeDeliveryAccounting`
+  - `has_main` = tồn tại dòng WAREHOUSE_EXPORT
+  - `blocker` giống PXH (HOAN_TAT; 12/13 → tay)
+  - `repostable_ids` = PXH HOAN_TAT có delivery với `rent_type`
+
+### Nhập cha tự động (ContractProductImport)
+- **Mã:** `product_import.nhap_cha_tu_dong`.
+- **Precision:** 0, vì legacy đã `round(total)`.
+- **Nguồn:** `:224-279`. Tách `public function parentImportLines(ContractProductImport $imp): array` → `[['product_id','total']]`, đã round và lọc `> 0`.
+- **Biến:** `TONG_NHAP`.
+- **Collection** `products` `{product_id, total}`.
+- **Cấu hình mẫu:** shared-group lặp `products`:
+  - Nợ 155 `{item.total}` obj `@item`
+  - Có 1541 `{TONG_NHAP}`
+- **Hook:** `postParentImportAccounting` trước save. Log `invoiceable_type = PRODUCT_IMPORT`.
+- **Idempotent:** giữ (exists invoiceable PRODUCT_IMPORT).
+- **Đăng lại:** reposter riêng. Gate status `HOAN_TAT` của ContractProductImport; `post` = `postParentImportAccounting`.
+
+### Xuất bán hàng mượn (BorrowSell)
+- **Mã:** `borrow_sell.xuat_ban_hang_muon`, MỘT mã.
+- **Thuộc tính:** `LOAI_HD` (firm / hrm / wr_service), lấy theo `contractable_type`. Các nhóm doanh thu/thưởng có điều kiện theo `LOAI_HD`.
+- **Precision:** 2.
+- **Nguồn:** `BorrowSellPostingService::getDataAccounting` (:125-173), `firmBranch` (:231-282) và `wrServiceBranch` (:314-392).
+  - Tách `public function buildData(BorrowSell $bs): array{ok, err, values, collections}` thuần: prepare + giá vốn + người nhận.
+  - Hai nhánh tái dùng `SupportAccountingTrait::build*Recipients` như provider loại 21.
+  - Giữ `RuntimeException` như cũ.
+  - Giá vốn:
+    - nhánh firm/HRM: Có 157 = round(ep×qty), không hệ số (:294-307)
+    - nhánh WR: Có 1561 = round(ep×qty×coef) (:399-411)
+    - Tách 2 collection `products_157` / `products_1561`.
+- **Hook:** `BorrowSellPostingService::postAccounting` (:73-119), ngay sau `getDataAccounting`.
+  - Gọi `choose` kể cả khi legacy rỗng (E3).
+  - Log `invoiceable_type = INVOICEABLE_BORROW_SELL`.
+  - Blocked → trả ok, không ghi (không throw), để transaction ở `BorrowSellService.php:238-247` không rollback.
+- **Idempotent:** service hiện KHÔNG kiểm tra. Thêm `hasEntries(BorrowSell)` để kiểm tồn tại dòng invoiceable BORROW_SELL; chỉ dùng trong reposter, KHÔNG thêm vào luồng thường, để giữ byte-identical.
+- **Đăng lại:** reposter riêng, gate theo đúng trạng thái mà `BorrowSellService` gọi `postAccounting`. Task 7 bước 1 xác định trạng thái đó và ghi vào test.
+- **Ngoài phạm vi:** `postDeliveryTripAccounting` (:444-509).
+
+### Chênh lệch chấp nhận (ghi vào nhật ký Task 10, không tính là lệch)
+1. **Ref:**
+   - Loại 19/9/10, dòng Nợ: legacy ghi ref là chuỗi `implode(',')`. Khi có > 1 TK, `saveAccountDetail` không tìm thấy và bỏ ref; engine `fillRefs` ghi đủ ref.
+   - Bốc xếp thuê ngoài có VAT, dòng Có 3311: legacy ref `[account, 1311]` (gõ nhầm); engine ghi `1331`.
+   - Comparer bỏ qua `ref`.
+2. **Số group:**
+   - Nhập cha: legacy bắt đầu group 2.
+   - Loại 19/9/10: legacy bắt đầu `group+1`.
+   - Engine đánh số từ 1 (+offset). Comparer bỏ qua `group`.
+3. **Làm tròn:** dung sai ±1đ theo khoá của comparer. Với precision 2 kỳ vọng lệch 0.
+4. **Loại 21/20 trước đợt 2:** không đổi; precision 0.
+
+## Đợt 2 — File Structure
+
+**hrm-api (tạo mới)**
+- `Modules/Finance/Database/Migrations/2026_12_06_000001_add_value_precision_to_posting_doc_types.php` (E2)
+- `Modules/Finance/Services/Posting/Providers/`:
+  - `ReturnSupplierExportProvider.php` (4)
+  - `BorrowExportProvider.php` (3)
+  - `ProductionExportProvider.php` (18)
+  - `AccWarehouseExportProvider.php` (19, 9/10 — 1 class, tham số mã)
+  - `ServiceRepairExportProvider.php` (17)
+  - `SimpleExportProvider.php` (12/99)
+  - `ArrangeDeliveryProvider.php`
+  - `ParentImportProvider.php`
+  - `BorrowSellProvider.php`
+- `Modules/Finance/Services/Posting/Resolvers/`:
+  - `SlipDebitAccountResolver.php` (`TK_NO_PHIEU`)
+  - `SlipCreditAccountResolver.php` (`TK_CO_PHIEU`)
+  - `ArrangeDeliveryAccountResolver.php` (`TK_BOC_XEP`)
+- Test `Modules/Finance/Tests/Feature/Posting/`:
+  - `PostingEnginePrecisionTest.php`
+  - `PostingEngineItemAccountTest.php`
+  - `Type4ShadowTest.php`, `Type3And18ShadowTest.php`, `Type19And9_10ShadowTest.php`, `Type17ShadowTest.php`, `Type12And99ShadowTest.php`
+  - `ArrangeDeliveryShadowTest.php`, `ParentImportShadowTest.php`, `BorrowSellShadowTest.php`
+- `Modules/Finance/Tests/Feature/BorrowSellPostingRegressionTest.php`
+
+**hrm-api (sửa)**
+- `Modules/Assign/Services/ProductExportPostingService.php`: tách hàm build; `DOC_CODE_BY_TYPE`; hook bốc xếp và nhập cha; E3(b)
+- `Modules/Finance/Services/BorrowSell/BorrowSellPostingService.php`: `buildData`, hook, `hasEntries`
+- `Modules/Finance/Services/Posting/PostingEngine.php` (E1, E2) và `PostingRuntime.php` (E3a)
+- `Modules/Finance/Http/Controllers/V1/PostingRuleController.php`: validate `@item.*`; trả danh sách TK động cho FE
+- `Modules/Finance/Services/Posting/PostingRepostService.php`: reposters bốc xếp, nhập cha, bán mượn
+- `Modules/Finance/Console/PostingSeedConfig.php`
+- `Modules/Finance/Providers/FinanceServiceProvider.php`
+- `Modules/Assign/Tests/Feature/ProductExportPostingRegressionTest.php`: thêm snapshot
+
+**hrm-client (sửa)**
+- `components/finance/posting-rules/GroupCard.vue`: ô TK có thêm option động `@KEY` (từ catalog) và `@item.<field>` khi nhóm có lặp
+- `DocTypeList.vue`: đã gom theo `group_name` (:43-49), không sửa; chỉ cần seed đặt `group_name`
+
+## Đợt 2 — Tasks (theo thứ tự rủi ro)
+
+### Task 1: Khoá hành vi legacy bằng snapshot trước khi refactor
+
+**Files:**
+- `Modules/Assign/Tests/Feature/ProductExportPostingRegressionTest.php`
+- `Modules/Finance/Tests/Feature/BorrowSellPostingRegressionTest.php` (mới)
+
+- [x] **Step 1:** Thêm snapshot cho từng loại. Mỗi test dựng fixture trên DB local, gọi luồng cũ, so mảng `account_details` đã chuẩn hoá (number, type, value tới 2 số lẻ, ref, group, mọi id đối tượng, contractable, invoiceable) với snapshot cứng trong test:
+  - `test_type4_tat_byte_identical_snapshot`: 2 sản phẩm, 1 có VAT 10%, giá lẻ để ra phần thập phân
+  - `test_type3_tat_byte_identical_snapshot`
+  - `test_type18_tat_byte_identical_snapshot`
+  - `test_type19_tat_byte_identical_snapshot`: 2 TK `account_has` khác nhau, ref chuỗi
+  - `test_type9_and_10_tat_byte_identical_snapshot`
+  - `test_type17_tat_byte_identical_snapshot`: đủ 3 cụm doanh thu, có cụm phòng + quỹ rủi ro
+  - `test_boc_xep_outsource_vat_snapshot`, `test_boc_xep_outsource_no_vat_snapshot`, `test_boc_xep_company_snapshot`
+  - `test_parent_import_snapshot`
+- [x] **Step 2:** `BorrowSellPostingRegressionTest::test_firm_hrm_wr_tat_byte_identical_snapshot` gồm 3 case theo `contractable_type`.
+- [x] **Step 3:** Chạy tuần tự từng file, kỳ vọng xanh trên code HIỆN TẠI:
+  - `vendor/bin/phpunit 'Modules/Assign/Tests/Feature/ProductExportPostingRegressionTest.php'`
+  - `vendor/bin/phpunit 'Modules/Finance/Tests/Feature/BorrowSellPostingRegressionTest.php'`
+- [x] **Step 4:** Commit (chỉ 2 file test): `test(posting): snapshot legacy đợt 2 trước refactor`.
+
+### Task 2: Engine E1 + E2 (+ validate controller)
+
+**Files:**
+- `PostingEngine.php`, `PostingRuleController.php`
+- migration `2026_12_06_000001_add_value_precision_to_posting_doc_types.php`
+- `PostingDocType` (fillable/cast)
+- test `PostingEnginePrecisionTest.php`, `PostingEngineItemAccountTest.php`, `PostingRuleApiTest.php`
+
+**Interfaces:**
+- `PostingEngine::resolveAccountIdentifyNumber(PostingLine $line, $record, string $docTypeCode, ?array $item = null): ?string`
+- `PostingEngine::buildLine(...)` nhận thêm `int $precision`
+- Migration: `$table->unsignedTinyInteger('value_precision')->default(0)->after('engine_enabled')`
+
+- [x] **Step 1 (test đỏ):**
+  - `PostingEnginePrecisionTest::test_precision_2_keeps_cents_and_balance_type4_multi_product`: provider giả, 3 dòng lẻ, tổng Nợ = Có tới 0.01, giá trị dòng khớp `round(x, 2)`.
+  - `test_precision_0_default_unchanged_type21`: chạy lại cấu hình mẫu 21 → kết quả trùng đợt 1.
+  - `test_zero_after_rounding_dropped`
+- [x] **Step 2 (test đỏ):**
+  - `PostingEngineItemAccountTest::test_item_account_resolves_per_row`: 2 item, `account_has` 1561/155 → 2 dòng Có đúng TK.
+  - `test_item_account_missing_blocks_when_enabled`: TK `9999` → choose Bật → `blocked` với lý do bắt đầu bằng `tk_khong_ton_tai:`.
+  - `test_item_account_in_non_loop_group_errors`
+- [x] **Step 3 (test đỏ):** `PostingRuleApiTest`:
+  - `test_save_rejects_item_account_outside_loop` → 422
+  - `test_save_rejects_item_account_unknown_field` → 422
+  - `test_catalog_lists_dynamic_accounts`: response catalog có `dynamic_accounts: [{key,label}]` từ `DynamicAccountResolverRegistry::codes()`
+- [x] **Step 4:** Cài đặt E1/E2 + validate + migration. Chạy local `php artisan module:migrate Finance`.
+- [x] **Step 5:** Chạy tuần tự 3 file test trên, sau đó `Type21ShadowTest.php`, `Type20ShadowTest.php` và `PostingRepostTest.php`. Tất cả phải xanh.
+- [x] **Step 6:** Commit (đường dẫn cụ thể): `feat(posting): TK động theo dòng lặp + độ chính xác theo loại chứng từ`.
+
+### Task 3: Loại 4, 3, 18 (đơn giản, TK cố định / theo phiếu)
+
+**Files:**
+- `ProductExportPostingService.php`: tách `returnSupplierLines`, `borrowExportLines`, `productionExportTotal`; `DOC_CODE_BY_TYPE` thêm 4/3/18
+- 3 provider: `ReturnSupplierExportProvider`, `BorrowExportProvider`, `ProductionExportProvider`
+- 2 resolver: `SlipDebitAccountResolver`, `SlipCreditAccountResolver`
+- `FinanceServiceProvider.php`, `PostingSeedConfig.php`
+- test `Type4ShadowTest.php`, `Type3And18ShadowTest.php`
+
+**Interfaces:**
+- `PostingSeedConfig` signature mới: `posting:seed-config {doc : 21|20|4|3|18|19|9_10|17|12|99|boc_xep|nhap_cha|ban_muon|all} {--force}`
+- `CODE_BY_DOC` chứa mã tương ứng. Khi tạo doc type, đặt `name`, `group_name` ("Xuất hàng" / "Nhập hàng" / "Bán hàng mượn") và `value_precision` theo bảng quyết định.
+- Mã có cấu hình mẫu rỗng (12/99): chỉ tạo doc type, KHÔNG gọi `$service->save`.
+
+- [x] **Step 1:** Mỗi loại có 3 test:
+  - `test_shadow_tat_logs_match_and_legacy_written`: Tắt → ghi legacy, log `matched = true`
+  - `test_enabled_writes_engine_identical_to_legacy`: Bật → dòng ghi trùng snapshot Task 1, kể cả số lẻ
+  - `test_seed_config_creates_precision_2_and_off`
+- [x] **Step 2:** Tách hàm build, cho legacy gọi lại, rồi chạy snapshot Task 1 (xanh).
+- [x] **Step 3:** Viết provider, resolver và cấu hình mẫu; chạy các test của Step 1.
+- [x] **Step 4:** Chạy lại `PostingSeedConfigTest.php`, `PxkPhase2PostingType3And19Test.php` và `PxkPhase3Posting12_18_99Test.php`.
+- [x] **Step 5:** Commit: `feat(posting): engine cho PXH loại 4, 3, 18`.
+
+### Task 4: Loại 19, 9/10 (dùng E1)
+
+**Files:**
+- `ProductExportPostingService.php`: `accWarehouseLines`; `DOC_CODE_BY_TYPE` thêm 19/9/10
+- `AccWarehouseExportProvider.php` (constructor nhận mã; đăng ký 2 lần)
+- `PostingSeedConfig.php`
+- `Type19And9_10ShadowTest.php`
+
+- [x] **Step 1 (test):**
+  - `test_type19_enabled_identical_except_ref`: so mọi cột trừ ref; ref dòng Nợ engine = danh sách TK Có
+  - `test_type9_no_cost_debt_on_debit`
+  - `test_type10_each_credit_row_own_total`: khoá fix HRM so với bug ERP
+  - `test_account_debt_missing_blocks`: `account_debt` không tồn tại → Bật blocked `tk_khong_ton_tai:`
+- [x] **Step 2:** Tách hàm, chạy snapshot Task 1; viết provider và cấu hình mẫu; chạy test Step 1 cùng `PxkPhase2PostingType3And19Test.php` và `PxkPhase2Type19ValidationTest.php`.
+- [x] **Step 3:** Commit: `feat(posting): engine cho PXH loại 19, 9/10 (TK động theo dòng kho)`.
+
+### Task 5: Bốc xếp + nhập cha (loại chứng từ riêng, hook mới)
+
+**Files:**
+- `ProductExportPostingService.php`: `arrangeDeliveryData`, `parentImportLines`, hook trong `postArrangeDeliveryAccounting` và `postParentImportAccounting`
+- `ArrangeDeliveryProvider.php`, `ParentImportProvider.php`, `ArrangeDeliveryAccountResolver.php`
+- `PostingRepostService.php`, `PostingSeedConfig.php`
+- `ArrangeDeliveryShadowTest.php`, `ParentImportShadowTest.php`
+
+**Interfaces:** `PostingRepostService::reposters()` thêm 2 khoá `product_export.boc_xep` và `product_import.nhap_cha_tu_dong`, cùng shape `{invoiceable_type, find, post, code, belongs, repostable_ids, blocker, has_main}`.
+
+- [x] **Step 1 (test):**
+  - `ArrangeDeliveryShadowTest`:
+    - `test_outsource_vat_enabled_identical_except_ref_1331`
+    - `test_outsource_no_vat_identical`
+    - `test_company_executors_identical`
+    - `test_group_offset_after_main_cluster`
+    - `test_idempotent_by_warehouse_export_rows`
+    - `test_repost_boc_xep_khong_dung_cum_chinh_va_nguoc_lai`: bốc xếp bị chặn + cụm chính đã ghi → đăng lại bốc xếp chỉ ghi dòng WAREHOUSE_EXPORT; đăng lại PXH chính khi chỉ có bốc xếp → `hasMainEntries` false → ghi cụm chính, group nối sau
+  - `ParentImportShadowTest`:
+    - `test_enabled_identical`
+    - `test_idempotent`
+    - `test_repost_blocked_parent_import`
+- [x] **Step 2:** Tách hàm, chạy snapshot Task 1; cắm hook (E3b áp dụng); viết reposter; chạy test Step 1 và `PostingRepostTest.php`.
+- [x] **Step 3:** Commit: `feat(posting): engine cho bốc xếp và nhập cha tự động`.
+
+### Task 6: Loại 17 (refactor lớn nhất)
+
+**Files:**
+- `ProductExportPostingService.php`: `buildType17Data`; `prepareDataType17` → public; `DOC_CODE_BY_TYPE` thêm 17
+- `ServiceRepairExportProvider.php`, `PostingSeedConfig.php`
+- `Type17ShadowTest.php`
+
+- [x] **Step 1:** Tách `buildType17Data` và cho `getDataProductExportAccountingType17` chỉ dựng bút toán từ dữ liệu này. Chạy `test_type17_tat_byte_identical_snapshot`; kỳ vọng xanh, không đổi một số lẻ nào.
+- [x] **Step 2 (test):**
+  - `test_enabled_identical_full_clusters`
+  - `test_missing_wr_support_accounting_keeps_legacy_error`: lỗi xảy ra trước `choose`, không có log
+  - `test_manager_lead_error_unchanged`
+  - `test_shadow_tat_matched`
+- [x] **Step 3:** Viết provider và cấu hình mẫu; chạy test Step 2, sau đó chạy lại toàn bộ `ProductExportPostingRegressionTest.php`.
+- [x] **Step 4:** Commit: `feat(posting): engine cho PXH loại 17 (bán SC-BĐ)`.
+
+### Task 7: Xuất bán hàng mượn
+
+**Files:**
+- `BorrowSellPostingService.php`: `buildData`, hook, `hasEntries`
+- `BorrowSellProvider.php`, `PostingRepostService.php`, `PostingSeedConfig.php`
+- `BorrowSellShadowTest.php`
+
+- [x] **Step 1:** Đọc `BorrowSellService.php:225-270` để chốt trạng thái phiếu khi gọi `postAccounting`, rồi ghi vào `blocker`/`repostable_ids`.
+- [x] **Step 2:** Tách `buildData`. Chạy `BorrowSellPostingRegressionTest.php`, `BorrowSellPostingFirmTest.php` và `BorrowSellPostingWrServiceTest.php`; tất cả phải xanh.
+- [x] **Step 3 (test):**
+  - `test_firm_enabled_identical`
+  - `test_hrm_enabled_identical`
+  - `test_wr_service_enabled_identical`
+  - `test_blocked_does_not_rollback_borrow_sell_transaction`
+  - `test_delivery_trip_accounting_untouched`
+  - `test_repost_skips_when_entries_exist`
+- [x] **Step 4:** Viết provider (thuộc tính `LOAI_HD`), cấu hình mẫu và reposter; chạy test Step 3, sau đó `BorrowSellDeliveryTripAccountingTest.php`.
+- [x] **Step 5:** Commit: `feat(posting): engine cho xuất bán hàng mượn`.
+
+### Task 8: Loại 12/99 + E3
+
+**Files:**
+- `PostingRuntime.php` (E3a)
+- `ProductExportPostingService.php` (E3b, `DOC_CODE_BY_TYPE` thêm 12/99)
+- `SimpleExportProvider.php`, `PostingSeedConfig.php`
+- `Type12And99ShadowTest.php`
+
+- [x] **Step 1 (test):**
+  - `test_empty_config_no_log_no_entries`
+  - `test_enabled_with_config_posts_when_legacy_empty`: dựng 1 nhóm Nợ 157 / Có 1561 trong test
+  - `test_type21_zero_value_slip_unchanged`: loại 21 có phiếu 0đ → không log, không dòng, như trước
+- [x] **Step 2:** Cài đặt; chạy test Step 1, `PxkPhase3Posting12_18_99Test.php`, `Type21ShadowTest.php` và `Type20ShadowTest.php`.
+- [x] **Step 3:** Commit: `feat(posting): loại chứng từ 12/99 cấu hình được khi legacy rỗng`.
+
+> Ghi chú thứ tự: E3b đụng hook chung. Vì vậy đặt sau khi các loại khác đã có test shadow, để mọi hồi quy hiện ra ngay. Task 5 và Task 7 đã gọi `choose` trước nhánh rỗng ở hook RIÊNG của chúng; Task 8 chỉ đổi hook `postAccounting`.
+
+### Task 9: FE — chọn TK động
+
+**Files:** `hrm-client/components/finance/posting-rules/GroupCard.vue`
+
+- [ ] **Step 1:** Ô TK thêm nhóm option:
+  - "TK động": `@KEY` từ `catalog.dynamic_accounts`
+  - "TK theo dòng lặp": `@item.<field>`, chỉ hiện khi `group.loop_source`, lấy từ `itemFields` của collection
+  - Bỏ lặp → dòng có TK `@item.*` bị xoá TK (giống `obj` ở :281-283).
+- [ ] **Step 2:** Kiểm tay trên local (skill run-hrm): cấu hình mẫu loại 19 hiển thị đúng hai TK; lưu → reload vẫn giữ.
+- [ ] **Step 3:** Commit (chỉ `GroupCard.vue`): `feat(posting-ui): chọn TK động và TK theo dòng lặp`.
+
+### Task 10: Shadow trên dữ liệu prod (read-only) — chốt "khớp legacy"
+
+**Files:** script `shadow_prod_dot2.php` trong scratchpad của session, theo pattern `shadow_prod.php` đợt 1. KHÔNG commit.
+
+- [ ] **Step 1:** Script mở kết nối prod với các biện pháp an toàn của đợt 1:
+  - `SET SESSION TRANSACTION READ ONLY`
+  - `DB::beforeExecuting` throw với mọi câu không phải SELECT
+  - mỗi phiếu chạy trong transaction rồi rollback
+  - Credential lấy từ `.env` ERP theo memory, KHÔNG lấy từ Sequel Ace/Keychain.
+- [ ] **Step 2:** Với từng mã (4, 3, 18, 19, 9/10, 17, bốc xếp, nhập cha, bán mượn), lấy TẤT CẢ phiếu thật đã hoàn tất. Nếu > 2.000 phiếu/loại thì lấy 2.000 phiếu mới nhất và ghi lại con số. Cho từng phiếu:
+  - legacy = hàm build hiện tại → `$accounts`
+  - engine = `PostingEngine::generate` với cấu hình mẫu (nạp vào bộ nhớ, không ghi DB)
+  - So bằng `PostingShadowComparer` và kiểm `isBalanced(engine)`.
+  - So thêm với `account_details` thực đang lưu: chỉ thống kê, vì dữ liệu cũ có thể đã sửa tay.
+- [ ] **Step 3:** Báo cáo cho mỗi loại: số phiếu, khớp, lệch, mất cân. Liệt kê từng phiếu lệch kèm khoá và chênh lệch. Lệch nằm trong mục "Chênh lệch chấp nhận" thì xếp riêng.
+- [ ] **Step 4:** Tiêu chí đạt: 0 lệch ngoài danh sách chấp nhận và 0 mất cân. Có lệch → quay lại task của loại đó, sửa provider/cấu hình mẫu (KHÔNG sửa legacy), rồi chạy lại.
+- [ ] **Step 5:** Ghi kết quả (số liệu, không dữ liệu khách hàng) vào mục "Kết quả đợt 2" của plan này.
+
+## Đợt 2 — Triển khai (bổ sung mục Triển khai đợt 1)
+1. `php artisan module:migrate Finance`: thêm `value_precision`.
+2. `php artisan posting:seed-config all`: tạo 11 loại chứng từ mới ở trạng thái Tắt. 12/99 không có cấu hình. 21/20 đã có thì bỏ qua.
+3. Không cần catalog-sync quyền mới, vì vẫn dùng `.manage`/`.toggle` của đợt 1.
+4. Để Tắt 1–2 tuần, theo dõi Nhật ký đối chiếu theo từng loại; sau đó Bật dần theo thứ tự rủi ro: 3 → 18 → 4 → 19/9/10 → nhập cha → bốc xếp → bán mượn → 17.
+
+## Đợt 2 — Câu hỏi cho user
+
+1. **12/99: legacy không hạch toán. Đưa vào đợt 2 với cấu hình RỖNG (cần E3) hay bỏ khỏi đợt 2?**
+   - Khuyến nghị: đưa vào với cấu hình rỗng, đúng spec §5.
+   - Kế toán tự cấu hình khi cần; Tắt và cấu hình rỗng thì không đổi gì.
+2. **Loại 9 và 10 chung một mã hay tách hai mã?**
+   - Khuyến nghị: CHUNG `product_export.xuat_ghep_tach`, kèm thuộc tính `LOAI_PHIEU`.
+   - Lý do: bút toán giống hệt nhau. Kế toán vẫn tách được bằng điều kiện nhóm khi cần.
+3. **Bán hàng mượn một mã (thuộc tính `LOAI_HD`) hay hai mã (HĐ hãng/HRM và HĐ dịch vụ)?**
+   - Khuyến nghị: MỘT mã. Phiếu bán mượn là một chứng từ, nên Bật/Tắt cũng là một.
+   - Nhánh doanh thu/giá vốn chia bằng điều kiện nhóm.
+4. **Độ chính xác (E2): lưu 2 số lẻ như legacy, hay chuyển sang làm tròn đồng (đổi số liệu so với hiện tại)?**
+   - Khuyến nghị: giữ 2 số lẻ (precision 2) cho các loại mà legacy không round.
+   - Lý do: shadow khớp tuyệt đối, Bật không bị chặn `lech_no_co`. Nếu muốn làm tròn đồng thì nên làm thành một quyết định nghiệp vụ riêng, sau khi đã Bật.
+5. **Loại 15/22 (xuất khuyến mại) và 6/7 (điều chuyển) không có trong spec — có thêm không?**
+   - Khuyến nghị: KHÔNG thêm ở đợt 2.
+   - Loại 22 (KM theo HĐ HRM) có thể làm đợt sau, theo khuôn loại 21.
+   - Loại 15 (HĐ hãng) và 6/7 (không có bút toán) để ngoài.
+6. **Chênh lệch ref ở bốc xếp (1311 → 1331) và ref dòng Nợ của 19/9/10: engine ghi ĐÚNG, khác legacy. Có chấp nhận không?**
+   - Khuyến nghị: chấp nhận. Ref chỉ để hiển thị đối ứng, không ảnh hưởng số dư.
+   - Có thể sửa luôn quirk 1311 trong legacy, nhưng làm ở vé riêng vì sẽ phá byte-identical.
+
+## Đợt 2 — Self-review
+- **Phủ spec:**
+  - §5 có đủ 4, 17, 3, 19, 9/10, 18, 12, 99, bốc xếp, nhập cha, bán mượn (bảng quyết định + Task 3–8).
+  - §10b: loại chứng từ riêng và khoá idempotent riêng (bốc xếp, nhập cha, bán mượn); TK động 18/19/9/10 dùng resolver (`TK_NO_PHIEU`/`TK_CO_PHIEU`), cộng E1 cho TK Có theo dòng kho.
+- **Quét bước:**
+  - Mọi task có Files, test đặt tên cụ thể, lệnh chạy đường dẫn cụ thể và commit với `git add` cụ thể.
+  - Không task nào chạy cả suite hay ghi prod. Task 10 read-only và không commit.
+- **Nhất quán kiểu:**
+  - Hàm build trả mảng thuần, provider bọc thành `{vars, object}` như provider loại 21.
+  - Resolver trả `?int` id TK, đúng `DynamicAccountResolver::resolve`.
+  - E1 trả số hiệu TK (string) cùng đường với `resolveAccountIdentifyNumber`.
+- **Review Focus:** 5 mục, mỗi mục ghim vào test của Task 1/2/5/8.
+- **Tương xứng:**
+  - Engine chỉ đổi E1/E2/E3, mỗi thay đổi có lý do bắt buộc.
+  - Loại 17 và bán mượn được refactor vì tính toán nằm lẫn trong hàm dựng bút toán.
+  - Các loại đơn giản chỉ tách hàm nhỏ.
+  - FE chỉ sửa `GroupCard.vue`.
+
+### Quyết định cho các câu hỏi mở đợt 2 (controller chốt 05/12/2026; user có thể sửa)
+1. Loại 12/99: có làm, dùng cấu hình rỗng theo §5 spec. Engine thêm E3.
+2. Loại 9 và 10 dùng chung một code, phân biệt bằng thuộc tính `LOAI_PHIEU`.
+3. Xuất bán hàng mượn dùng một code, phân biệt bằng thuộc tính `LOAI_HD` và điều kiện của nhóm.
+4. Độ chính xác giữ như code cũ, qua `value_precision` theo từng loại phiếu. Loại 21/20 vẫn là 0. Làm tròn đến đồng là quyết định nghiệp vụ, tách riêng sau khi Bật.
+5. Loại 15/22 và 6/7 không nằm trong đợt 2.
+6. Chấp nhận 2 khác biệt về ref đã liệt kê (19/9/10 có nhiều TK Có; ref 1311 gõ nhầm ở bốc xếp). Code cũ không sửa, việc sửa lỗi gõ 1311 làm vé riêng.
+
+### Checkpoint — 2026-12-05 11:30 (wrap up tự động)
+Vừa hoàn thành (đợt 2, SDD — mỗi task có review + fix round, nhánh `feature/posting-rule-engine-hrm`, CHƯA push, chưa có upstream; user dặn 05/12 08:43 "chưa merge, làm tiếp đủ các đợt rồi mới merge develop"):
+- Task 1 snapshot legacy: hrm-api `21f78f790` + fix `531a81873` (ghim engine Tắt trong setUp, loại 17 HĐ DV thật, thêm `type4_with_supplier_contract`).
+- Task 2 E1 (TK `@item.*` theo dòng lặp) + E2 (`value_precision`, migration `2026_12_06_000002`): `00691d327` + fix `7fe33da86` (isBalanced theo precision, `lineRefsItem` xét cả TK `@item.`).
+- Task 3 loại 4/3/18: `703c40179` + `4dd443383` (cột `posting_lines.ref_override`, migration `2026_12_06_000004`: NULL=tự động, []=không ref, list=cố định → 4/18 khớp ref legacy) + `313891fd4` (nhãn lỗi "TK đối ứng (ghi đè)"); hrm-client `3c7ba5529` (giữ `ref_override` khi lưu màn cấu hình). Thêm cột `group_name` cho posting_doc_types (nhãn nhóm "Xuất hàng").
+- Task 4 loại 19, 9/10 (chung mã, thuộc tính `LOAI_PHIEU`): `ae29d2a0d` + `ea418a4d2` (cân Nợ/Có theo `_raw_value` chưa làm tròn khi precision>0 — tránh lệch 0,01 chặn phiếu).
+- Task 5 bốc xếp + nhập cha (loại chứng từ riêng, hook mới, reposter): `5b44089c2`. Review approved, không fix.
+- Task 6 loại 17: `2b9c46674` + `e2f3c3236` (HTHT >1 phòng chính → engine fail-closed "HTHT nhiều phòng chính — engine chưa hỗ trợ"; Tắt vẫn ghi legacy + log lý do). Dùng 1 collection `htht_rows` để giữ thứ tự/số group như legacy.
+- Task 7 xuất bán hàng mượn (1 mã, thuộc tính `LOAI_HD`): `ee8709c4d`. Group +1 khi applied + 1 item rỗng giữ chỗ trước TNCN để khớp số group legacy (ghi chú cho Task 10).
+- Task 8 loại 12/99 + E3 (cả legacy & engine rỗng → không ghi log): `265ac26a2` + `cc2311235` (sửa kỳ vọng `PostingEngineTest` do khoá `_raw_value`, engine không đổi).
+- Quyết định controller chốt (user chưa phản đối): 6 câu hỏi mở theo khuyến nghị (mục "Quyết định cho các câu hỏi mở đợt 2"); KHÔNG thêm khác biệt ref ngoài 2 mục đã chấp nhận (thay vào đó thêm `ref_override`); KHÔNG sửa `AccountDetail::saveAccountDetail` (dùng chung — vẫn bỏ dòng <1đ).
+Đang dở:
+- Task 9 FE (màn cấu hình: chọn TK động `@KEY`, TK theo dòng lặp `@item.*`, ô TK đối ứng tự động/không/chỉ định — phần đối ứng controller tự thêm ngoài plan): `hrm-client/components/finance/posting-rules/GroupCard.vue` đang sửa CHƯA commit (~220 dòng).
+- Sai chữ trong plan dòng Task 8: "loại 21 phiếu 0đ không log" → thực tế "không đổi hành vi (1 shadow log matched, không dòng)" — sửa cuối đợt.
+Bước tiếp theo:
+- Xong Task 9 + kiểm tay trên local (run-hrm) → Task 10 shadow prod read-only cho 4/3/18/19/9_10/17/bốc xếp/nhập cha/bán mượn; ghi vào log: VAT âm bốc xếp bị chặn, `money_value_exchange` có thể lệch 1đ, item giữ chỗ bán mượn, đếm HTHT >1 phòng chính (có thì hỏi user trước khi mở rộng engine).
+- Deploy về sau: `module:migrate Finance` (value_precision, ref_override, group_name) + `posting:seed-config all` (môi trường đã seed 4/18 cũ thì `--force`).
+- Lưu ý repo: `ScheduleRegulationVersionRequest.php` + `RegulationConfigService.php` (hrm-api) và `RegulationConfigScreen.vue` (hrm-client) uncommitted trên nhánh này là bản trùng của việc quy chế đã push develop (khai-quy-che Task #20) — không commit vào nhánh posting.
