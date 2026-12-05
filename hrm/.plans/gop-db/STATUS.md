@@ -37,6 +37,10 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 
 ## Danh mục mẫu in ERP (gộp ERP `/admin/report_templates` + `/admin/print-templates` vào 1 màn HRM) — ĐANG BRAINSTORM (2026-12-03, @khoipv)
 - Plan: `.plans/gop-db/erp-print-templates/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-03-erp-print-templates-design.md`. Ràng buộc: không làm vỡ ~50 chỗ đọc mẫu theo id/code/type.
+## QA #12478 #12485 #12491 + #12492 Chương trình khuyến mại (lưu nháp, file đính kèm chung, "Chưa áp dụng", popup gia hạn/tạm dừng/từ chối, lọc tab Chờ duyệt) — ĐÃ PUSH develop (api `8923833cc` `f1c005e57`, client `b33857854` `a8634890e`), CHƯA gop_db (2026-12-05, @junfoke)
+Plan: `khai-bao-ctkm` (Ngày 05/12).
+## Tiền cơm: PCT không có chấm công vẫn xét hỗ trợ — ĐÃ PUSH develop (api `939c81fc7` + cherry-pick `487bdd166`), CHƯA gop_db (2026-12-05, @junfoke)
+Plan: `rice-tien-com-ct-kythuat-5km` (Phase 8).
 ## QA #12448–#12458 DM khách hàng (Quản lý KH, xuất file) + lưu nháp phiếu YC xuất giữ / tách / ghép — ĐÃ PUSH develop (api `d302acde7`, client `0822f096d`), CHƯA gop_db (2026-12-04, @junfoke)
 - Plan: `customer-manager`, `finance-prepick-export-request`, `yeu-cau-xuat-tach-ghep`. Deploy: `migrate` (`2026_12_04_000001` — `product_prepick_requests.expire_date` cho để trống; bảng dùng chung ERP).
 
