@@ -128,3 +128,34 @@ Vừa hoàn thành: test lại toàn bộ #10797 — 6 AC + 11 ca biên + 8 ca p
 Đang làm dở: không.
 Bước tiếp theo: chờ user quyết 3 lỗi UI mục D (đều nằm ngoài #10797).
 Blocked:
+
+## Điều tra PROD 07/12/2026 — BG-2026-00601 (id 602) chuyển duyệt lên BGĐ — @cuong61n
+
+Người dùng báo: báo giá chỉ có hàng ERP, không giảm giá, dưới 1 tỷ mà chuyển duyệt lên Ban giám đốc.
+
+- [x] 07/12 Tra dữ liệu prod (`hrm_erp_gop`, chỉ SELECT) + đối chiếu code đang chạy trên prod (`88c2460c8`) — **không phải lỗi, chạy đúng quy tắc đã chốt**:
+  - Không được tự duyệt (#10797 TH1) vì dòng CON `OKAT-VJW-4S:07` (qpp 15440) có đơn giá bán = **1 đ** (≤ 1.000 = "chưa cập nhật giá"). Đúng ca biên 11 đã chốt 17/08: dòng con giá thấp cố ý chặn tự duyệt.
+  - Rơi về quy chế phân cấp: giá trị 31,900,000 → cấp 1; nhưng tỷ suất LN tổng = (31,900,000 − 31,004,500) / 31,004,500 = **2.89%** < 20% → cấp 3 (BGĐ). Giá nhập dòng cha-có-con lấy TỔNG giá nhập 2 con (18,142,000 + 12,162,500 = 30,304,500) + dịch vụ 700,000, không lấy giá nhập 17,737,042 của dòng cha.
+  - Lịch sử: submit 16:22:54, `level=3`, trạng thái Chờ TP duyệt (TP duyệt xong mới lên BGĐ).
+- Trạng thái: đã trả lời user, không sửa code/dữ liệu. Còn mở: có cần đổi quy tắc (bỏ kiểm đơn giá dòng con / cách lấy giá nhập combo) hay không — chờ user + nghiệp vụ quyết.
+
+## Phase 4 — Đơn giá ≤ 1.000 chỉ xét hàng CHA, bỏ qua hàng con (#10797, 07/12/2026) — @cuong61n
+
+Chị Lệ (TPE, người viết task) chốt 07/12 16:50 khi xem BG-2026-00601: "phần giá bán chỉ áp dụng cho hàng cha thôi, còn hàng con thì bỏ qua". Thay cho ghi chú "dòng con cũng được tính" ở design.md (là diễn giải của bên mình, task không ghi).
+
+- [x] 07/12 BE `QuotationService::isAutoApprovable()`: kiểm đơn giá bán > 1.000 chỉ với dòng cha (`parent_id` rỗng); dòng con vẫn kiểm hàng tạm (`erp_product_id`) như cũ
+- [x] 07/12 FE `pages/assign/quotations/_id/edit.vue` `lowPriceItems`: chỉ lấy dòng cha → popup cảnh báo + nền cam không còn tính dòng con
+- [x] 07/12 Cập nhật design.md mục Lưu ý + Quyết định đã chốt
+- [x] 07/12 Test BE trên DB local `local_hrm_erp` (báo giá 218, 140 dòng, mỗi ca trong transaction rồi rollback, gọi `isAutoApprovable()` + `calculateLevel()`) — **12/12 đạt**:
+  con giá 1 đ / 0 đ / tất cả con giá 0 → tự duyệt cấp 1 · cha giá 1.000 (biên) / 0 → không tự duyệt · cha 1.001 → tự duyệt · con hoặc cha là hàng tạm → không · con giá 1 đ + giảm giá theo mặt hàng → không · dịch vụ giá 1.000 → không · dịch vụ > 1.000 + con giá 1 đ → tự duyệt. Dữ liệu sau test nguyên trạng.
+- [x] 07/12 Test giao diện bằng Playwright (client `gop_db` cổng 3002 / API 8003, TK namdangit, báo giá BG-2026-00018):
+  - Con giá 1 đ, cha > 1.000: bấm Gửi duyệt → KHÔNG hiện cảnh báo, không dòng nền cam, popup ghi "Tự động duyệt" → Xác nhận duyệt → `status=4`, `price_approval_level=1`, lịch sử `self_approve`, dòng con vẫn 1 đ.
+  - Cha giá 500 đ + con giá 1 đ: cảnh báo đếm **1** mặt hàng, chỉ liệt kê dòng cha (FICA-AL-100D), chỉ dòng cha nền cam; "Quay lại" → đóng popup, giữ màn; "Tiếp tục gửi duyệt" → popup gửi duyệt Cấp 3 (không tự duyệt).
+  - Báo giá 18 đã khôi phục từ bản sao lưu (nháp, người tạo 428, giá gốc, 3 dòng lịch sử).
+  - Ghi nhận ngoài phạm vi: dev server client local báo "Can't resolve 'konva'" ở `components/meeting/online/RoomWhiteboard.vue` (thiếu gói trên worktree) — không sửa.
+- [x] 07/12 Commit + push `gop_db`: hrm-api `c9f35f689`, hrm-client `6aba2778f` (ghép lên bản remote mới nhất qua worktree tạm vì remote vừa sửa cùng file `edit.vue`).
+- [x] 07/12 Deploy prod (`~/build_tpe.sh` trên hrm-prod, exit 0, xong 17:09): API `c9f35f689` + client `6aba2778f` (đã build + tráo + restart, trang đăng nhập trả 200). Đã kiểm trên prod đoạn bỏ qua dòng con nằm trong `isAutoApprovable()`. Chưa thao tác gửi duyệt thử trên prod.
+- Còn mở: BG-2026-00601 vẫn Chờ TP duyệt cấp 3 (gửi trước khi sửa) — chờ user chọn: TP từ chối rồi gửi lại (tự duyệt) / duyệt đủ 2 cấp trên giao diện. 7 báo giá cũ khác cùng lý do (00242, 00249, 00273, 00370, 00372, 00375, 00399) để nguyên.
+
+### Tra thêm 07/12 — "mã con có giá bán nhưng báo giá không hiển thị" (chị Lệ 16:56)
+- [x] 07/12 Mã con `OKAT-VJW-4S:07` (product 38604): `product_unit_prices` công ty 1 có **giá hiện tại = 1 đ ở cả 5 loại giá** (cập nhật 07/05/2025), hệ số giá lẻ 1.7. Số 30,841,400 trên màn "Cập nhật giá bán" ERP là cột **Giá công thức** (= giá vốn 18,142,000 × 1.7), chưa được áp thành giá bán. Báo giá lấy đúng giá hiện tại (`enforceErpProductPrice`) nên ra 1 đ — không phải lỗi hiển thị.

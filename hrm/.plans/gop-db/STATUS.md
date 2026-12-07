@@ -158,6 +158,8 @@ Deploy cần `php artisan migrate` (migration `2026_12_02_120000`). Plan: `kiem-
 
 ## HRM issue #82 (ISS-202611-0082) Ô soạn tin / bình luận web: gõ "1." + dấu cách mất chữ (Quill list autofill + gỡ định dạng) — CODE + TEST XONG (Playwright :3002), chưa commit (2026-11-30, @cuong61n) → [plan](hrm-issue-82-go-1-cham-mat-chu/plan.md)
 
+## HRM issue #133 (ISS-202612-0031) Chat nhóm: gõ TÊN là hiện gợi ý tag, không cần bấm @ (như Zalo) — web gop_db + app develop — CODE + TEST XONG, ĐÃ PUSH web gop_db `67125d9d5` + app develop `836d191`, đang build prod (2026-12-07, @cuong61n) → [plan](hrm-issue-133-go-ten-goi-y-tag/plan.md)
+
 ## HRM issue #72 (ISS-202611-0072) App Chấm công: lọc Nhân viên ở Đơn xin nghỉ ra đơn người khác / rỗng (gửi employees.id vào employee_info_id) — CODE + TEST XONG (iPhone 15), chưa commit, cần build app (2026-11-30, @cuong61n) → [plan](hrm-issue-72-loc-nhan-vien-don-tu-app/plan.md)
 
 ## HRM issue #55 (ISS-202611-0055) Nút Đề nghị gia hạn nổi bật (nhiệm vụ + vấn đề, web + app) — CODE + TEST web XONG, app chưa bấm thử; app chi tiết vấn đề chưa có luồng gia hạn (chờ user) (2026-11-30, @cuong61n) → [plan](hrm-issue-55-noi-bat-nut-gia-han/plan.md)
@@ -704,6 +706,8 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
 
 ## Đang làm
 
+- hạ tầng / **Chuyển cổng Toyota Sông Lam từ `tpe` sang `gop_db`** → @cuong61n → .plans/gop-db/toyota-len-gop-db/
+  Trạng thái: KHẢO SÁT XONG 07/12 (chỉ đọc server + DB). Bước tiếp: diễn tập dựng DB trên local rồi mới chạy PROD.
 - purchase / **Danh mục cảng đến - Cảng đi + Điều kiện giao hàng + Địa chỉ lấy hàng + Danh sách loại hình XNK (port ERP `Port`, `ShippingCondition`, `PickUpAddress`, `ImportExportType`)** → @dangquang.tom → .plans/gop-db/danh-muc-cang-dkgh/
   Trạng thái: 3 màn đầu LÊN DEV 02/12 (api develop `7c05473c9`, client develop `dd34e0fdc`). Loại hình XNK LÊN DEV 03/12 (api develop `b96181409`, client develop `81ba23cd0`; gỡ xung đột với 4 danh mục của khoipv `c4e9dca6d`, giữ cả hai; 36 test xanh trên cây đã merge). Deploy dev: `php artisan migrate` (1 migration `pick_up_addresses`) + `permission:catalog-sync` + cấp 4 mã ở /admin/roles. Chưa lên gop_db. Không có task Redmine. Treo: CSS chung ép nền trắng select2 khoá (user để sau); ERP địa chỉ lấy hàng xoá-ghi-lại + chưa lọc Khóa (khao-sat.md mục 4).
   Khảo sát + quyết định: khao-sat.md cùng thư mục
