@@ -281,6 +281,7 @@ Làm theo `TPE_APP/CLAUDE.md` + skill `app-*`; worktree `wt-hop-truc-tuyen/tpe-a
 - [ ] **K2 So ảnh** bảng trên màn hình với ảnh lưu ở phiếu cho từng loại hình.
 - [ ] **K3 Tải** 2.000 hình / trang, 10 người: thời gian mở trang ≤ 2 giây, kéo hình ≥ 30 khung / giây, không giật video.
 - [ ] **K4** chạy lại toàn bộ PHPUnit MeetingOnline + e2e meeting-online.
+- [ ] **K5 (PHẢI xong trước khi merge) — trần dung lượng ảnh nhúng khi lưu cuối buổi.** Rà bảo mật tự động 07/12 báo, đã đọc code xác nhận (chưa chạy tái hiện): `MeetingWhiteboardImageService::dataUris()` đọc + base64 lại tệp cho TỪNG hình ảnh, không nhớ đệm theo id; `WhiteboardItemRules` không giới hạn số hình dùng chung 1 `image_id` ⇒ 1 ảnh 10 MB dán vài trăm lần làm SVG trang lên hàng GB, job `FinalizeMeetingWhiteboard` hết bộ nhớ / quá 300 giây, buổi họp mất ảnh bảng và nghẽn queue `meeting_ai`. Sửa (chỉ hrm-api, không migration, cần user cho phép): mỗi ảnh nhúng 1 lần trong `<defs>` + `<use>`; trần tổng dung lượng ảnh / trang theo cột `size` (kiểm lúc thêm / dán / khôi phục và trước khi dựng); thu nhỏ ảnh lớn trước khi nhúng; kèm test.
 
 ## Thứ tự
 B1 → B2 → B3 → B4 → F1 → F2 → F3 → (B5 + F4) → F5 → F6 → (B6 + F7) → K1–K4. Dừng cho user thử trên local sau F3 và sau F6.
