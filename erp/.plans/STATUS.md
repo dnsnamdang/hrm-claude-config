@@ -2,6 +2,11 @@
 
 ## Đang làm
 
+- ⏸ [Hạch toán NV kiêm nhiệm khác công ty (phòng ban kiêm nhiệm theo cty hạch toán)](hach-toan-nhan-vien-kiem-nhiem/plan.md) — @nguyentrancu97 2026-12-07. PENDING chờ anh Cường xong HRM issue #166 (công ty cho kiêm nhiệm). Đã khảo sát, chưa code; khi mở lại hỏi user 4 điểm trong plan. Tham khảo ô "Phòng ban NV" đã làm ở PKT 12463.
+
+- [Cảnh báo phiếu xuất nhập dở dang khi lập phiếu kiểm kê](canh-bao-phieu-do-dang-kiem-ke/plan.md) — @nguyentrancu97 2026-12-07. CHẶN chuyển Đang kiểm khi còn phiếu dở dang, cả ERP + HRM. ✓push ERP develop_02 `1c2cc1d778` + gop_db `668fb60284`; hrm-api develop `20861870e` + gop_db `f56438e8f`; hrm-client develop `b0a43a29b` + gop_db `a80a79abc`. Chờ deploy; chưa bấm Lưu và gửi thật ở 3 form HRM, chưa phpunit.
+- [Phiếu điều chuyển hàng: ô Kho vật lý lọc theo công ty đang thao tác](dieu-chuyen-hang-loc-kho-theo-cong-ty/plan.md) — @nguyentrancu97 2026-12-07. ✓push develop_02 `74e09dc486` + gop_db `5b7cc7210d`. Chờ deploy, kế toán EG kiểm chỉ còn 2 kho; chưa kiểm trình duyệt.
+- [BC doanh số theo NVKD: STT popup chi tiết sai + ngày khi Xuất Excel/In](bc-doanh-so-nvkd-stt-popup/plan.md) — @nguyentrancu97 2026-12-07. ✓push develop_02 `2f0cc513fd` + gop_db `16fe8a1dbc`. Chờ deploy, kiểm NV Nguyễn Hồng Hiệp = 165 dòng.
 - [Kiểm kê EG.KKK-01216: xuất kiểm kê báo "Tồn kế toán không đủ" (7 vs 9)](kiem-ke-1216-ton-ke-toan-khong-du/plan.md) — @nguyentrancu97 2026-12-05. KHÔNG phải bug: PNK-11608/11878 bị từ chối (trùng) chưa xuất lại → tồn vật lý ảo. Chờ user gửi lỗi chính xác "xuất lại bị chặn bởi kiểm kê".
 - [Đề nghị thanh toán: các bước duyệt max = số đề nghị chi](dntt-duyet-max-bang-so-de-nghi/plan.md) — @nguyentrancu97 2026-12-05. ✓push develop_02 `95b58f8df5` + gop_db `bf6ca9c419`. Chờ deploy, thử phiếu 5252.
 - [BC thực hiện KH bán hàng: HĐ chỉ có dịch vụ đi kèm không được tính](bc-thkh-ban-hang-hd-chi-dich-vu/plan.md) — @nguyentrancu97 2026-12-05. Helper `FirmContractRevenueLines`, 42 chỗ/12 file. ✓push develop_02 `55ee77ea58` + gop_db `1a25d53ee3`. Chờ deploy, kiểm BC NV Lâm T11.
