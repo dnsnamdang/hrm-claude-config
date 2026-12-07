@@ -6,16 +6,17 @@
 - [x] T7. Verify: script catalog đếm lại depends_on→view = 0; gọi LIVE API `GET admin/roles/18/permissions`
       (data FE dùng) → `remainingViewDeps: 0`, mã Sửa HĐ `depends_on: []`, 2 mã `.manage` còn giữ
 
-## STATUS: XONG (local erp_hrm_check). ✓ PUSH 07/12 nhánh `feature/go-depends-on-view-phan-quyen`
-   (tách sạch từ origin/develop, commit 45a605249, chỉ 5 file Catalog). CHƯA mở PR.
-   Prod: deploy qua ~/build_tpe.sh (tự catalog-sync).
+## STATUS: XONG (local erp_hrm_check). ✓ PUSH 07/12:
+   - nhánh `feature/go-depends-on-view-phan-quyen` (từ origin/develop, commit 45a605249)
+   - ✓ push thẳng `gop_db` (cherry-pick, commit a53c21853e) — gop_db còn 0 depends_on→view
+   Cả 2 chỉ 5 file Catalog. CHƯA mở PR vào develop. Prod: deploy qua ~/build_tpe.sh (tự catalog-sync).
 
 ## Ghi chú
 - Chỉ đổi giá trị `depends_on`, KHÔNG đổi `code`/`name`/`scopes`/`legacy`.
 - 4 mã dep→`.manage` giữ nguyên.
 
 ### Checkpoint — 2026-12-07 17:20 (wrap up tự động)
-Vừa hoàn thành: gỡ 69 `depends_on` → Xem, catalog-sync local, kiểm qua API; ✓push hrm-api `45a605249` lên `origin/feature/go-depends-on-view-phan-quyen`.
+Vừa hoàn thành: gỡ 69 `depends_on` → Xem, catalog-sync local, kiểm qua API; ✓push hrm-api `45a605249` lên `origin/feature/go-depends-on-view-phan-quyen` và cherry-pick ✓push gop_db `a53c21853`.
 Đang làm dở: không. 5 file Catalog cùng việc này vẫn còn chưa commit trên cây làm việc chính (nhánh `feature/posting-rule-engine-hrm`), không commit vào nhánh posting.
-Bước tiếp theo: mở PR/merge vào develop (và gop_db) khi user yêu cầu; deploy chạy `permission:catalog-sync`; tick thử "Sửa hợp đồng" trên màn Phân quyền.
+Bước tiếp theo: mở PR/merge vào develop khi user yêu cầu; deploy chạy `permission:catalog-sync`; tick thử "Sửa hợp đồng" trên màn Phân quyền.
 Blocked:

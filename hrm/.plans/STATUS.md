@@ -14,7 +14,7 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
   07/12/2026: user đã chốt câu hỏi; code xong 27/28 vé (#12476 mới một phần), đang dở #12493 (viết lại truy vấn). CHƯA commit/push, chưa phpunit, chưa kiểm trình duyệt, chưa đổi Redmine.
 
 - admin / **Phân quyền — bỏ tự bật quyền Xem khi tick Thao tác/Duyệt (69 mã)** → @nguyentrancu97 → `.plans/go-depends-on-view-phan-quyen/` (design · plan)
-  07/12/2026: ✓push nhánh `feature/go-depends-on-view-phan-quyen` hrm-api `45a605249` (tách từ develop). CHƯA mở PR, chưa vào develop/gop_db. Deploy phải chạy `permission:catalog-sync`.
+  07/12/2026: ✓push nhánh `feature/go-depends-on-view-phan-quyen` hrm-api `45a605249` (tách từ develop). ✓push gop_db `a53c21853`. CHƯA mở PR, chưa vào develop. Deploy phải chạy `permission:catalog-sync`.
 
 - sale / **Redmine 03/12 chiều — #12411–#12447 + phản hồi #12377 #12378 #12381 #12383 #12386 #12389** → @nguyentrancu97 → `.plans/redmine-0312-chieu/plan.md`
   04/12/2026: user chốt câu hỏi; ✓push develop api `941788995`, client `9a201f104`; 40 vé → Code xong chờ test (Redmine). CHƯA gop_db; chưa kiểm UI 3 thay đổi (#12431/#12411/#12437).
