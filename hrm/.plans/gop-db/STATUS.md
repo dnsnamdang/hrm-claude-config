@@ -23,6 +23,13 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - **07/12/2026 Bảng trắng đợt 2 (đủ công cụ + phân trang): CODE XONG BE + web, CHƯA commit** — nhánh `gop_db-bang-trang-dot-2` (worktree `wt-hop-truc-tuyen`), 1 migration mới chỉ chạy DB local. PHPUnit 464/464, e2e bảng trắng 22 + 9 + 10 đạt. Tiếp: user thử local ⇒ chạy lại e2e phòng họp còn lại ⇒ hỏi commit / push / deploy. Checkpoint: [bang-trang/plan.md](../meeting-online/bang-trang/plan.md) "07/12/2026 14:30 (wrap up)". Khoá mic + khung hình không nhảy: ĐÃ LÊN PROD TPE 07/12.
 - Nhánh `gop_db-hop-truc-tuyen` (api HEAD 2b706b8f9 · client b6e04b822) + TPE_APP `feature/hop-truc-tuyen` 77852d2. Checkpoint cuối: plan.md "05/12/2026 (khuya) — wrap up". Cấu hình LiveKit local: `.plans/meeting-online/livekit-local.yaml`.
 
+## Đăng ký phòng họp — Hủy + Gia hạn + #155 đặt dài ngày + Meeting đợt 2 — ĐÃ PUSH gop_db + develop (2026-12-07, @khoipv)
+- Plan: `.plans/gop-db/meeting-huy-gia-han-phong/` · Spec: `docs/superpowers/specs/gop-db/2026-12-07-meeting-huy-gia-han-phong-design.md`. gop_db: api 978e1dba3+88c2460c8 · client e4ae6c9e0+8bdfbab20; develop (cherry-pick): api e84b12a9a+7210ef903 · client 66201c176+b372b17d6. Chưa build prod.
+- Plan: `.plans/gop-db/meeting-huy-gia-han-phong/` · Spec: `docs/superpowers/specs/gop-db/2026-12-07-meeting-huy-gia-han-phong-design.md`. Code xong BE + FE (chưa commit), smoke BE đạt; chờ user kiểm trình duyệt.
+
+## #121 (ISS-202612-0019) User không vai trò được thao tác những màn nào — ĐANG LÀM (2026-12-07, @khoipv)
+- Plan: `.plans/gop-db/121-quyen-user-khong-vai-tro/plan.md`. Điều tra 2 lớp (menu FE + BE), ra Excel; chưa sửa code.
+
 ## Cherry-pick 03/12 lên gop_db — ĐÃ PUSH gop_db (2026-12-03, @nguyentrancu97)
 - Cấu hình chặn luồng quá hạn theo cty đang thao tác: api `28887393d`, client `914fbf4b6` (plan `.plans/due-config-theo-cong-ty/`).
 - Danh sách hàng hoá số từng công ty + sắp xếp: api `f5fec42a2`, client `9c7ac0f1e` (plan `.plans/danh-sach-hang-hoa-cot-ton-gia/plan.md`).

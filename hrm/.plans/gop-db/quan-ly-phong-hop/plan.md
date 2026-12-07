@@ -4787,3 +4787,6 @@ Vừa hoàn thành: tắt 3 server của phiên này theo PID: API worktree 8050
 Đang làm dở: —
 Bước tiếp theo: thiết kế Dọn phòng (chờ chốt ai dọn) · Phase 6 báo cáo. Muốn test app trên điện thoại thì bật lại 8051 trước: `php -S 0.0.0.0:8051 -t public server.php` trong worktree hrm-api.
 Blocked: câu hỏi "ai dọn phòng".
+
+### Fix nhỏ 07/12/2026 — @khoipv
+- [x] Popup "Đăng ký phòng họp": icon ⓘ của "Hướng đăng ký" đứng lẻ cuối hàng radio (sau "Nhu cầu khác") → chuyển lên sát nhãn "Hướng đăng ký" (`BookingFormModal.vue` dòng ~58), khớp ô "Cuộc họp ⓘ". Chỉ đổi vị trí, nội dung tooltip giữ nguyên. Chờ user xem trên trình duyệt.
