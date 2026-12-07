@@ -66,3 +66,9 @@ CS-12 khối "BÁO GIÁ · N" (Câu 5 4a) + nút "Lập báo giá" ở đáy; CS
 
 ### Task 7: Rà toàn đợt + simulator 2 cổng + tài liệu
 Test + analyze; simulator TPE + Toyota (API :8091 `CUSTOMER_DEMAND_FORM=toyota`) với dữ liệu `[TEST-4c]`, kiểm DB `quotations` / `quotation_products`; dọn dữ liệu; final review; HANDOFF-4c.
+
+### Checkpoint — 2026-12-07
+Vừa hoàn thành: viết plan 4c + xuất ảnh Pen pen-4c/ (27 ảnh).
+Đang làm dở: hỏi tồn — Q1 (ô Đơn giá CS-26: khoá như web, đề xuất pa 1) ĐÃ HỎI, user CHƯA trả lời; Q2, Q3 chưa hỏi.
+Bước tiếp theo: hỏi lại Q1 → Q2 → Q3, ghi quyet-dinh-thiet-ke-4c.md, sửa Pen nếu chốt khác Pen; rồi xin phép code (repo TPE_APP feature/cskh-truoc-ban, dự kiến không sửa hrm-api).
+Blocked:

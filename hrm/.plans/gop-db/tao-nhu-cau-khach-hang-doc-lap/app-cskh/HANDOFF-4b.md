@@ -25,3 +25,8 @@ Push (TPE_APP 19 commit · hrm-api 1 commit) → kiểm Toyota → plan 4c Báo 
 ## Bổ sung 07/12 (A + B1–B6) — CODE XONG, ĐÃ PUSH 07/12
 - hrm-api `a0ee918cd` (B1–B6; CustomerCareApp 96 + CustomerDemand 151 pass). TPE_APP 5 commit tới `2974581f` (A1 + dùng trường mới; 469 test pass).
 - Kiểm máy ảo TPE đạt (☎ thẻ KH tổ chức, badge COLD khối KD khác, CS-31b khoá, 403 tự tải lại). Dữ liệu thử đã dọn. Mục "Còn mở" 1–2 ở trên đã xử lý (trừ: nút CSKH bản sao 3, Toyota chưa kiểm máy ảo).
+
+## Phiên mới (07/12 cuối ngày)
+- Code: cả 3 repo sạch, đã push hết (TPE_APP 2974581f · hrm-api a0ee918cd · hrm-client 36fab25cf), chưa merge gop_db/develop.
+- Việc đang dở: **plan-4c.md** — đang hỏi tồn Q1 (khoá Đơn giá như web), còn Q2 (ẩn Giảm giá khi không quyền), Q3 (câu gửi duyệt cấp 1 tự duyệt / cấp 3). Hỏi lần lượt, chưa code.
+- Còn: kiểm cổng Toyota trên máy ảo (Đợt 4a/4b).
