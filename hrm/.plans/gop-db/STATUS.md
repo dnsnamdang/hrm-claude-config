@@ -60,6 +60,14 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 
 ## Danh mục mẫu in ERP (gộp ERP `/admin/report_templates` + `/admin/print-templates` vào 1 màn HRM) — ĐANG BRAINSTORM (2026-12-03, @khoipv)
 - Plan: `.plans/gop-db/erp-print-templates/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-03-erp-print-templates-design.md`. Ràng buộc: không làm vỡ ~50 chỗ đọc mẫu theo id/code/type.
+## QA 07/12: #12494 CTKM, #12495 BC số lượt SC-BD, #12498 + #12499–#12505 Chuyến xe khác, #12504 Phiếu nhập lại, #12450 / #12107 — ĐÃ PUSH develop (api `25dc8d17d` `6ef116ea4` `1c75fa150` `95a5df16d`, client `38416af82` `f1673ca9b` `54ce8c3bb` `ecebc56c7` `e87ebd7c2`), CHƯA gop_db (2026-12-07, @junfoke)
+Plan: `khai-bao-ctkm`, `bc-so-luot-sc-bd-khach-hang`, `chuyen-xe-khac`, `customer-manager` (Ngày 07/12).
+## Báo giá: ô Địa chỉ giao hàng chọn từ DS địa chỉ KH + dòng dịch vụ lệch cột — ĐÃ PUSH gop_db (api `e76d17aa8`, client `fcdd031d8`) + develop (api `f9566c6c4`, client `f43325faf`) (2026-12-07, @junfoke)
+Plan: `quotation-gap-0308` (Ngày 07/12).
+## Task "Từ chối kết quả" về nhóm theo hạn + nút Home thanh trên cùng — ĐÃ PUSH develop (api `af06de270`, client `ca0dd6287`), CHƯA gop_db (2026-12-07, @junfoke)
+Plan: `hrm/.plans/lich-lam-viec`, `redesign-man-chon-phan-he`.
+## QA #12506 #12507 #12508 #12509/#12511 #12510 #12513 (đăng ký KH, CTKM, DM khách hàng, popup báo cáo) — CODE XONG, CHƯA commit, chờ user duyệt sửa `V2BasePickerFilter.vue` (2026-12-07, @junfoke)
+Plan: `presale-customer-registers`, `khai-bao-ctkm`, `customer-manager`, `ho-tro-van-hanh`.
 ## QA #12478 #12485 #12491 + #12492 Chương trình khuyến mại (lưu nháp, file đính kèm chung, "Chưa áp dụng", popup gia hạn/tạm dừng/từ chối, lọc tab Chờ duyệt) — ĐÃ PUSH develop (api `8923833cc` `f1c005e57`, client `b33857854` `a8634890e`), CHƯA gop_db (2026-12-05, @junfoke)
 Plan: `khai-bao-ctkm` (Ngày 05/12).
 ## Tiền cơm: PCT không có chấm công vẫn xét hỗ trợ — ĐÃ PUSH develop (api `939c81fc7` + cherry-pick `487bdd166`), CHƯA gop_db (2026-12-05, @junfoke)

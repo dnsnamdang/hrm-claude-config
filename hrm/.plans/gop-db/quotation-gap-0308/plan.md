@@ -140,3 +140,8 @@ Vừa hoàn thành: Phase 6 giao diện tab màn Sửa/Xem báo giá; commit cli
 Đang làm dở: —
 Bước tiếp theo: user báo ⇒ chụp lại mốc bao-gia-bom-tu-chua (MOC=1); làm tiếp CTKM trong tab theo yêu cầu mới; deploy hrm_crm khi user báo.
 Blocked:
+
+## Ngày 07/12/2026 (@junfoke)
+- [x] 07/12/2026 — Xử lý lỗi: ô Địa chỉ giao hàng màn Tạo/Sửa báo giá không lấy từ DS địa chỉ giao hàng của KH (lúc port chốt làm ô gõ tự do) ⇒ thêm nút 📍▾ mở danh sách địa chỉ giao hàng của khách (chữ ghép như ERP, API `delivery-places`), vẫn gõ tay được; tạo mới / đổi khách tự điền địa chỉ đầu tiên (thay địa chỉ của khách cũ, địa chỉ gõ tay giữ nguyên); mở báo giá cũ giữ địa chỉ đã lưu. Đồng bộ sang ERP: trước ghép chữ từ cột không tồn tại nên ERP luôn nhận rỗng + gắn địa chỉ đầu tiên ⇒ gửi đúng chữ địa chỉ, khớp DS thì gắn đúng địa chỉ, gõ lạ thì gắn địa chỉ đầu tiên (ERP bắt buộc).
+- [x] 07/12/2026 — Xử lý lỗi: bảng hàng báo giá lệch cột ở dòng dịch vụ / chi phí (khối B) — khi thêm cột "Thông số cơ bản" (#11913) dòng dịch vụ thiếu 1 ô nên dồn trái ⇒ thêm ô ở màn Sửa (`_id/edit.vue`) và màn Xem (`_id/index.vue`); đếm lại mọi dòng đủ 11 ô.
+  - Đã push `gop_db` (merge nhánh `fix/bao-gia-dia-chi-giao-hang`: api `e76d17aa8`, client `fcdd031d8`) và `develop` (cherry-pick: api `f9566c6c4`, client `f43325faf`). Chưa chạy thử trên trình duyệt. Deploy: không migration, build lại FE.

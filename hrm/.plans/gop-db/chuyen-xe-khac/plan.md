@@ -86,3 +86,22 @@ Blocked: test tay tuyến cố định cần bảng giá hiệu lực trên DB l
 
 ## Ngày 30/11/2026 (@junfoke)
 - [x] 30/11/2026 — Lỗi #12307: [ERP => HRM] - Chuyến xe khác (thiếu trạng thái của phiếu) ⇒ thêm badge trạng thái cạnh mã phiếu trên tiêu đề (`buildStatusTitle`, BE đã trả sẵn `status_text` / `status_color`, chỉ sửa FE) ở 4 màn Chi tiết, Sửa, Duyệt xe xuất phát, Kết thúc chuyến xe. Kiểm trình duyệt: hiện "Chờ hạch toán". Client `f78038f0a` (develop, đã push).
+
+## Ngày 07/12/2026 — QA phản hồi #12107 (popup Chọn phiếu nhập / xuất kho) (@junfoke)
+- [x] Bỏ hẳn cột cuối (chỉ còn nhãn "Đang chọn") — dòng đang chọn tô nền xanh nhạt + dấu ✓ sau mã phiếu.
+- [x] Nút Tìm kiếm / Làm mới rớt 2 dòng: cột nút `col-md-3` co còn ~195px ⇒ `actions-col="col-auto"` (prop sẵn của V2BasePickerFilter, không sửa component chung).
+- [x] Sort cột Mã phiếu: tại chỗ trên danh sách đã nạp (BE trả 200 phiếu mới nhất), so chuỗi có số.
+- Kiểm local nuxt worktree develop cổng 3010 + API 8002, NV 185: chụp ảnh OK. Đã push develop `e87ebd7c2` (07/12).
+
+## Ngày 07/12/2026 — QA #12499–#12505 (@junfoke) — đã push develop (api `95a5df16d`, client `ecebc56c7`)
+- [x] #12499 Tạo mới: nút "Lưu và tiếp tục" (saveAndContinueMixin); radio Loại chuyến thẳng nhãn (bỏ margin-top 15px của V2BaseRadio); ô nhân viên nhãn chuẩn `employeeOptionLabel` (DeliveryLookupService — Chuyến xe chở hàng đổi theo).
+- [x] #12500 Xem chi tiết: mã phiếu nhập/xuất ở bảng Chi tiết là link (helper `voucherLink` trong constants.js).
+- [x] #12501 Lịch sử: đổi phiếu kho ĐÃ có log (dev phiếu 461 log 10:58) — báo QA; bước hạch toán (ERP) ghép từ `other_delivery_trip_accounting` khi đọc lịch sử.
+- [x] #12502 Chờ duyệt có Ngày duyệt: finish không ghi approved_time; `OtherDeliveryTrip::approvedTimeOf()` chỉ trả khi trạng thái đã qua Duyệt; lọc Ngày duyệt kèm trạng thái.
+- [x] #12505 Tuyến không có sẵn: nút × ô Điểm đầu/cuối/Cước; câu lỗi trần tiền/km rõ ràng (FE + BE).
+- [x] #12504 Phiếu nhập lại: In + Lịch sử ở danh sách và chi tiết (route print-data/histories, log tạo + Đã xuất lại).
+- [ ] Chờ user: PNL `canView` chỉ người tạo — có nới theo phạm vi như PXL không.
+
+## Ngày 07/12/2026 — QA #12498 + lỗi In/Excel bên ERP (@junfoke)
+- [x] 07/12/2026 — Lỗi #12498: danh sách Chuyến xe khác — Người tạo / Người cập nhật dạng "Tên - mã phòng"; Ngày tạo / cập nhật / duyệt có giờ; cột Trạng thái mặc định đứng ngay trước Hành động; dropdown Người tạo cùng nguồn, cùng dạng màn Khách hàng; sort Biển số xe, Nhà cung cấp; thêm cột Người duyệt — bấm Duyệt (kể cả từ Trung tâm duyệt) giờ ghi `approver_id`, chuyến duyệt trước đó tra lịch sử duyệt HRM, chuyến duyệt bên ERP để trống (ERP không ghi). Đã push develop: api `1c75fa150`, client `54ce8c3bb`.
+- [x] 07/12/2026 — Xử lý lỗi ERP (dev-erp `/admin/other_delivery_trips`): In và Xuất Excel 1 chuyến lỗi "property 'name' of non-object" — `getDataPrint()` của `OtherDeliveryTripService` chỉ chạy đúng với tuyến cố định + có bảng giá hiệu lực ⇒ không còn sập khi thiếu tuyến / dòng xe / tải trọng / lái xe / bảng giá (ô thiếu để trống; "Tuyến không có sẵn" in "Điểm đi - Điểm đến"); bảng nhân viên không sập khi thiếu NV / phiếu; Excel nạp thêm thông tin nhân viên. ERP `45d6b4011e` (gop_db, đã push) + merge `gop_db` → `develop_02` `074310501b` (đã push, kéo theo 4 commit gop_db khác). Còn: mẫu in DB id 329 gắn nhầm tải trọng vào ô "Số km 1 chiều" — dữ liệu mẫu, chưa sửa.

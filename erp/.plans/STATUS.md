@@ -36,6 +36,8 @@
 
 ## Hoàn thành
 
+- [Chặn lập mới báo giá / hợp đồng bán / phụ lục trên ERP — chuyển sang HRM](chan-lap-bao-gia-hop-dong-erp/plan.md) — @junfoke 2026-12-07. 65 route + ẩn nút, gop_db `b31e15df50` (đã push). Deploy: `route:clear` + `view:clear`.
+- [Sửa lỗi 07/12: thông báo phiếu CCTT trỏ sang HRM; Phiếu nhập lại ai thấy ở DS thì xem được chi tiết / in; In / Excel 1 chuyến xe khác](../../hrm/.plans/gop-db/ho-tro-van-hanh/plan.md) — @junfoke 2026-12-07. gop_db `4f0db01f5d` `8bd9fa2ea8` `45d6b4011e` (đã push); `45d6b4011e` merge develop_02 `074310501b`. Chi tiết: `wr-service-quotation`, `ho-tro-van-hanh`, `chuyen-xe-khac` (plan gop-db).
 - [Hỗ trợ / sửa lỗi prod 04/12: Tạo luồng mua báo rõ lỗi + X-Request-ID; phiếu kiểm kê In/Excel không làm tròn SL; phiếu kiểm kê 504 khi thủ kho xử lý (N+1); serial rỗng ghi đè HĐ / mất ô chọn serial](ho-tro-sql-du-lieu-prod/plan.md) — @junfoke 2026-12-04. gop_db `6ac7ef921e`, `e3b0c32619`, `55208adf63`, `b858ce7c10`, `899c02a67a` (đã push)
 - [CTKM: mở lại menu ERP song song HRM để test + TC phần khai báo (67 ca)](erp-chuong-trinh-khuyen-mai/plan.md) — @junfoke 2026-12-04. develop_02 `0eb3fe8a3b` (đã push)
 - [#12195 lên prod: SL thập phân luồng Mua hàng](12195-mua-hang-sl-thap-phan/plan.md) — @junfoke 2026-11-30. Merge `task_12195` → `gop_db` `17d8567787` (đã push). **Deploy prod chạy `php artisan migrate`.**

@@ -205,3 +205,14 @@ Popup: Số báo giá / Mã dự án, Khách hàng, Người đăng ký (chỉ �
 - **Blocked:** không.
 - **Cập nhật cuối ngày 30/11:** rà soát độc lập xong (0 nghiêm trọng, 5 quan trọng → sửa 4 + 1 giữ có lý do, 7 nhỏ để sau — ledger `.superpowers/sdd/plan/progress.md`). ĐÃ MERGE develop (api `9870ae3f7`, client `568df4a2d`). Còn: lên gop_db khi user yêu cầu; 7 điểm nhỏ.
 
+
+## Testcase cập nhật (07/12/2026)
+- [x] `docs/gen_testcase.py` viết lại phủ GĐ1 + GĐ2 + #12349 + #12091 (khuôn `build_chuan` loại phiếu): 86 TC / 13 nhóm, check_tc 0 lỗi, ghi đè bản 18/11 (còn trong lịch sử git). Nhãn / câu báo lấy từ code develop. Chưa chạy thử trên hệ thống.
+- [ ] HDSD + SRS trong `docs/` (18/11) vẫn là bản GĐ1 — chưa cập nhật GĐ2.
+
+## Ngày 07/12/2026 — QA #12506 #12510 #12513 (@junfoke) — CHƯA commit
+- [x] 07/12/2026 — Lỗi #12506 (tab Đăng ký khách hàng): cột "Nguồn" đổi thành "Số báo giá" (cả Excel và bản in); Người đăng ký dạng "Tên - mã phòng"; ô Số ngày gia hạn không gõ / dán được dấu ".". Đã xem ảnh tên cột mới.
+- [ ] #12506 mục 3 (link báo giá KH cá nhân lỗi): chưa tái hiện — local mở bình thường, local không có KH "Hồ Đức Thiện", chưa có tài khoản dev-hrm ⇒ cần QA gửi đúng link lỗi hoặc cấp tài khoản dev.
+- [x] 07/12/2026 — Lỗi #12510 (tab Phiếu yêu cầu): mã phiếu mới có mã công ty phía trước (`TPE.YCDK-2026-00001`), phiếu cũ giữ mã (đã soạn SQL đổi mã cũ cho prod, chưa chạy); hiện số báo giá nguồn + ngày tạo; Người duyệt dạng "Tên - mã phòng" (trong popup chi tiết); thêm cột Người cập nhật / Ngày cập nhật (ai đã lưu cấu hình cột phải tự bật 2 cột mới). 61/61 test BE đạt.
+- [x] 07/12/2026 — Lỗi #12513 (tab Phiếu yêu cầu): sort cột Khách hàng và Nguồn; bỏ icon Xem; lịch sử theo mẫu chung (gửi duyệt ghi "Tạo mới"; từ chối / duyệt ghi "Thay đổi trạng thái: Chờ … duyệt → Từ chối"). Có test BE; local không có phiếu nên mới xem được tiêu đề cột.
+- Code nằm ở worktree develop (hrm-api + hrm-client), chưa commit — chờ user đồng ý sửa component chung `V2BasePickerFilter.vue` (#12509/#12511, xem `ho-tro-van-hanh`) rồi commit chung đợt. Không có migration. Popup Gia hạn dự án TKT cũng gõ được "." — ngoài phạm vi, chưa sửa.
