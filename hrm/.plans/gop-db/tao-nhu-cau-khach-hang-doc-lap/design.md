@@ -30,3 +30,5 @@ Người phụ trách: @dnsnamdang
 ## Hồ sơ con (04/12/2026)
 - `app-cskh-truoc-ban/` — mockup app phân hệ CSKH trước bán (nhu cầu + báo giá + khách hàng, TPE/Toyota). Chưa code.
 - `danh-muc-nguon-khach-hang/` — danh mục Nguồn khách hàng + trường bắt buộc trên nhu cầu độc lập. Thiết kế, chưa code.
+- `rang-buoc-dang-ky-cham-soc/` — (05/12) 1 KH chỉ 1 Kinh doanh chăm sóc trong thời gian đăng ký; KD khác tạo nhu cầu bị chặn kèm câu báo. Thiết kế, còn tồn R1–R5.
+- `cau-hinh-danh-muc-web/` — (05/12) plan Đợt 1: danh mục Nguồn KH + cấu hình Mức ưu tiên chăm sóc + nhóm menu Thiết lập (web). Lộ trình 4 đợt ở `app-cskh-truoc-ban/plan.md`. Chưa code.

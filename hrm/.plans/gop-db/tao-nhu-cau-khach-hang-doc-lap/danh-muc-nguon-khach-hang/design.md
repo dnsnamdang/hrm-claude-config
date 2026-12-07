@@ -66,3 +66,6 @@ Biết khách hàng của mỗi nhu cầu **tới từ kênh nào** (khách gi�
 
 ## Bước tiếp
 User duyệt hồ sơ này (kèm mục 3) → viết plan (hrm-api + hrm-client, nhánh gop_db-tao-nhu-cau-doc-lap) → xin phép code.
+
+- 05/12 (T2): **bỏ cột Mã** — danh mục chỉ có Tên * · Mô tả · Trạng thái (thay cho `code` tự sinh `NKH.xxxx` ở mục 1).
+- 05/12 (T1c): danh mục **dùng chung mọi công ty** trong cổng, không lọc theo công ty đang chọn.
