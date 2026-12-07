@@ -19,6 +19,10 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
+## Họp trực tuyến (LiveKit, gắn phiếu Meeting) — GĐ1–GĐ4 CODE XONG, ĐÃ PUSH 3 nhánh riêng 05/12 (chưa merge gop_db/develop); Android build + PiP thử máy ảo ĐẠT (2026-12-05, @dnsnamdang) → [plan](../meeting-online/plan.md)
+- **07/12/2026 Bảng trắng đợt 2 (đủ công cụ + phân trang): CODE XONG BE + web, CHƯA commit** — nhánh `gop_db-bang-trang-dot-2` (worktree `wt-hop-truc-tuyen`), 1 migration mới chỉ chạy DB local. PHPUnit 464/464, e2e bảng trắng 22 + 9 + 10 đạt. Tiếp: user thử local ⇒ chạy lại e2e phòng họp còn lại ⇒ hỏi commit / push / deploy. Checkpoint: [bang-trang/plan.md](../meeting-online/bang-trang/plan.md) "07/12/2026 14:30 (wrap up)". Khoá mic + khung hình không nhảy: ĐÃ LÊN PROD TPE 07/12.
+- Nhánh `gop_db-hop-truc-tuyen` (api HEAD 2b706b8f9 · client b6e04b822) + TPE_APP `feature/hop-truc-tuyen` 77852d2. Checkpoint cuối: plan.md "05/12/2026 (khuya) — wrap up". Cấu hình LiveKit local: `.plans/meeting-online/livekit-local.yaml`.
+
 ## Cherry-pick 03/12 lên gop_db — ĐÃ PUSH gop_db (2026-12-03, @nguyentrancu97)
 - Cấu hình chặn luồng quá hạn theo cty đang thao tác: api `28887393d`, client `914fbf4b6` (plan `.plans/due-config-theo-cong-ty/`).
 - Danh sách hàng hoá số từng công ty + sắp xếp: api `f5fec42a2`, client `9c7ac0f1e` (plan `.plans/danh-sach-hang-hoa-cot-ton-gia/plan.md`).
@@ -118,6 +122,7 @@ Deploy cần `php artisan migrate` (migration `2026_12_02_120000`). Plan: `kiem-
 ## Sắp lại menu phân hệ CSKH trước bán + Bán hàng — HOÀN THÀNH, ĐÃ PUSH gop_db (client `df1cdc1ed`) + ĐÃ DEPLOY PROD TPE 04/12 (client `e50570d94`) + dev hrm_crm có sẵn; chưa kiểm Playwright; còn việc tay ở Cài đặt phân hệ + gắn màn HĐNT khi merge (2026-12-04, @dnsnamdang) → [plan](sap-lai-menu-cskh-ban-hang/plan.md)
 
 ## Tạo nhu cầu khách hàng độc lập (không qua meeting, 2 biến thể TPE/Toyota) — ĐÃ COMMIT 03/12 (api f3abf1195+3254c9032+2b0a6bba1 · client 4b004e4c2+2b3e8e74b), CHƯA PUSH/MERGE — checkpoint 04/12: chờ user xem thử + báo push/merge; server :8000/:3000 đang chạy code worktree — worktree wt-tao-nhu-cau-doc-lap, nhánh gop_db-tao-nhu-cau-doc-lap; 3 migration 2026_12_03_* đã chạy db_gop_6_11 (@dnsnamdang) → [design](tao-nhu-cau-khach-hang-doc-lap/design.md)
+  - **Checkpoint 07/12 (CSKH trước bán app):** Đợt 4a + 4b (+ bổ sung A/B1–B6) CODE XONG + **ĐÃ PUSH** — TPE_APP `origin/feature/cskh-truoc-ban` HEAD 2974581f · hrm-api `origin/gop_db-tao-nhu-cau-doc-lap` HEAD a0ee918cd (chưa merge). Máy ảo TPE đạt, Toyota chưa kiểm. Bàn giao: [HANDOFF-4b](tao-nhu-cau-khach-hang-doc-lap/app-cskh/HANDOFF-4b.md). Plan 4c Báo giá nhanh đã viết (app-cskh/plan-4c.md), **đang hỏi Q1** (khoá Đơn giá như web?) — còn Q2, Q3; chưa code. Còn: kiểm Toyota trên máy ảo.
   - **Hồ sơ con 04/12:** [app CSKH trước bán](tao-nhu-cau-khach-hang-doc-lap/app-cskh-truoc-ban/design.md) — mockup Pen 26 màn × 2 (TPE/Toyota), đã chốt A1–A15, chưa code · [danh mục Nguồn khách hàng](tao-nhu-cau-khach-hang-doc-lap/danh-muc-nguon-khach-hang/design.md) — thiết kế N1–N4 + mục 3 đã duyệt; **CHỜ USER DUYỆT thiết kế Pen** rồi mới viết plan
 
 ## Tiền hỗ trợ cơm: phiếu công tác kỹ thuật cách Nơi xuất phát ≥ 5km không tính + thiết lập 'không ăn cơm' chọn thêm danh sách nhân sự — HOÀN THÀNH, ĐÃ PUSH gop_db (api `246ab4087`, client `7cf8fc83a`) + ĐÃ DEPLOY PROD tpe 30/11 (2026-11-30, @cuong61n) → [plan](rice-tien-com-ct-kythuat-5km/plan.md)
@@ -4450,3 +4455,4 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
   Quy hoạch lại 24 phân hệ / 5 nhóm theo Sơ đồ tổng thể v1.6; dựng base 17 phân hệ mới.
   Bước tiếp: user test 17 màn edit/detail. Giai đoạn 2 = `chuyen-code-phan-he`.
   Chi tiết + gotcha: plan.md | Spec: docs/superpowers/specs/gop-db/2026-07-30-tach-phan-he-erp-hrm-design.md | Tóm tắt: .plans/gop-db/tach-phan-he-erp-hrm/design.md
+- 06/12/2026 Họp trực tuyến: ĐÃ PUSH thêm GĐ5a bảng trắng + ghi âm chỉ lưu/gửi chuyển chữ tay (api d9cc71458 · client a5e417a51 · app d8a21a87). Chưa merge. Đọc meeting-online/plan.md mục Checkpoint 06/12.

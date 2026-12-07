@@ -49,6 +49,13 @@ nohup <lk>/livekit/1.13.11/bin/livekit-server --config <livekit-meeting.yaml> > 
 - Bẫy: Mac hay đổi IP LAN (DHCP: .2.4 → .120.91 → .120.72 trong 04/12) ⇒ "Mất kết nối phòng họp" (màn chờ khách vẫn vào được vì chưa dùng LiveKit). Sửa: `node_ip` = `ipconfig getifaddr en0` rồi khởi động lại LiveKit theo PID cổng 7880.
 - Bẫy đã gặp: webhook participant_joined của HRM mời người lạ ra ⇒ đá luôn máy ghi (identity `EG_…`, kind EGRESS) ⇒ ghi chết sau 2s.
 
+## App TPE (GĐ4, 05/12/2026)
+- Worktree `wt-hop-truc-tuyen/tpe-app` (nhánh `feature/hop-truc-tuyen`), chạy trong `app/`. Worktree mới: `pod install` (~10 phút). `make gen` trên develop đang hỏng ở `chat_room_page.dart` ⇒ route mới đã chèn tay vào `app_router.gr.dart`.
+- iOS máy ảo: `fvm flutter run --debug -t lib/main.dart --flavor tpeLocal --dart-define=FLAVOR=tpeLocal --dart-define=APP_API_BASE_URL=http://127.0.0.1:8090/api/ -d <udid>`; app = `com.tanphat.app` (`com.tanphat.erp.hrm.app` là app KHÁC).
+- Android máy ảo (AVD Pixel_API_35): `fvm flutter build apk --debug --flavor tpeLocal -t lib/main.dart --dart-define=FLAVOR=tpeLocal --dart-define=APP_API_BASE_URL=http://10.0.2.2:8090/api/` (~15 phút, cần ≥ 10 GB trống) ⇒ `adb install -r build/app/outputs/flutter-apk/app-tpelocal-debug.apk`.
+  adb ở `~/Library/Android/sdk/platform-tools/` (không trong PATH). BẮT BUỘC `adb reverse tcp:7880 tcp:7880` (LIVEKIT_URL=ws://127.0.0.1:7880) — hay mất khi adb khởi động lại ⇒ "Không vào được phòng họp".
+- Cấu hình LiveKit lưu bền: `livekit-local.yaml` (thư mục này).
+
 ## Tắt
 `lsof -nP -iTCP:<cổng> -sTCP:LISTEN -t` ⇒ `kill <PID>` cho 8090, 3090, 7880; `docker rm -f hrm-egress hrm-s3`; trả `.env` từ `.env.bak_goc`.
 

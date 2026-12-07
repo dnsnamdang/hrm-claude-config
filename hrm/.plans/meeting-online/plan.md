@@ -378,6 +378,8 @@ Theo design §11 + `mockup-giao-dien-v2.html`. Không migration. Code phải đ�
 
 ## GĐ3 — Ghi âm ⇒ biên bản AI (chi tiết, viết 04/12/2026)
 
+**XONG 04/12/2026** — api `50cdd3432..e77154081`, client `3b0ffcee6..b6e04b822` (chưa push). PHPUnit MeetingOnline 301 OK; e2e phieu 16 · room 24 · guest 30. Thêm theo user: tab "Họp trực tuyến" trước Biên bản, phân trang 2 bảng, thời gian theo giây + Vắng mặt (gợi ý), nhãn đoạn ghi theo biên bản AI; sửa GĐ1: giữ quyền chủ trì 30s khi rớt mạng + API rời phòng nhả quyền ngay.
+
 **User chốt 04/12:** ghi ở MÁY CHỦ bằng LiveKit Egress, làm chuẩn 1 lần (không làm bản ghi ở trình duyệt). Chức năng không gấp go-live.
 Code phải được user cho phép riêng. Migration GĐ3 phải nêu tên + DB trước khi chạy.
 
@@ -398,10 +400,10 @@ Code phải được user cho phép riêng. Migration GĐ3 phải nêu tên + DB
   `egressInfo.roomName` tiền tố `mtg_` (cùng chỗ GĐ1 đã thêm cho `mtg_`).
 
 ### Task 22: Môi trường ghi âm local (không phải source)
-- [ ] HỎI user trước: cài Docker trên Mac (đề xuất `colima` + `docker` CLI qua brew, nhẹ hơn Docker Desktop).
-- [ ] Redis local cho LiveKit (`redis:` trong `scratchpad/livekit-meeting.yaml`) + container `livekit/egress` (config: ws_url
+- [x] HỎI user trước: cài Docker trên Mac (đề xuất `colima` + `docker` CLI qua brew, nhẹ hơn Docker Desktop).
+- [x] Redis local cho LiveKit (`redis:` trong `scratchpad/livekit-meeting.yaml`) + container `livekit/egress` (config: ws_url
   `ws://host.docker.internal:7880`, api key/secret dev, redis, S3 dev prefix) ⇒ khởi động lại LiveKit local (theo PID).
-- [ ] Thử tay: `StartRoomCompositeEgress audio_only` vào phòng thử 2 người 2 phút ⇒ file OGG trên S3 nghe được; ghi lại vào `chay-thu-local.md`.
+- [x] Thử tay: `StartRoomCompositeEgress audio_only` vào phòng thử 2 người 2 phút ⇒ file OGG trên S3 nghe được; ghi lại vào `chay-thu-local.md`.
 
 ### Task 23 (BE): Bảng + bật/tắt ghi âm
 **Files:** migration `Modules/Assign/Database/Migrations/2026_12_04_000001_create_meeting_online_recordings_table.php`; model
@@ -440,17 +442,58 @@ Code phải được user cho phép riêng. Migration GĐ3 phải nêu tên + DB
 - Kiểm Playwright đo DOM ở 1440×900 và 390×844 (CLAUDE.md).
 
 ### Task 26: Kiểm tổng GĐ3
-- [ ] E2E (môi trường Task 22): chủ trì bật ⇒ NV 34 + khách thấy thông báo; người vào sau thấy ngay; không phải chủ trì không có nút;
+- [x] E2E (môi trường Task 22): chủ trì bật ⇒ NV 34 + khách thấy thông báo; người vào sau thấy ngay; không phải chủ trì không có nút;
   dừng ⇒ hết thông báo; bật–tắt 2 đoạn ⇒ kết thúc phòng ⇒ phiếu có 1 bản biên bản AI mới trạng thái "đang chuyển chữ" (local không chạy Whisper).
-- [ ] Chạy lại 3 spec meeting-online cũ + PHPUnit MeetingOnline + MeetingAi; soát tổng GĐ3; cập nhật `chay-thu-local.md` + mục deploy.
+- [x] Chạy lại 3 spec meeting-online cũ + PHPUnit MeetingOnline + MeetingAi; soát tổng GĐ3; cập nhật `chay-thu-local.md` + mục deploy.
 
 ### Deploy GĐ3 (chưa làm, mỗi bước hỏi user)
 - GĐ0 Task 0.3 trên máy chủ thật (đo CPU) ⇒ chốt chỗ chạy Egress (VM .104 nâng cấp hoặc máy mới).
 - LiveKit prod: thêm `redis`, cài `livekit/egress`, khởi động lại (hỏi giờ). S3: khoá + prefix cho Egress (không public).
-- HRM: migration `2026_12_04_000001_*`, `.env` `MEETING_ONLINE_RECORDING_*`, ffmpeg đã có (biên bản AI), worker `meeting_ai` đang chạy.
+- HRM: migration `2026_12_04_000001_*`, `.env` `MEETING_ONLINE_RECORDING=true`, `MEETING_ONLINE_REC_S3_*` (nên khoá S3 riêng chỉ quyền prefix ghi âm — để trống sẽ dùng `AWS_*` và gửi khoá chính sang Egress), `MEETING_ONLINE_REC_MAX_HOURS`, `MEETING_ONLINE_FFMPEG`; LiveKit URL phải wss/https; webhook LiveKit gửi cả `egress_*`; worker `meeting_ai` chạy Finalize + StopMeetingRecording; thử 1 lượt Whisper thật trên file OGG nối ở dev-hrm trước khi bật prod, ffmpeg đã có (biên bản AI), worker `meeting_ai` đang chạy.
 
-## GĐ4 — App TPE (tóm tắt)
-- Nút "Vào họp" trên phiếu/lịch trong app; màn phòng họp Flutter (LiveKit Flutter đã có), xem màn chia sẻ, chat; không chia sẻ màn hình.
+## GĐ4 — Phòng họp trên app TPE (chi tiết, viết 04/12/2026)
+
+**User chốt 04/12:** phạm vi ĐẦY ĐỦ như web, trừ việc tự chia sẻ màn hình của mình (vẫn XEM được màn hình người khác chia sẻ). Code phải được user cho phép riêng.
+**Nhánh:** TPE_APP `feature/hop-truc-tuyen` từ `develop` (chốt 03/12). BE dùng lại API GĐ1–GĐ3 trên `gop_db-hop-truc-tuyen` (chỉ sửa BE nếu thiếu, hỏi trước).
+**Luật làm app** (TPE_APP/CLAUDE.md + bộ skill `app-*` ở HRM/.claude/skills): `fvm flutter`; hỏi trước khi sửa widget dùng chung (`common_view/`, `custom_view/`, `base/`, `utils/`); mọi nút có icon (`PrimaryButton`/`SecondaryButton`/`DangerButton`); "xong" = đã thử trên máy ảo (skill `app-simulator-test`). Subagent chỉ code + `flutter analyze` + unit test; **phiên chính tự chạy máy ảo** (bài học: agent nền không build/simulator).
+
+### Cách làm (Claude chốt, user sửa được)
+- **Tái dùng phần gọi 1–1** (`ui/chat/call/`): mẫu `CallMedia` → viết `MeetingMedia` (nhiều người: danh sách participant + track camera/màn hình/mic theo từng người, người đang nói), `LiveKitMeetingMedia` thật + bản giả để unit test; dùng lại `AppCallPermissions`/`CallPermissionPrompt`, `CallWakelock`, `CallGlassBar`/`CallBarButton`/`CallChip`/`CallClock`, `VideoTrackRenderer`, loa (`setSpeakerOutputPreferred`), `ChatPersonAvatar` + dòng chức danh (mã phòng) + chip công ty (luật `company_code ≠ meeting_company_code` như web).
+- **Không đổ chuông / không CallKit** (họp không có cuộc gọi đến). Xuống nền: giữ tiếng (iOS UIBackgroundModes `audio` đã có ở 3 flavor TPE), camera tự tạm dừng như gọi 1–1; Android dùng foreground service + PiP sẵn có (xem chỗ đang gắn cứng `CallController` ⇒ tách giao diện nhỏ nếu cần — hỏi trước khi sửa file dùng chung).
+- **Đang gọi 1–1 thì không vào họp được và ngược lại** (1 phiên media tại 1 thời điểm) — báo câu rõ.
+- **Realtime trong phòng** theo gói data LiveKit từ máy chủ như web (`from` null): `host.changed`, `recording.changed`, `chat.message`, `lobby.changed`, các gói mời ra / tắt mic. Đọc metadata phòng/participant như web (`roomPeople.js` là chuẩn: hồ sơ, ẩn máy ghi `kind == EGRESS` / `EG_`). Nối lại ⇒ `GET state` (chủ trì, ghi âm, `host_grace_remaining_ms` ⇒ hẹn hỏi lại như web).
+- **Thiết bị gửi lên join:** `device: ios|android`.
+- **Ngoài phạm vi:** khách vào bằng app (khách vẫn dùng link web), tự chia sẻ màn hình, push mời vào họp, ghi hình.
+
+### Task 27: Mockup app (thiết kế, không phải source)
+- [x] (05/12, vẽ ở `hop-truc-tuyen-app.pen`) Vẽ trong `meeting-mobile.pen` (khu mới, theo khuôn màn gọi 1–1 của app + màu navy web v2), các khung: (1) Hub phiếu Meeting có khối "Họp trực tuyến" + nút "Vào họp" (trạng thái: chưa mở · đang họp x người · đã đóng) và thẻ meeting trong lịch có nút vào nhanh; (2) màn chuẩn bị (xem trước camera, mic, loa); (3) phòng họp dọc: 1 / 2 / 3–4 / 5+ người (vuốt trang), viền người đang nói, biển tên; (4) có người chia sẻ màn hình (dọc + xoay ngang, chạm phóng to); (5) thanh điều khiển + menu ⋯; (6) sheet Người tham gia (tìm nhanh, phòng chờ, thao tác chủ trì) ; (7) sheet Chat; (8) chấm đỏ "Cuộc họp đang được ghi âm" + nút Ghi âm cho chủ trì; (9) cửa sổ thu nhỏ trong app; (10) màn lỗi/kết thúc (chưa mở, đầy, bị mời ra, cuộc họp kết thúc).
+- [x] User duyệt mockup ⇒ mới làm Task 28+. (05/12)
+
+### Task 28 (app data): API + model
+- `MeetingOnlineApiService` (`@LazySingleton`, theo `chat_call_api_service.dart`): join, leave, state, mute, remove, end, mute-all, transfer-host, recording, messages (GET/POST), lobby (GET, admit, reject, admit-all, reject-all), log. Model join/state/message/lobby; map lỗi join (403/409 not_open+open_at/409 full/410/503) ra câu tiếng Việt.
+- `MeetingFormData.onlineRoom` đọc `online_room` {enabled, code, url, status, open_at, close_at, can_join, is_live, used}; thẻ lịch đọc cờ tương ứng nếu API danh sách có (không có ⇒ chỉ hub, ghi lại, hỏi trước khi thêm vào BE).
+- Unit test parse + map lỗi.
+
+### Task 29 (app lõi): MeetingRoomController + MeetingMedia
+- Vòng đời: chuẩn bị ⇒ join API ⇒ connect ⇒ trong phòng ⇒ nối lại / rời (gọi `leave` rồi ngắt, lỗi vẫn rời) / bị mời ra / kết thúc / phòng đóng. Chặn khi đang gọi 1–1.
+- Người tham gia + hồ sơ từ metadata, ẩn máy ghi; người đang nói; track màn hình chia sẻ; chủ trì hiện hành; cờ ghi âm (join + metadata + gói); đồng hồ thời lượng (`started_at` + lệch giờ `server_time`); hẹn hỏi lại chủ trì vắng theo `host_grace_remaining_ms`.
+- Unit test bằng `MeetingMedia` giả: vào/ra, đổi chủ trì, ghi âm bật/tắt, bị mời ra, nối lại, máy ghi bị ẩn.
+
+### Task 30 (app UI): màn phòng họp
+- Lưới video theo mockup + phân trang, chế độ chia sẻ màn hình, thanh điều khiển (mic, camera, đổi camera, loa, người tham gia, chat, ⋯, rời), chip ghi âm, đồng hồ, biển tên, cửa sổ thu nhỏ trong app.
+
+### Task 31 (app UI): người tham gia, phòng chờ, chủ trì, chat
+- Sheet Người tham gia (tìm bỏ dấu), Phòng chờ (cho vào / từ chối / cho tất cả), menu chủ trì (tắt mic, mời ra, trao quyền, tắt mic tất cả, bật/tắt ghi âm, kết thúc cho tất cả — xác nhận bằng `showAppConfirm`), sheet Chat (lịch sử + gửi, tin của mình theo `client_nonce` như web).
+
+### Task 32 (app hệ thống): nền, quyền, lối vào
+- Quyền mic/camera (cho vào với mic/camera tắt khi bị từ chối), wakelock, xuống nền giữ tiếng, Android foreground service + PiP, iOS tạm dừng camera khi nền.
+- Lối vào: nút "Vào họp" ở Hub (theo `online_room`), thẻ meeting ở lịch/tổng quan; mở phòng từ link `/hop/<mã>` khi đã đăng nhập (nếu app đang xử lý link — kiểm trước).
+
+### Task 33: Kiểm tổng GĐ4
+- [x] `flutter analyze` sạch, unit test xanh. (397 test, 05/12)
+- [x] (05/12: 1 máy ảo iOS NV 13 + web NV 34 + khách; ĐẠT) Máy ảo iOS (2 máy: NV 13 + NV 34) + web cùng phòng: vào/ra, mic/cam, nói ⇒ viền, chia sẻ màn hình từ web ⇒ app xem, chat 2 chiều, chủ trì trên app tắt mic / mời ra / duyệt khách web / ghi âm / kết thúc, người vào sau thấy ghi âm, rớt mạng (tắt Wi-Fi máy ảo) ⇒ nối lại, xuống nền giữ tiếng. Theo ma trận của skill `app-simulator-test`.
+- [x] Android (máy ảo/thiết bị nếu có): PiP + foreground service. (05/12 AVD Android 15 ĐẠT)
+- [x] Soát tổng GĐ4; cập nhật `chay-thu-local.md` (chạy app tpeLocal trỏ API :8090 + LiveKit LAN IP).
 
 ---
 
@@ -463,3 +506,65 @@ CHẶN BẬT PROD: TrustProxies::$proxies = null (file dùng chung) — nếu pr
 Hoãn (ghi sổ): gói chat.message qua LiveKit còn employee_id của nhân viên vào qua phòng chờ; "Từ chối tất cả" bỏ sót dòng chờ đang vắng; dấu mời ra chỉ trong cache; đăng nhập xong không quay lại link; JWT hết hạn trên /hop về /login (code dùng chung).
 Bước tiếp theo: user thử tay GĐ2; GĐ0 hạ tầng khi có máy; viết chi tiết GĐ3 (ghi âm ⇒ biên bản AI).
 Blocked: push nhánh + xoá 5 dòng files rác — auto-mode chặn, user tự chạy.
+
+### Checkpoint — 05/12/2026 — GĐ4 (app) CODE XONG
+- TPE_APP nhánh `feature/hop-truc-tuyen` (worktree `websites/wt-hop-truc-tuyen/tpe-app`, từ origin/develop f4ec292) → HEAD 77852d2, 18 commit, CHƯA push.
+- hrm-api `gop_db-hop-truc-tuyen` thêm: c34c6bbf1 (online_room ở danh sách meeting cho app), 2b706b8f9 (gọi 1–1 cho người đang họp ⇒ bận). CHƯA push.
+- User chốt 05/12: mockup duyệt (5+ người ô mình nổi, chip xám, chat gửi tệp, 30 người); thẻ Tổng quan có nút Vào họp (BE trả online_room); chặn gọi 1–1 khi đang họp (app + BE trả bận); deep link /hop để sau; PiP Android làm (× chỉ đóng khung).
+- Kiểm: 397 unit/widget test; chạy thử iOS máy ảo (NV 13) + web (NV 34) + khách — ảnh scratchpad gd4-test/. Lỗi tìm được khi chạy thử đã sửa (body rỗng const, Hub tải lại, chữ…).
+- CÒN: build Android (Kotlin chưa biên dịch) + PiP trên máy; chặn gọi 1–1 qua socket thật; iOS VoIP khi đang họp; danh sách đầy đủ ở tpe-app/.superpowers/sdd/plan/review-gd4-final.md.
+- Lỗi có sẵn ngoài GĐ4 (ghi lại): build_runner develop hỏng ở chat_room_page.dart (chatFilePickNotice); chat_call_api_service gửi body `const {}` ⇒ Hủy/Cúp lỗi ở bản debug; màn chọn phân hệ bấm MEETING mở Chấm công (2 lần trên máy ảo, chưa kiểm nguyên nhân).
+
+### Checkpoint — 05/12/2026 (khuya) — wrap up
+Vừa hoàn thành: Task 33 phần iOS + soát tổng GĐ4 (đánh dấu ở checkpoint trên). Thử build Android debug tpeLocal (AVD Pixel_API_35).
+Đang làm dở: build Android FAIL sau 14' ở `:app:mergeTpeLocalDebugNativeLibs` — "No space left on device" (đầy ổ, KHÔNG phải lỗi code). Chưa rõ compileKotlin đã qua chưa.
+Bước tiếp theo (phiên mới, sau khi user restart máy):
+1. Kiểm dung lượng trống (`df -h /`), cần ≥ 10 GB cho Gradle.
+2. Build lại: trong `wt-hop-truc-tuyen/tpe-app/app`: `fvm flutter build apk --debug --flavor tpeLocal -t lib/main.dart --dart-define=FLAVOR=tpeLocal --dart-define=APP_API_BASE_URL=http://10.0.2.2:8090/api/`.
+3. Bật môi trường thử lại (restart máy tắt hết): API :8090 (php -S, hrm-api worktree), Nuxt :3090, LiveKit theo `HRM/.plans/meeting-online/livekit-local.yaml` (sửa node_ip = IP LAN mới), colima + container hrm-egress/hrm-s3, redis.
+4. Emulator: `~/Library/Android/sdk/emulator/emulator -avd Pixel_API_35`; adb (không có trong PATH) `~/Library/Android/sdk/platform-tools/adb reverse tcp:7880 tcp:7880` + `tcp:8090` (LIVEKIT_URL=ws://127.0.0.1:7880).
+5. Cài APK, vào họp cùng web NV 34, thử PiP (về Home ⇒ khung nổi, nút mic/rời, × chỉ đóng khung), foreground service, và PiP gọi 1–1 không có nút họp.
+Blocked: ổ đĩa đầy (user restart máy để giải phóng).
+Dữ liệu local chưa trả: phiếu 14126 (giờ đã dời), meeting_employees 41157 (NV 34 thêm vào phiếu). .env worktree hrm-api vẫn ở khối thử (bản gốc .env.bak_goc).
+
+### Checkpoint — 05/12/2026 22:15 — Android ĐẠT
+User dọn ổ (không restart). Build Android debug tpeLocal THÀNH CÔNG (Kotlin biên dịch qua). Máy ảo Pixel_API_35 (Android 15), NV 13:
+- Vào họp phiếu 14126 ĐẠT (lần đầu "Không vào được" vì mất adb reverse 7880 — môi trường; nối lại + Thử lại thì vào).
+- Home ⇒ tự vào PiP (mode=pinned), khung hiện tên + "Chỉ có bạn"; foreground service + thông báo tpe_call_ongoing (2 nút).
+- Nút mic trong PiP: tắt mic thật (WebRTC MuteStream 1), biểu tượng đổi, mở lại app thanh nút khớp "Bật mic".
+- × của PiP: chỉ đóng khung, vẫn trong phòng (không participant_left, thông báo còn), mở lại app tiếp tục đồng hồ.
+- Rời họp trong PiP (chủ trì) ⇒ app bật lên sheet Rời họp/Kết thúc/Huỷ ⇒ Rời họp: POST leave, participant_left, thông báo mất, về Tổng quan.
+- Ảnh: scratchpad gd4-test/a01..a08.
+Còn chưa kiểm: PiP gọi 1–1 không dính nút họp (local không có socket chat), Android < 12, máy thật, iOS VoIP khi đang họp.
+LiveKit local đã khởi động lại với node_ip 192.168.2.4.
+
+### Việc trước khi bật prod — webhook LiveKit nặng (06/12/2026, từ thử tải GĐ0 Task 0.2)
+- Đo: 1.218 webhook/~10' thử tải (đều 200) ⇒ hrm-app ~2 lõi CPU; gần hết là sự kiện bị bỏ qua nhưng vẫn khởi động Laravel.
+- User duyệt hướng D → A (06/12):
+  - D: log nginx có `$request_time` cho cổng TPE — script `nginx-timed-log.sh` (thư mục này), user tự chạy `ssh -p 2225 erp_tpe@124.158.4.24 'bash -s' < nginx-timed-log.sh` (Claude Code chặn sửa nginx prod).
+  - A: `public/livekit-webhook.php` + `app/Support/LiveKit/WebhookEarlyFilter.php` (lọc sớm, không cần khoá: chỉ BỎ sự kiện mà CallService/MeetingOnlineService vốn bỏ qua; còn lại require index.php, Laravel kiểm chữ ký như cũ) + test. Khi deploy thêm nginx `location = /api/v1/assign/chat/calls/livekit-webhook` → fastcgi SCRIPT_FILENAME livekit-webhook.php. Claude Code chặn tạo file trong app/ — chờ user mở quyền.
+  - Sau: B (xử lý vào/rời phòng họp qua hàng đợi), C (`config:cache`/`event:cache` — rà env() toàn repo, việc riêng).
+- 06/12 00:33: D ĐÃ CHẠY (user tự chạy script; bản cũ `/etc/nginx/bak-20261206/`; log mới `/var/log/nginx/tpe-timed.log`, có rt=/urt=). Đo 14 webhook phòng thử `wh-test-0612` (đều là sự kiện bị bỏ qua): **TB 0.170s, 0.149–0.185s** mỗi cái ⇒ chi phí gần như toàn bộ là khởi động Laravel. Đầu giờ 150 người vào cùng lúc ≈ 450 sự kiện × 0.17s ≈ 76 giây-CPU dồn trong vài chục giây ⇒ khớp ~2 lõi lúc thử tải. A sẽ đưa sự kiện bị bỏ về vài ms.
+- 06/12 00:45: A CODE XONG (chưa commit — auto mode chặn git commit, user tự commit): `app/Support/LiveKit/WebhookEarlyFilter.php`, `public/livekit-webhook.php`, `tests/Unit/LiveKitWebhookEarlyFilterTest.php` (6 test/30 assertion). Thử thật qua php -S router: sự kiện bị bỏ 200 trong 0.004s; chuyển + sai chữ ký ⇒ 401 (Laravel); chuyển + đúng chữ ký ⇒ 200.
+  - **Deploy**: nginx site hrm.eteksofts.com thêm TRƯỚC `location ^~ /api/`:
+    `location = /api/v1/assign/chat/calls/livekit-webhook { include snippets/fastcgi-php.conf; fastcgi_param SCRIPT_FILENAME $document_root/livekit-webhook.php; fastcgi_pass unix:/var/run/php/php8.1-fpm.sock; }` (đối chiếu khối `location ~ \.php$` thật của site lúc deploy) ⇒ `nginx -t` ⇒ reload ⇒ đo lại `rt=` webhook trong `tpe-timed.log`.
+
+---
+## Checkpoint 06/12/2026 (cuối phiên) — ĐỌC TRƯỚC KHI LÀM TIẾP
+
+**Đã push (chưa merge/deploy):** api `gop_db-hop-truc-tuyen` d9cc71458 · client `gop_db-hop-truc-tuyen` a5e417a51 · TPE_APP `feature/hop-truc-tuyen` d8a21a87.
+
+**Xong trong phiên:**
+- GĐ0 hạ tầng: Egress + redis LiveKit, load test, vnstat etekserver, thư hỏi CMC (`hoi-cmc-bang-thong.md`), Task 0.4 ĐẠT sau 2 sửa PROD (nginx stream 443 SNI ⇒ TURN 5349 trên .104; SNAT hairpin trong `/usr/local/sbin/call-ip23.sh`) — chi tiết `ha-tang-gd0.md` §4.
+- Lọc sớm webhook `public/livekit-webhook.php` (cần nginx location khi deploy, mẫu ở mục webhook phía trên).
+- GĐ5a bảng trắng web + BE: `bang-trang/design.md`, `bang-trang/plan.md`, sổ `bang-trang/so-tien-do-gd5a.md`. Migration `2026_12_07_000001` (đã chạy local).
+- Ghi âm chỉ lưu, gửi chuyển chữ tay: `ghi-am-khong-tu-chuyen-chu.md` + `-plan.md` + `-so-tien-do.md`. Migration `2026_12_07_000002` (đã chạy local).
+
+**Việc còn lại:**
+1. GĐ5b app bảng trắng — CHỜ user chốt: chỉ xem / vẽ bút tự do + tẩy (đề xuất) / đủ công cụ (so Teams: mobile vẽ được; Meet: không có bảng riêng).
+2. Merge + deploy prod TPE — **theo `deploy.md` (06/12, mẫu nginx webhook ở trên SAI, dùng mẫu trong deploy.md)**: nginx location webhook; worker `meeting_ai` (job FinalizeMeetingRecording + FinalizeMeetingWhiteboard, chung hàng với chuyển chữ — cân nhắc worker riêng); S3 ghi âm (`meeting_online.recording.s3.*`) + `meeting_ai.disk`; migrations 2026_12_03_000001, 2026_12_04_000001, 2026_12_07_000001, 2026_12_07_000002 (chạy lẻ `--path`, hỏi user); TrustProxies; build app.
+3. Đo lại trên dev: độ trễ lưu nét bảng trắng (local php -S 1–2 s, ngưỡng spec 1 s); thử "Tải PNG" + nghe ghi âm khi API/client khác host (CORS).
+4. Tối thứ Hai 07/12: đọc vnstat giờ cao điểm + log LiveKit udp4/tcp4 của người dùng thật (`ha-tang-gd0.md` cuối).
+5. Minor còn để lại: xem các sổ tiến độ (mục "minor (deferred)").
+
+**Bẫy môi trường local:** Mac hay đổi IP LAN (192.168.1.58 ↔ 192.168.2.4) ⇒ phòng họp e2e "out" ⇒ sửa `node_ip` trong scratchpad `livekit-meeting.yaml` + `livekit-local.yaml` rồi restart LiveKit theo PID cổng 7880. `.env` hrm-api có 2 dòng DB_PASSWORD (lấy dòng đầu). e2e `meeting-complete-after-minutes` hỏng do storageState của cổng 3091 (không liên quan).

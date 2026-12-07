@@ -7,6 +7,8 @@
 Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP DATABASE".
 
 ## Đang làm
+- chat / **GĐ51 Ô tìm kiếm chung Chat (popover Chat · Nhân sự, tìm nội dung tin, Thuý=Thúy)** → @namdangit → `.plans/agent-chat/chat/gd51-tim-kiem-chat/{design.md,plan.md,tim-kiem-chat.pen}`
+  Checkpoint 07/12/2026: Pen duyệt; Task 1–11 code xong qua SDD (worktree `websites/wt-chat-tim-kiem`, nhánh `gop_db-chat-tim-kiem`, CHƯA commit); migration 7 bản Chat + chat_message_terms đã chạy db_gop_6_11. Đang dở fix wave sau rà toàn nhánh (I1 deadlock gửi tin đồng thời…). Bước tiếp: xem checkpoint plan.md.
 
 - sale / **Redmine 03/12 chiều — #12411–#12447 + phản hồi #12377 #12378 #12381 #12383 #12386 #12389** → @nguyentrancu97 → `.plans/redmine-0312-chieu/plan.md`
   04/12/2026: user chốt câu hỏi; ✓push develop api `941788995`, client `9a201f104`; 40 vé → Code xong chờ test (Redmine). CHƯA gop_db; chưa kiểm UI 3 thay đổi (#12431/#12411/#12437).
@@ -166,6 +168,11 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
   24/11/2026 — Chat GĐ40 panel liên hệ (ảnh cá nhân tròn 48 căn lệch lên trên · dòng "Chức danh (Mã phòng)" · ảnh nhóm = thẻ chữ tắt + ảnh thành viên phía sau + chấm số, web rê chuột / app nhấn giữ xoè + xoay · app chữ tắt như web) ĐÃ DEPLOY TPE (api `2e63c899e` → `9faa8b289` chỉ comment · client `fcec73e8e`, không migration, site 200); app `develop` `04c028b` (763 test) CHƯA build store. Chi tiết `chat/gd40-panel-lien-he/plan.md`.
   23/11/2026 — Chat GĐ39 thông báo taskbar + cài HRM thành app (PWA, tên ETEKSOFTS, logo ETEK SOFTS) ĐÃ DEPLOY TPE (client 2fcd5c5a5 · 43b2bdee3); HDSD cài app PDF ở `.plans/agent-chat/chat/gd39-thong-bao-taskbar/`; còn thử tay Windows. Chi tiết `chat/gd39-thong-bao-taskbar/plan.md`.
   App mobile (TPE_APP) 18/11/2026: Chat + Agent XONG, ĐÃ merge `develop` a46dcd4 (chưa phát hành store, 609 test); api `gop_db` 50c02c5d8 + client `gop_db` 128658916 ĐÃ DEPLOY prod TPE. Tổng kết: `.plans/agent-chat/app-mobile/tong-ket-app.md`.
+  ### Checkpoint — 06/12/2026 (wrap up) — Rà bảo mật TPE SMART AGENT
+  Vừa hoàn thành: trả lời "gửi mã độc cho Agent có bị chạy trên server không" ⇒ KHÔNG (không eval/exec, 53 công cụ chỉ đọc, SQL bind, FE escape). Rà quyền 53 công cụ: 4 điểm nhỏ L1–L4 (`.plans/agent-chat/agent/bao-mat/ra-soat-quyen-cong-cu.md`). ĐÃ SỬA L1 don_cua_phong + L2 meeting_theo_thi_truong (lộ tên NV công ty khác qua nguồn thẻ rỗng) + L4 tong_hop_giai_phap (ngày GP đầu tiên) + 3 ca test, CHƯA COMMIT — worktree `websites/wt-agent-bao-mat/hrm-api` nhánh `gop_db-agent-bao-mat` (từ origin/gop_db 51eab0e1c); bộ test Agent khớp tập ca đỏ có sẵn của code gốc.
+  Đang làm dở: —
+  Bước tiếp theo: user xem diff → commit/push khi user báo; L3 thong_ke_cong_tac (lọc theo công ty của phiếu) chờ user chốt.
+  Blocked: —
   Gộp 1 phiên từ 13/11/2026; tài liệu để ngoài `gop-db/` (gop-db chỉ cho chuyển ERP → HRM), code vẫn nhánh tách từ `origin/gop_db`.
   ### Checkpoint — 22/11/2026 (wrap up) — NGHIÊN CỨU kết nối phần mềm ngoài ⇒ lịch sử trao đổi khách hàng
   Vừa hoàn thành: nghiên cứu (chỉ tài liệu, KHÔNG đụng source) ở `.plans/agent-chat/chat/ket-noi-phan-mem-ngoai/`: `nghien-cuu.md` (5 hướng kết nối) · `de-xuat-lich-su-trao-doi-kh.md` (bài toán NVKD dùng Zalo/SIM cá nhân; đã CHỐT: Lớp 1 nhật ký liên hệ + Lớp 2 tổng đài làm cùng lúc, chưa có tổng đài, chỉ HRM web + app, quyền riêng "Xem lịch sử trao đổi khách hàng" có phạm vi) · `so-sanh-tong-dai.md` (Stringee / OMICall tự đăng ký test API được, CareSoft qua sales; mục 5 Zenify, mục 6 MISA AMIS CRM + 6a tính năng theo gói) · `giai-phap-zalo-ca-nhan.md` (không có API chính thức; A1–A4 chính thống, B không chính thống).

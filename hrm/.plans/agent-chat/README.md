@@ -20,6 +20,7 @@
 | Agent — deploy · API key · thêm công cụ | `agent/HUONG-DAN-DEPLOY.md` · `agent/HUONG-DAN-API-KEY.md` · `agent/huong-dan-them-cong-cu.md` |
 | Agent — đề xuất / tư vấn theo đợt | `agent/de-xuat-*.md`, `agent/tu-van-*.md`, `agent/y-tuong.md` |
 | Agent — script kiểm (eval nhóm, hỏi thật, đối chiếu số) | `agent/scripts/README.md` |
+| Agent — rà bảo mật (chạy mã, quyền 53 công cụ, L1–L4) 06/12 | `agent/bao-mat/ra-soat-quyen-cong-cu.md` |
 | Agent — mockup topbar / ghim Agent | `agent/mockup-an-tuong/` · `agent/de-xuat-ghim-agent-trong-chat.md` |
 | **Chat** — GĐ1 core chat (Nhóm trao đổi + 1–1) | `chat/gd1-core-chat/plan.md` |
 | Chat — GĐ3 chat bổ sung (đang soạn, trực tuyến, avatar, Xóa phía tôi) | `chat/gd3-chat-bo-sung/plan.md` |

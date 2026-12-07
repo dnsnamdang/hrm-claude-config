@@ -1,0 +1,23 @@
+# Bản lưu cấu hình LiveKit chạy thử local (chép từ scratchpad 05/12/2026 — scratchpad mất khi restart máy).
+# Chạy: livekit-server --config <file này>. node_ip phải sửa theo IP LAN hiện tại của Mac.
+port: 7880
+bind_addresses: ["0.0.0.0"]
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  use_external_ip: false
+  node_ip: 192.168.2.4
+keys:
+  devkey: devsecret_devsecret_devsecret_0001
+room:
+  departure_timeout: 30
+  empty_timeout: 30
+webhook:
+  api_key: devkey
+  urls:
+    - http://127.0.0.1:8090/api/v1/assign/chat/calls/livekit-webhook
+logging:
+  level: info
+redis:
+  address: 127.0.0.1:6379
+  db: 5
