@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Trạng thái:** CHỜ DUYỆT, CHƯA ĐƯỢC PHÉP CODE.
+**Trạng thái:** ĐANG LÀM. User cho phép code 08/12/2026 (2 repo, nhánh riêng, DB local). KHÔNG commit / push / deploy khi chưa báo.
 
 **Goal:** HĐ bán HRM và đơn hàng nguyên tắc đi hết chuỗi YCLĐBG → giao việc → kết quả → biên bản nghiệm thu.
 
@@ -50,12 +50,12 @@
 
 ### Task 0: Chuẩn bị (cần user cho phép riêng)
 
-- [ ] Tạo 2 worktree + nhánh từ `origin/gop_db`.
-- [ ] Trên DB LOCAL `hrm_erp_rbac_rehearsal` chạy lẻ bằng `--path` đúng 2 migration có sẵn của màn Khởi (xem `--pretend` trước):
+- [x] Tạo 2 worktree + nhánh từ `origin/gop_db`.
+- [x] Trên DB LOCAL `hrm_erp_rbac_rehearsal` chạy lẻ bằng `--path` đúng 2 migration có sẵn của màn Khởi (xem `--pretend` trước):
   - `2026_11_16_000001_add_hrm_contract_id_to_assembly_requests_table`: thêm cột `hrm_contract_id`, cho `firm_contract_id` nhận NULL.
   - `2026_11_30_000001_make_date_expected_department_reception_nullable_on_assembly_requests_table`: cho ngày dự kiến / phòng tiếp nhận nhận NULL.
-- [ ] Chụp mốc HĐ hãng vào scratchpad: với 30 `firm_contracts` có YCLĐBG gần nhất, lưu JSON của `installableProducts('firm', id)`, `productsSummary('firm', id)`, `pendingProductIds('firm', id)`. Dùng lại ở Task 9.
-- [ ] Chạy `ContractAnnexReportsTest`, `ContractExportProgressTest`, `ContractParentAssemblyTest`, `BorrowSellHrmContractTest`; ghi số ca đạt / hỏng làm mốc.
+- [x] Chụp mốc HĐ hãng vào scratchpad: với 30 `firm_contracts` có YCLĐBG gần nhất, lưu JSON của `installableProducts('firm', id)`, `productsSummary('firm', id)`, `pendingProductIds('firm', id)`. Dùng lại ở Task 9.
+- [x] Chạy `ContractAnnexReportsTest`, `ContractExportProgressTest`, `ContractParentAssemblyTest`, `BorrowSellHrmContractTest`; ghi số ca đạt / hỏng làm mốc.
 
 ### Task 1: Service số lượng từ phiếu
 
@@ -83,8 +83,8 @@ Quy tắc nguồn (mọi truy vấn `whereIn` + GROUP BY, không lặp theo HĐ)
 
 Dùng hằng có sẵn (`WarehouseExportRequest::STATUS_*`, `ProductExportRequest::STATUS_DA_HUY_PHIEU`, `ContractExportProgressService::PXH_DONE_STATUSES`, `ContractProductPrice::class`), không ghi số trần.
 
-- [ ] **Step 1:** Trait `BuildsHrmContractExports`: chép khuôn `line / cloneRow / request / pxh / assembledImport` từ `ContractExportProgressTest` (không sửa test cũ), thêm `dnxk(int $requestId, int $status, array $lineQty)`, `borrowSell(array $lineQty, int $needRepair, int $status)`, tham số `need_repair`, `is_export_direct` cho `request`, `product_export_request_id` cho `pxh`, `source_export_id` cho `assembledImport`.
-- [ ] **Step 2:** Viết test hỏng, mỗi ca kiểm đúng số:
+- [x] **Step 1:** Trait `BuildsHrmContractExports`: chép khuôn `line / cloneRow / request / pxh / assembledImport` từ `ContractExportProgressTest` (không sửa test cũ), thêm `dnxk(int $requestId, int $status, array $lineQty)`, `borrowSell(array $lineQty, int $needRepair, int $status)`, tham số `need_repair`, `is_export_direct` cho `request`, `product_export_request_id` cho `pxh`, `source_export_id` cho `assembledImport`.
+- [x] **Step 2:** Viết test hỏng, mỗi ca kiểm đúng số:
   - `test_de_nghi_xuat_kho_da_gui_moi_tinh`: dòng 10, YCXH 21 Có, đề nghị SL 4: status 3 ⇒ 0; 2 ⇒ 4.0; 6 ⇒ 4.0; 5 ⇒ 0; đổi 2 → 3 (từ chối) ⇒ 0.
   - `test_phieu_co_va_khong_cung_ma`: Có 4 + Không 3 ⇒ A = 4.0, B gross = 7.0 khi cả hai đã hạch toán.
   - `test_xuat_thang_khong_cong_hai_lan`: xuất thẳng Có 5, PXH status 3 ⇒ 0; status 1 ⇒ 5.0. Phiếu qua kho có cả đề nghị 4 lẫn PXH 4 ⇒ A = 4.0.
@@ -96,9 +96,9 @@ Dùng hằng có sẵn (`WarehouseExportRequest::STATUS_*`, `ProductExportReques
   - `test_gop_plbs_va_dhnt`: dòng PLBS Có hiệu lực tính vào HĐ gốc; ĐHNT (type 6) tự tính; HĐNT (type 4) ⇒ rỗng.
   - `test_pending_theo_sl_sau_giam`: ký 10, PLG giảm 3, gross 6 ⇒ pending có mã; gross 7 ⇒ rỗng.
   - `test_nhieu_hd_khong_n_cong_1`: số câu SQL cho 1 HĐ và 5 HĐ bằng nhau.
-- [ ] **Step 3:** `TEST Modules/Assign/Tests/Feature/HrmContractIssuedQtyTest.php` ⇒ hỏng vì chưa có class.
-- [ ] **Step 4:** Viết service.
-- [ ] **Step 5:** Chạy lại ⇒ đạt hết.
+- [x] **Step 3:** `TEST Modules/Assign/Tests/Feature/HrmContractIssuedQtyTest.php` ⇒ hỏng vì chưa có class.
+- [x] **Step 4:** Viết service.
+- [x] **Step 5:** Chạy lại ⇒ đạt hết.
 
 ### Task 2: Yêu cầu lắp đặt, bàn giao (BE)
 
@@ -108,7 +108,7 @@ Dùng hằng có sẵn (`WarehouseExportRequest::STATUS_*`, `ProductExportReques
 - Consumes: Task 1.
 - Produces: `AssignOtherContractSourceService::contracts(..., $options)` nhận `hrm_install` (bool) thay `hrm_need_install`; `contractRow(string $source, int $contractId, array $hrmTypes = [Contract::TYPE_CONTRACT])` trả thêm `type` (HĐ HRM). Mỗi dòng popup và `contract-data` thêm `hrm_contract_type` (int|null). Hằng `AssemblyRequest::HRM_TYPES = [1, 6]`, `HRM_STATUSES = [6, 19, 20]`.
 
-- [ ] **Step 1:** Test hỏng:
+- [x] **Step 1:** Test hỏng:
   - `test_hd_dang_thuc_hien_ghi_khong_lap_dat_van_lap_duoc`: HĐ status 19, `need_install = 0`, phiếu Có 4 ⇒ có trong popup; `contract-data` trả 1 hàng `qty = 4`.
   - `test_popup`: thấy status 6, 19, 20 và ĐHNT (nhãn `Đơn hàng nguyên tắc`); không thấy status 10, HĐNT, PLBS, HĐ người khác lập, HĐ chỉ có phiếu Không.
   - `test_popup_giao_viec_khac_khong_doi`: không truyền option ⇒ chỉ type 1, status 6.
@@ -117,10 +117,10 @@ Dùng hằng có sẵn (`WarehouseExportRequest::STATUS_*`, `ProductExportReques
   - `test_sua_phieu_khong_tu_chan`: phiếu đang giữ 4/4, sửa và lưu lại 4 ⇒ 200, kể cả khi HĐ đã sang status 10.
   - `test_de_nghi_bi_tu_choi_sau_khi_lap`: yêu cầu 4 rồi đề nghị về status 3 ⇒ `installableProducts` rỗng, không có số âm; lập phiếu mới ⇒ 422.
   - `test_sai_nguoi_lap_hoac_loai`: HĐ người khác ⇒ 422 `contract_id` "Hợp đồng không thuộc danh sách được lập yêu cầu lắp đặt"; HĐNT ⇒ 422 "Hợp đồng không tồn tại".
-- [ ] **Step 2:** Chạy ⇒ hỏng.
-- [ ] **Step 3:** `InstallableContractQtyService`, nhánh `hrm`: `exportedQty` và SL trong `productRows` lấy từ `installableByProduct`; thông tin hàng lấy từ dòng cha; xóa `hrmNeedInstall` và mọi nơi gọi. Sửa khối chú thích đầu class cho đúng.
-- [ ] **Step 4:** `contractOf()` kiểm người lập, loại, trạng thái cho HĐ HRM; khi SỬA mà HĐ không đổi thì bỏ qua kiểm trạng thái. Trong transaction gọi `ProductExportRequestService::lockContract($contractId)` trước `buildDetails` (chỉ HRM). `contract-data` kiểm cùng điều kiện, trừ khi `record_id` là phiếu của chính HĐ đó.
-- [ ] **Step 5:** Chạy test mới + `ContractAnnexReportsTest` ⇒ đạt.
+- [x] **Step 2:** Chạy ⇒ hỏng.
+- [x] **Step 3:** `InstallableContractQtyService`, nhánh `hrm`: `exportedQty` và SL trong `productRows` lấy từ `installableByProduct`; thông tin hàng lấy từ dòng cha; xóa `hrmNeedInstall` và mọi nơi gọi. Sửa khối chú thích đầu class cho đúng.
+- [x] **Step 4:** `contractOf()` kiểm người lập, loại, trạng thái cho HĐ HRM; khi SỬA mà HĐ không đổi thì bỏ qua kiểm trạng thái. Trong transaction gọi `ProductExportRequestService::lockContract($contractId)` trước `buildDetails` (chỉ HRM). `contract-data` kiểm cùng điều kiện, trừ khi `record_id` là phiếu của chính HĐ đó.
+- [x] **Step 5:** Chạy test mới + `ContractAnnexReportsTest` ⇒ đạt.
 
 ### Task 3: Nhập và duyệt kết quả (BE)
 
@@ -130,14 +130,14 @@ Dùng hằng có sẵn (`WarehouseExportRequest::STATUS_*`, `ProductExportReques
 - Consumes: `installableByProduct` (Task 1).
 - Produces: dòng danh sách / chi tiết PNKQ và form duyệt thêm `hrm_contract_id`, `hrm_contract_type` (lấy qua phiếu giao việc → `assembly_requests`, vì `wr_import_results` không có cột này).
 
-- [ ] **Step 1:** Test hỏng:
+- [x] **Step 1:** Test hỏng:
   - `test_duyet_vuot_so_bi_chan`: số A 4, kết quả khác đã bàn giao 3, duyệt 2 ⇒ `[false, [...]]`, câu `Số lượng sản phẩm '<b>MÃ</b>' không đủ số lượng để bàn giao`; duyệt 1 ⇒ `[true, []]`.
   - `test_seri_da_hoan_thanh_o_phieu_khac`: seri 100% ở giao việc khác cùng HĐ HRM ⇒ lỗi "Seri đã hoàn thành nhập kết quả, không được nhập tiếp!" ở bước nhập; bước duyệt báo `MSG_SERIAL_DONE`.
   - `test_seri_hd_khac_nguon_trung_id`: HĐ hãng trùng id HĐ HRM ⇒ bước nhập không báo nhầm.
   - `test_cot_so_hop_dong`: PNKQ của HĐ HRM trả `wr_contract_code` = mã HĐ; sắp xếp theo cột không lỗi.
-- [ ] **Step 2:** Chạy ⇒ hỏng.
-- [ ] **Step 3:** Nguồn HĐ lấy ở máy chủ từ phiếu giao việc, không tin client. `hasProductExport` nhận `contract_type` ∈ {firm, hrm}: HRM so theo mã hàng với `installableByProduct`, khoá HĐ khi duyệt. `assemblySerialProgress` nhận `(string $contractType, int $contractId)` thay `$firmContractId`.
-- [ ] **Step 4:** Chạy ⇒ đạt.
+- [x] **Step 2:** Chạy ⇒ hỏng.
+- [x] **Step 3:** Nguồn HĐ lấy ở máy chủ từ phiếu giao việc, không tin client. `hasProductExport` nhận `contract_type` ∈ {firm, hrm}: HRM so theo mã hàng với `installableByProduct`, khoá HĐ khi duyệt. `assemblySerialProgress` nhận `(string $contractType, int $contractId)` thay `$firmContractId`.
+- [x] **Step 4:** Chạy ⇒ đạt.
 
 ### Task 4: Biên bản bàn giao nghiệm thu (BE)
 
@@ -145,16 +145,16 @@ Dùng hằng có sẵn (`WarehouseExportRequest::STATUS_*`, `ProductExportReques
 
 **Interfaces — Consumes:** `parentLines`, `issuedByLine`, `pendingProductIds` (Task 1).
 
-- [ ] **Step 1:** Test hỏng:
+- [x] **Step 1:** Test hỏng:
   - `test_chua_xuat_het`: ký 10, PXH 6 ⇒ không trong popup; `pendingProductIds` có mã.
   - `test_xuat_het_dang_thuc_hien`: PXH 10, status 19 ⇒ trong popup; `productsSummary` quantity 10, exported 10, returned 0.
   - `test_khach_tra`: ký 10, xuất 6, trả 6, xuất lại 4 ⇒ trong popup; exported 4, returned 6.
   - `test_hang_cha_lap_tu_con`: chỉ xuất con, PXH cha tự động đủ ⇒ trong popup; `productsSummary` không có dòng con.
   - `test_dhnt_duoc_hdnt_khong`: ĐHNT xuất hết ⇒ trong popup, `contractExists` true; HĐNT ⇒ ngược lại.
   - `test_bo_hang_thieu_khoi_bien_ban_van_chan`: 2 mã, 1 mã chưa xuất, biên bản chỉ gửi mã kia ⇒ 422 "Hợp đồng chưa xuất hết hàng"; cùng tình huống HĐ hãng ⇒ vẫn qua.
-- [ ] **Step 2:** Chạy ⇒ hỏng.
-- [ ] **Step 3:** `HRM_STATUSES = [6, 19, 20, 10]`, loại `[1, 6]` ở `contracts()` và `contractExists()`. `hrmSummary` dùng `issuedByLine` (exported = gross − returned), chỉ dòng cha. Popup: lấy trước id HĐ HRM hợp công ty / mã / trạng thái / chưa có biên bản, lọc bằng `pendingProductIds($ids)`, rồi `whereIn('c.id', …)`. Xóa `hrmPending`, `hrmEffectiveQty` nếu không còn nơi gọi. Dòng trả thêm `hrm_contract_type`.
-- [ ] **Step 4:** Đo `contracts()` trên rehearsal với công ty nhiều HĐ HRM nhất: dưới 500 ms. Chạy test ⇒ đạt.
+- [x] **Step 2:** Chạy ⇒ hỏng.
+- [x] **Step 3:** `HRM_STATUSES = [6, 19, 20, 10]`, loại `[1, 6]` ở `contracts()` và `contractExists()`. `hrmSummary` dùng `issuedByLine` (exported = gross − returned), chỉ dòng cha. Popup: lấy trước id HĐ HRM hợp công ty / mã / trạng thái / chưa có biên bản, lọc bằng `pendingProductIds($ids)`, rồi `whereIn('c.id', …)`. Xóa `hrmPending`, `hrmEffectiveQty` nếu không còn nơi gọi. Dòng trả thêm `hrm_contract_type`.
+- [x] **Step 4:** Đo `contracts()` trên rehearsal với công ty nhiều HĐ HRM nhất: dưới 500 ms. Chạy test ⇒ đạt.
 
 ### Task 5: "Cần lắp đặt" bắt buộc (BE)
 
@@ -162,10 +162,10 @@ Dùng hằng có sẵn (`WarehouseExportRequest::STATUS_*`, `ProductExportReques
 
 **Interfaces — Produces:** mỗi HĐ HRM trong 2 popup có `need_install` (0 | 1 | null).
 
-- [ ] **Step 1:** Test hỏng (kiểm qua API): YCXH 20 / 21 có HĐ, thiếu `need_repair` ⇒ 422 "Bắt buộc phải nhập" (câu sẵn ở lang file, không khai `messages()`) cho cả nháp và gửi duyệt; nháp không HĐ ⇒ không lỗi trường này; bán mượn HĐ HRM thiếu ⇒ 422; bán mượn HĐ hãng thiếu ⇒ như cũ; loại 22 ⇒ lưu `need_repair` = 0; 2 popup trả `need_install`.
-- [ ] **Step 2:** Chạy ⇒ hỏng.
-- [ ] **Step 3:** 20 / 21: có `emplement_contract_id` thì `required|in:0,1`, không thì `nullable|in:0,1`; bán mượn: `required_if:contractable_type,<CONTRACT_HRM>`. Rà các nơi tạo YCXH 20 / 21 không qua form này (`createFromHrmContract`) để không bị chặn nhầm.
-- [ ] **Step 4:** Chạy kèm `BorrowSellHrmContractTest`, `PrincipleOrderExportTest` ⇒ đạt.
+- [x] **Step 1:** Test hỏng (kiểm qua API): YCXH 20 / 21 có HĐ, thiếu `need_repair` ⇒ 422 "Bắt buộc phải nhập" (câu sẵn ở lang file, không khai `messages()`) cho cả nháp và gửi duyệt; nháp không HĐ ⇒ không lỗi trường này; bán mượn HĐ HRM thiếu ⇒ 422; bán mượn HĐ hãng thiếu ⇒ như cũ; loại 22 ⇒ lưu `need_repair` = 0; 2 popup trả `need_install`.
+- [x] **Step 2:** Chạy ⇒ hỏng.
+- [x] **Step 3:** 20 / 21: có `emplement_contract_id` thì `required|in:0,1`, không thì `nullable|in:0,1`; bán mượn: `required_if:contractable_type,<CONTRACT_HRM>`. Rà các nơi tạo YCXH 20 / 21 không qua form này (`createFromHrmContract`) để không bị chặn nhầm.
+- [x] **Step 4:** Chạy kèm `BorrowSellHrmContractTest`, `PrincipleOrderExportTest` ⇒ đạt.
 
 ### Task 6: "Cần lắp đặt" trên 2 form (FE)
 
@@ -173,11 +173,11 @@ Dùng hằng có sẵn (`WarehouseExportRequest::STATUS_*`, `ProductExportReques
 
 **Interfaces — Consumes:** `need_install` (Task 5).
 
-- [ ] Loại 20 / 21 và bán mượn HĐ HRM: mặc định `null`; chọn HĐ ⇒ bằng `need_install` của HĐ; đổi HĐ ⇒ điền lại; bỏ HĐ ⇒ `null`. Loại khác giữ mặc định 0.
-- [ ] Payload gửi `null` khi chưa chọn (không ép về 0). Mở phiếu đã lưu: có HĐ ⇒ giá trị đã lưu; nháp chưa có HĐ ⇒ `null`.
-- [ ] Lỗi "Bắt buộc phải nhập" (câu sẵn ở lang file, không khai `messages()`) hiện dưới ô, cùng lúc các lỗi khác, cho cả Lưu nháp khi đã có HĐ.
-- [ ] HĐ ghi Có mà chọn Không: ghi chú xám dưới ô, đúng câu: `Hợp đồng có lắp đặt. Chọn Không thì hàng của phiếu này không lập được yêu cầu lắp đặt, bàn giao.`
-- [ ] Playwright: HĐ Có ⇒ radio Có; đổi Không ⇒ có ghi chú; HĐ `need_install` null ⇒ không radio nào chọn và Lưu nháp báo lỗi; nháp không HĐ → mở lại → chọn HĐ Có ⇒ radio Có; loại 14 vẫn mặc định Không.
+- [x] Loại 20 / 21 và bán mượn HĐ HRM: mặc định `null`; chọn HĐ ⇒ bằng `need_install` của HĐ; đổi HĐ ⇒ điền lại; bỏ HĐ ⇒ `null`. Loại khác giữ mặc định 0.
+- [x] Payload gửi `null` khi chưa chọn (không ép về 0). Mở phiếu đã lưu: có HĐ ⇒ giá trị đã lưu; nháp chưa có HĐ ⇒ `null`.
+- [x] Lỗi "Bắt buộc phải nhập" (câu sẵn ở lang file, không khai `messages()`) hiện dưới ô, cùng lúc các lỗi khác, cho cả Lưu nháp khi đã có HĐ.
+- [x] HĐ ghi Có mà chọn Không: ghi chú xám dưới ô, đúng câu: `Hợp đồng có lắp đặt. Chọn Không thì hàng của phiếu này không lập được yêu cầu lắp đặt, bàn giao.`
+- [x] Playwright: HĐ Có ⇒ radio Có; đổi Không ⇒ có ghi chú; HĐ `need_install` null ⇒ không radio nào chọn và Lưu nháp báo lỗi; nháp không HĐ → mở lại → chọn HĐ Có ⇒ radio Có; loại 14 vẫn mặc định Không.
 
 ### Task 7: Nút trên màn hợp đồng + điền sẵn form
 
@@ -211,4 +211,10 @@ Dùng hằng có sẵn (`WarehouseExportRequest::STATUS_*`, `ProductExportReques
 
 ## Checkpoint
 
-- 08/12/2026: viết plan, chưa code.
+### Checkpoint — 08/12/2026
+Vừa hoàn thành: Task 0–6, mỗi task qua kiểm độc lập. Đã ghép `origin/gop_db` (api 70124189f, client 16b0ca2d4). Chưa commit.
+Đang làm dở: Task 7 (nút "Yêu cầu lắp đặt" + form điền sẵn). Sổ theo dõi chi tiết: worktree `hrm-api/.superpowers/sdd/plan/progress.md`.
+Bước tiếp theo: Task 8 (mã, link HĐ), Task 9 (e2e trọn chuỗi, soát cả nhánh).
+DB local `hrm_erp_rbac_rehearsal`: đã chạy 2 migration màn Khởi + `2026_10_27_000000_add_need_site_survey_to_assembly_requests` (file của ERP).
+Ngoài đợt: quyền "Kế toán kho" đã tách thành nhiều mã, trước deploy phải kiểm người đang có quyền cũ; ô "Loại hợp đồng" ở form phiếu xuất bán hàng mượn hiện "Hàng bán" (do cbaec0b25).
+Blocked:

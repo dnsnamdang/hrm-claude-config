@@ -1,6 +1,6 @@
 # Yêu cầu lắp đặt, bàn giao cho HĐ bán HRM
 
-Trạng thái: thiết kế ĐÃ DUYỆT 08/12/2026, plan chờ duyệt, chưa được phép code.
+Trạng thái: thiết kế ĐÃ DUYỆT 08/12/2026, plan duyệt + cho phép code 08/12/2026, đang làm (xem Checkpoint trong plan.md), chưa commit.
 Spec đầy đủ: `docs/superpowers/specs/gop-db/2026-12-08-yeu-cau-lap-dat-hop-dong-hrm-design.md`
 Màn gốc: `.plans/gop-db/yeu-cau-lap-dat-ban-giao/`
 
