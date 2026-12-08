@@ -199,8 +199,31 @@ Gọi `chat/directory` (`sort=relevance` khi có từ khoá; `default_company=1`
 ## Triển khai (hỏi riêng khi tới)
 
 1. Push nhánh, merge `gop_db` khi user báo.
-2. Prod TPE: `CHAT_SEARCH_KEY` trong `.env` (đặt trước migrate, không đổi về sau — đổi khoá = phải nạp lại toàn bộ), migrate `2026_12_08_000001_create_chat_message_terms_table`, chạy `php artisan chat:search-index` (đo trước trên local).
+2. Prod TPE: `CHAT_SEARCH_KEY` trong `.env` (đặt trước migrate, không đổi về sau — đổi khoá = phải nạp lại toàn bộ), migrate `2026_12_08_000001_create_chat_message_terms_table`, `php artisan config:cache` (bắt buộc TRƯỚC lệnh nạp: config đã cache thì lệnh không đọc khoá mới trong `.env`), rồi chạy `php artisan chat:search-index` (đo trước trên local).
 3. Báo dự án mã hoá chat (`ma-hoa-tin-nhan-va-bat-cap-nhat-app/`) về bảng này.
+
+### Checkpoint — 08/12/2026 (deploy)
+ĐÃ DEPLOY PROD TPE 08/12 09:08 (api 9ac995b07 · client 3e706a014): CHAT_SEARCH_KEY đã đặt, migration đã chạy, `chat:search-index` 23.837 tin / 7 phút 37 giây. KHÔNG chạy `config:cache` vì prod không dùng config cache (code còn ~170 chỗ `env()` ngoài config). Dev hrm_crm chưa deploy. Chưa bấm thử trên prod.
+Đang làm dở: —
+Bước tiếp theo: user bấm thử trên prod, IT gửi thông báo theo `docs/deploy-prod/2026-12-08-tim-kiem-chat.md`; deploy dev hrm_crm khi user bảo; app để đợt riêng.
+Blocked: —
+
+### Checkpoint — 08/12/2026
+Vừa hoàn thành: commit nốt + gộp origin/gop_db vào nhánh `gop_db-chat-tim-kiem` (api ce12fa75b · client 15a7ca042, không xung đột). Trên bản gộp: PHPUnit 6 file xanh, `chat-tim-kiem.spec.ts` 37 passed.
+Đang làm dở: —
+ĐÃ PUSH origin/gop_db 08/12 (api ce12fa75b · client 15a7ca042), chưa deploy dev / prod.
+Bước tiếp theo: hỏi deploy theo mục Triển khai (CHAT_SEARCH_KEY → migrate → config:cache → chat:search-index). App: đợt riêng (API dùng chung, chưa có giao diện tìm tin toàn cục).
+Blocked: —
+Ghi chú wrap up: đã tắt server :3000 / :8000. Tồn: Pen T4 chưa sửa theo U11/U13; `chat-roi-nhom.spec.ts` R4 cần đổi từ toast sang `ws-leave-blocked`; ngoài luồng: API `customers/{id}/delivery-places` (commit efa70ad89) chưa kiểm quyền xem KH, cần báo người làm.
+
+### Checkpoint — 07/12/2026 (tối)
+Vừa hoàn thành: fix wave I1–I5 + minor đủ, re-review xong; sửa thêm 2 điểm re-review nêu (ngăn trượt giữ màn nhóm đã rời / bị gỡ; thứ tự `config:cache` → `chat:search-index`). PHPUnit 6 file GĐ51 xanh, `chat-tim-kiem.spec.ts` 35 passed.
+Trạng thái git: nhánh `gop_db-chat-tim-kiem` đã push bản wip (api 5f52fa8d7 · client 333613505); phần sửa tối nay CHƯA commit (api: .env.example, ChatMessageSearchIndexTest; client: store/chat.js, utils/chat/workspaceLeave.js; e2e: chat-tim-kiem.spec.ts).
+User thử và yêu cầu chỉnh (đã làm, chưa commit, SearchPeopleTab.vue): rê chuột tab Nhân sự hết giật; ô công ty chỉ hiện mã. Đã nạp `chat:search-index` vào db_gop_6_11.
+Đang làm dở: —
+Bước tiếp theo: user thử trên :3000 → user báo commit / merge gop_db → deploy theo mục Triển khai.
+Blocked: —
+Ghi chú ngoài luồng: `chat-roi-nhom.spec.ts` R4 đỏ do spec chờ toast, app đã đổi sang khối lỗi từ GĐ48; bấm thông báo tin của nhóm ngoài store vẫn mở ChatPane trơn trước (có sẵn từ trước). Bật Nuxt cần `NODE_OPTIONS=--max-old-space-size=8192`, API bật `PHP_CLI_SERVER_WORKERS=6`.
 
 ### Checkpoint — 07/12/2026 (chiều, wrap up)
 Vừa hoàn thành: Task 1–11 code xong + review từng task (SDD). Worktree `websites/wt-chat-tim-kiem/{hrm-api,hrm-client}`, nhánh `gop_db-chat-tim-kiem` (từ origin/gop_db api 974d8ec49 · client a80a79abc), CHƯA commit. Migration đã chạy db_gop_6_11: 7 bản Chat (user cho phép) + 2026_12_08_000001_create_chat_message_terms_table. Chưa chạy `chat:search-index` thật.

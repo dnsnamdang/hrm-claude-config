@@ -19,8 +19,17 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
-## Họp trực tuyến (LiveKit, gắn phiếu Meeting) — GĐ1–GĐ4 CODE XONG, ĐÃ PUSH 3 nhánh riêng 05/12 (chưa merge gop_db/develop); Android build + PiP thử máy ảo ĐẠT (2026-12-05, @dnsnamdang) → [plan](../meeting-online/plan.md)
-- **07/12/2026 Bảng trắng đợt 2 (đủ công cụ + phân trang): CODE XONG BE + web, CHƯA commit** — nhánh `gop_db-bang-trang-dot-2` (worktree `wt-hop-truc-tuyen`), 1 migration mới chỉ chạy DB local. PHPUnit 464/464, e2e bảng trắng 22 + 9 + 10 đạt. Tiếp: user thử local ⇒ chạy lại e2e phòng họp còn lại ⇒ hỏi commit / push / deploy. Checkpoint: [bang-trang/plan.md](../meeting-online/bang-trang/plan.md) "07/12/2026 14:30 (wrap up)". Khoá mic + khung hình không nhảy: ĐÃ LÊN PROD TPE 07/12.
+## Yêu cầu lắp đặt, bàn giao cho HĐ bán HRM + ĐHNT — thiết kế ĐÃ DUYỆT, plan chờ duyệt, CHƯA code (2026-12-08, @dnsnamdang)
+- [design](yeu-cau-lap-dat-hop-dong-hrm/design.md) · [plan](yeu-cau-lap-dat-hop-dong-hrm/plan.md) · spec `docs/superpowers/specs/gop-db/2026-12-08-yeu-cau-lap-dat-hop-dong-hrm-design.md`. Làm tiếp trên màn của khoipv (16/11), không làm lại màn.
+
+## Thu / chi cho hợp đồng bán HRM (bổ sung ĐHNT + "Đã thu") — CODE XONG 08/12, CHƯA commit, đã sửa cả 3 điểm bổ sung, chờ user cho commit (2026-12-08, @dnsnamdang)
+- Thiết kế: `.plans/gop-db/thu-chi-hop-dong-ban/design.md`. Một phần Đợt 5 của `hop-dong-nguyen-tac`. Chi thưởng thực hiện HĐ tách ra, làm cùng Quyết toán HĐ HRM.
+- Bán hàng mượn cho ĐHNT + HĐ bán HRM: ĐÃ DEPLOY PROD TPE 08/12/2026 13:50 (api `d9c8591e1` · client `34a423629`); 2 lỗ kiểm SL ở API đã vá, e6887e8f7 đã ở prod; 05761, 05762 đã gỡ 17:57 08/12, chờ kế toán kho lập phiếu. Checkpoint: cuối `.plans/gop-db/muon-ban-don-nguyen-tac/plan.md`.
+- Fix phí ngoài bị tính thành giảm giá khi xuất hàng loại 21 – Xuất bán hợp đồng: ĐÃ DEPLOY PROD TPE 08/12 13:40 (api 88b31d6f4 · client f89757c93); đã sửa giá PYCXH-49708 + PYCXBHM-05763 trên prod 08/12 13:33. Chi tiết design.md mục 8 của mượn bán.
+
+## Họp trực tuyến (LiveKit, gắn phiếu Meeting) — web + API ĐÃ LÊN PROD TPE (gồm bảng trắng đợt 2); app đã gộp `develop`, CHƯA build / phát hành (2026-12-08, @dnsnamdang) → [plan](../meeting-online/plan.md)
+- **08/12/2026 GĐ5b app xem bảng trắng: XONG, đã gộp `develop` TPE_APP `83ddc12e`.** Checkpoint cuối: [bang-trang/plan-app-xem.md](../meeting-online/bang-trang/plan-app-xem.md). Tiếp: build + phát hành app · web sửa gói tin của người vừa vào phòng bị coi là của máy chủ · K3 đo tải 10 người · P2b nối lại mạng chập chờn · deploy bảng trắng đợt 2 lên dev `hrm_crm`.
+- 07/12/2026 Bảng trắng đợt 2 (đủ công cụ + phân trang): ĐÃ DEPLOY PROD TPE (api `09ed4d878` · client `70cde32de`). Khoá mic + khung hình không nhảy: ĐÃ LÊN PROD TPE 07/12.
 - Nhánh `gop_db-hop-truc-tuyen` (api HEAD 2b706b8f9 · client b6e04b822) + TPE_APP `feature/hop-truc-tuyen` 77852d2. Checkpoint cuối: plan.md "05/12/2026 (khuya) — wrap up". Cấu hình LiveKit local: `.plans/meeting-online/livekit-local.yaml`.
 
 ## Cherry-pick 03/12 lên gop_db — ĐÃ PUSH gop_db (2026-12-03, @nguyentrancu97)
@@ -121,9 +130,9 @@ Deploy cần `php artisan migrate` (migration `2026_12_02_120000`). Plan: `kiem-
 
 ## Sắp lại menu phân hệ CSKH trước bán + Bán hàng — HOÀN THÀNH, ĐÃ PUSH gop_db (client `df1cdc1ed`) + ĐÃ DEPLOY PROD TPE 04/12 (client `e50570d94`) + dev hrm_crm có sẵn; chưa kiểm Playwright; còn việc tay ở Cài đặt phân hệ + gắn màn HĐNT khi merge (2026-12-04, @dnsnamdang) → [plan](sap-lai-menu-cskh-ban-hang/plan.md)
 
-## Tạo nhu cầu khách hàng độc lập (không qua meeting, 2 biến thể TPE/Toyota) — ĐÃ COMMIT 03/12 (api f3abf1195+3254c9032+2b0a6bba1 · client 4b004e4c2+2b3e8e74b), CHƯA PUSH/MERGE — checkpoint 04/12: chờ user xem thử + báo push/merge; server :8000/:3000 đang chạy code worktree — worktree wt-tao-nhu-cau-doc-lap, nhánh gop_db-tao-nhu-cau-doc-lap; 3 migration 2026_12_03_* đã chạy db_gop_6_11 (@dnsnamdang) → [design](tao-nhu-cau-khach-hang-doc-lap/design.md)
-  - **Checkpoint 07/12 (CSKH trước bán app):** Đợt 4a + 4b (+ bổ sung A/B1–B6) CODE XONG + **ĐÃ PUSH** — TPE_APP `origin/feature/cskh-truoc-ban` HEAD 2974581f · hrm-api `origin/gop_db-tao-nhu-cau-doc-lap` HEAD a0ee918cd (chưa merge). Máy ảo TPE đạt, Toyota chưa kiểm. Bàn giao: [HANDOFF-4b](tao-nhu-cau-khach-hang-doc-lap/app-cskh/HANDOFF-4b.md). Plan 4c Báo giá nhanh đã viết (app-cskh/plan-4c.md), **đang hỏi Q1** (khoá Đơn giá như web?) — còn Q2, Q3; chưa code. Còn: kiểm Toyota trên máy ảo.
-  - **Hồ sơ con 04/12:** [app CSKH trước bán](tao-nhu-cau-khach-hang-doc-lap/app-cskh-truoc-ban/design.md) — mockup Pen 26 màn × 2 (TPE/Toyota), đã chốt A1–A15, chưa code · [danh mục Nguồn khách hàng](tao-nhu-cau-khach-hang-doc-lap/danh-muc-nguon-khach-hang/design.md) — thiết kế N1–N4 + mục 3 đã duyệt; **CHỜ USER DUYỆT thiết kế Pen** rồi mới viết plan
+## Tạo nhu cầu khách hàng độc lập + CSKH trước bán (web + app) — phần NHU CẦU ĐÃ DEPLOY PROD TPE 07/12 22:26 (api `a778facad` · client `e4af03631`) + dev hrm_crm; app ở TPE_APP develop `1991006f`, chưa build; báo giá trên app (4c) TẠM DỪNG (2026-12-07, @dnsnamdang) → [design](tao-nhu-cau-khach-hang-doc-lap/design.md)
+  - **Checkpoint 07/12 (wrap up):** còn việc tay trên prod: cấp 2 quyền + nhập Nguồn khách hàng (trống ⇒ chưa tạo được nhu cầu) — [phiếu cho IT](../../docs/deploy-prod/2026-12-07-nhu-cau-khach-hang.md). Báo giá 4c: Q1 chốt khoá Đơn giá, **Q2 chờ trả lời**, Q3 chưa hỏi, chưa code ([plan-4c](tao-nhu-cau-khach-hang-doc-lap/app-cskh/plan-4c.md)). Chưa kiểm: cổng Toyota trên máy ảo, iOS sau merge. Bàn giao: cuối [HANDOFF-4b](tao-nhu-cau-khach-hang-doc-lap/app-cskh/HANDOFF-4b.md).
+  - **Hồ sơ con 04/12:** [app CSKH trước bán](tao-nhu-cau-khach-hang-doc-lap/app-cskh-truoc-ban/design.md) — mockup Pen 26 màn × 2 (TPE/Toyota), đã chốt A1–A15 · [danh mục Nguồn khách hàng](tao-nhu-cau-khach-hang-doc-lap/danh-muc-nguon-khach-hang/design.md) — thiết kế N1–N4 + mục 3 đã duyệt (đã code, đã deploy 07/12)
 
 ## Tiền hỗ trợ cơm: phiếu công tác kỹ thuật cách Nơi xuất phát ≥ 5km không tính + thiết lập 'không ăn cơm' chọn thêm danh sách nhân sự — HOÀN THÀNH, ĐÃ PUSH gop_db (api `246ab4087`, client `7cf8fc83a`) + ĐÃ DEPLOY PROD tpe 30/11 (2026-11-30, @cuong61n) → [plan](rice-tien-com-ct-kythuat-5km/plan.md)
 
@@ -230,6 +239,9 @@ Còn: E2E ca 13–15 chưa chạy xong (máy hết RAM); admin cấp mã `sale.b
 → .plans/gop-db/bao-cao-ban-hang-theo-hang-hoa/plan.md · Spec: docs/superpowers/specs/gop-db/2026-11-23-bao-cao-ban-hang-theo-hang-hoa-design.md
 
 ## #12091 + #11888 Báo cáo thị trường theo Khu vực kinh doanh (8 báo cáo CSKH trước bán) — ĐÃ PUSH develop (api `d5499259d`, client `c4fcfdda0`), nhánh `task_12091` (api `6a624de3e`, client `f16bff706`), CHƯA gop_db (2026-11-23, @junfoke)
+## Hợp đồng bán — Video HDSD xuất hàng + sửa ô chọn HĐ thiếu mốc — XONG, ĐÃ LÊN PROD TPE (2026-12-08, @namdangit)
+Video ở `.plans/hop-dong/video-xuat-hang/`. Bản sửa api `5ce748359` (prod từ `9ac995b07`). Còn: bấm thử trên prod, gửi video cho kinh doanh. Chi tiết: checkpoint 08/12 cuối `.plans/hop-dong/plan.md`.
+
 ## Hợp đồng bán — Phụ lục HĐ (Đợt 4 / Phase 40) + Thanh lý chỉ người lập (2026-11-28, @namdangit)
 Phụ lục: thiết kế `.plans/hop-dong/design-phase40-phu-luc.md` ĐÃ DUYỆT 28/11; plan 19 task cuối `.plans/hop-dong/plan.md` (mục "Phase 40"); CHƯA CODE. Chờ user duyệt plan + chọn cách chạy (1. Subagent-driven / 2. tự làm) + câu "làm" có phạm vi (nhánh `gop_db-phu-luc-hd`, 4 migration `2026_11_28_00000{1..4}`). Thanh lý chỉ người lập HĐ: CODE XONG ở `wt-thanh-ly-nguoi-lap` (nhánh `gop_db-thanh-ly-nguoi-lap`), CHƯA commit — chờ user báo. Bàn giao: `.plans/hop-dong/BAN-GIAO-PHIEN-28-11.md`.
 

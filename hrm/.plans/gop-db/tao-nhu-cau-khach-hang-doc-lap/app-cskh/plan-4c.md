@@ -72,3 +72,9 @@ Vừa hoàn thành: viết plan 4c + xuất ảnh Pen pen-4c/ (27 ảnh).
 Đang làm dở: hỏi tồn — Q1 (ô Đơn giá CS-26: khoá như web, đề xuất pa 1) ĐÃ HỎI, user CHƯA trả lời; Q2, Q3 chưa hỏi.
 Bước tiếp theo: hỏi lại Q1 → Q2 → Q3, ghi quyet-dinh-thiet-ke-4c.md, sửa Pen nếu chốt khác Pen; rồi xin phép code (repo TPE_APP feature/cskh-truoc-ban, dự kiến không sửa hrm-api).
 Blocked:
+
+### Checkpoint — 2026-12-07 (TẠM DỪNG theo yêu cầu user)
+Vừa hoàn thành: chốt Q1 = pa 1 (khoá Đơn giá như web) — ghi quyet-dinh-thiet-ke-4c.md.
+Đang làm dở: Q2 đã hỏi, chưa trả lời; Q3 chưa hỏi; Pen CS-26 (ZWQWt, a4NJs) chưa sửa theo Q1. Chưa code dòng nào của 4c.
+Bước tiếp theo: khi user bảo làm tiếp báo giá: hỏi lại Q2 → Q3 → sửa Pen → user duyệt → xin phép code.
+Blocked: user tạm dừng báo giá, ưu tiên phần nhu cầu.

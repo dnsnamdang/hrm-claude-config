@@ -64,4 +64,4 @@ User chốt lại 07/12: quyền **chỉ chặn việc TẠO phòng**; phòng đ
 - Webhook / IP lỗi: trả nginx sao lưu + reload.
 
 ## 6. Sau đợt thử
-- App: ĐÃ merge + push `develop` 07/12 (`d8a21a87`, 19 commit); CHƯA build store; chưa có bảng trắng (GĐ5b). Mở rộng toàn công ty: chờ CMC trả lời băng thông.
+- App: ĐÃ merge + push `develop` 07/12 (`d8a21a87`, 19 commit); 08/12 gộp thêm GĐ5b xem bảng trắng (`83ddc12e`); CHƯA build store. Mở rộng toàn công ty: chờ CMC trả lời băng thông.

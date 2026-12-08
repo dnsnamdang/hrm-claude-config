@@ -1044,7 +1044,7 @@ Ledger SDD: `wt-hop-dong-nguyen-tac/hrm-api/.superpowers/sdd/plan/progress.md`.
   `can_export` không phụ thuộc trạng thái HĐNT; HĐNT hết hiệu lực ⇒ đơn chưa xuất hết hiệu lực, đơn xuất dở sống; chặn lập đơn
   khi HĐNT ≠ Có hiệu lực (kể cả 21). Bổ sung phần ĐHNT trong `onActivated`.
 - **Đợt 4 · PLG ĐHNT:** đã viết chi tiết ở mục "ĐỢT 4" phía trên (07/12).
-- **Đợt 5 · Chuyển đổi + tài chính:** ERP ẩn nút + chặn route `principleContract.create/store`, `firmContractAdditionAnnexes.create?contract_type=7`
+- **Đợt 5 · Chuyển đổi + tài chính** (08/12: thu tiền, chi trả lại khách, điều chỉnh công nợ theo ĐHNT đã code ở `../thu-chi-hop-dong-ban/`, chưa commit; còn xuất giữ, mượn bán, công nợ đầu kỳ, quyết toán)**:** ERP ẩn nút + chặn route `principleContract.create/store`, `firmContractAdditionAnnexes.create?contract_type=7`
   (push ERP = deploy prod ⇒ đúng ngày go-live, hỏi user); nguồn thu tiền / xuất giữ / mượn bán / điều chỉnh công nợ / công nợ đầu kỳ
   HRM đọc thêm type 6 (danh sách nơi từ bảng kiểm Task 1); Trung tâm phê duyệt có HĐNT, gia hạn, ĐHNT.
 

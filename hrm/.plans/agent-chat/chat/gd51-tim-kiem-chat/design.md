@@ -1,6 +1,6 @@
 # GĐ51 — Ô tìm kiếm chung của Chat (popover Chat / Nhân sự) + tìm nhân sự thông minh
 
-> Mở 07/12/2026 · Trạng thái: **ĐANG CODE** — Pen duyệt 07/12; Task 1–11 xong (chưa commit, worktree wt-chat-tim-kiem, nhánh gop_db-chat-tim-kiem); đang dở fix wave sau rà toàn nhánh — xem plan.md checkpoint.
+> Mở 07/12/2026 · Trạng thái: **ĐÃ DEPLOY PROD TPE 08/12/2026** (api 9ac995b07 · client 3e706a014); dev hrm_crm chưa; app chưa làm — xem plan.md checkpoint.
 > Phạm vi: web hrm-client (ChatShell + ChatDrawer) + hrm-api. App mobile: chưa làm giao diện (API dùng chung được).
 
 ## 1. Vì sao làm
@@ -152,7 +152,8 @@ ChatDrawer chỉ rộng 360px và không che hội thoại đang mở.
 - U8. BỎ nhãn "Ctrl K" trong ô tìm (user 07/12: làm ô quá hẹp) — rê chuột vào ô mới hiện tooltip "Tìm nhanh: Ctrl K". Có chữ ⇒ nút × xoá chữ. Placeholder "Tìm chat, nhân sự".
 - U9. Chân popover 1 dòng gợi ý phím: "↑↓ chọn · Enter mở · Tab đổi tab · Esc đóng".
 - U10. Tab đang xem rỗng mà tab kia có ⇒ nút "Xem N kết quả ở tab …".
-- U11. Dòng phụ nhân sự "Chức danh (Mã phòng) · Mã cty" 1 dòng, cắt "…" + title khi dài; dòng đang hiện 3 nút thì cho xuống tối đa 2 dòng.
+- U11. Dòng phụ nhân sự "Chức danh (Mã phòng) · Mã cty" 1 dòng, cắt "…" + title khi dài; dòng đang hiện 3 nút CŨNG 1 dòng (07/12 user báo rê chuột bị giật vì dòng cao lên 48 → 62,7px; khác bản vẽ T4).
+- U13 (07/12, user yêu cầu). Ô chọn công ty ở tab Nhân sự chỉ hiện MÃ công ty (ô đang chọn + danh sách thả xuống); rê chuột hiện tên đầy đủ; gõ tìm khớp cả mã lẫn tên. Khác bản vẽ T4 ("Tân Phát (TPE)").
 
 ## 9c. Đã chốt trên bản vẽ (user 07/12)
 

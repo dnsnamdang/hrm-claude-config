@@ -2352,3 +2352,15 @@ Vừa hoàn thành: Phase 40 + M7 + thanh lý chỉ người lập + N2 (ĐNXK b
 Bước tiếp theo: (1) user deploy prod TPE HRM cùng đợt Chat — chạy 5 migration 2026_11_28_000001..000005; (2) kiểm tay phiếu 20/21 thật trên ERP prod (chỉ xem, nút sang HRM, duyệt bị chặn); (3) ngoài luồng còn mở: lỗ gốc ERP managerApprove không kiểm quyền (design-phase39 §5), N1 không sửa (giữ ERP chỉ xem), e2e lỗi sẵn task-40.18-report.md.
 Worktree: đã xoá 4 worktree (wt-phu-luc-hd, wt-thanh-ly-nguoi-lap, wt-dnxk-bear-shipping, wt-p39-luong-xuat) 29/11 — nhánh còn trên origin.
 Blocked:
+
+# Video HDSD xuất hàng từ HĐ + sửa ô chọn HĐ thiếu mốc (07–08/12/2026)
+- [x] Video 13'41" quay trên hrm-crm: `video-xuat-hang/huong-dan-xuat-hang-hop-dong.mp4` + bản nhẹ; thiết kế `video-xuat-hang/design.md`
+- [x] Sửa ô chọn HĐ của Yêu cầu xuất hàng (20 – Xuất sản xuất hợp đồng / 21 – Xuất bán hợp đồng) ẩn HĐ thiếu mốc: `ProductExportRequestPickerService.php` + 2 file test, commit `5ce748359`
+- [x] Gỡ cấu hình tạm trên hrm_crm (thủ kho, vai trò, trưởng phòng 111); dữ liệu giữ lại ghi ở `video-xuat-hang/backup/da-ghi.txt`
+- [x] Lên prod TPE 08/12 (api `9ac995b07`), phiếu `docs/deploy-prod/2026-12-08-sua-xuat-hang-dat-phong.md`
+
+### Checkpoint — 2026-12-08 (wrap up)
+Vừa hoàn thành: video HDSD xuất hàng; bản sửa HĐ thiếu mốc đã có trên prod TPE (kiểm chỉ đọc: prod api `dd3e2daba` chứa `5ce748359`).
+Đang làm dở: không.
+Bước tiếp theo: bấm thử trên prod theo mục 3 của phiếu deploy rồi gửi video cho kinh doanh. Để sau: `Contract::whereSelectableContractOrPlbs` vẫn đòi thời hạn thực hiện với phụ lục bổ sung ở ô chọn HTDV / bán hàng mượn, chưa sửa.
+Blocked:

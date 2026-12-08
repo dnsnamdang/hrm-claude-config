@@ -78,7 +78,7 @@ Thay cho chế độ "Theo phiếu" — không dùng nút gạt 2 chế độ.
 5. **Trả lại**: phiếu nhập hàng bán trả lại lập từ PXH loại 21 của HĐ. Dòng trả lại trỏ về
    `product_export_request_detail_id` ⇒ lấy `hrm_contract_product_id` qua dòng đó. ⚠ Builder kiểm lại đường nối này
    trước khi viết query (chưa lần tới bảng chi tiết phiếu nhập trả lại).
-6. "Còn lại" không cộng lại hàng trả lại (Claude tự chốt: xuất bù là việc của phụ lục HĐ). User muốn khác ⇒ đổi.
+6. ~~"Còn lại" không cộng lại hàng trả lại~~ → user đổi 08/12/2026: hàng trả lại mở lại SL như ERP, xem `gop-db/muon-ban-don-nguyen-tac/design.md` mục 10 (chưa code).
 
 ## 4. API (gợi ý cho builder)
 - 1 endpoint đọc: `GET assign/contracts/{id}/export-progress` ⇒ `{summary, lines[], timeline[]}`; quyền = quyền xem HĐ;

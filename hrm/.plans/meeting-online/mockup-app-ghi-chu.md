@@ -78,3 +78,5 @@ User chốt 05/12 làm PiP Android trong GĐ4. Các điểm dưới là ĐỀ XU
 6. **Nút trong PiP** (Tắt/Bật mic, Rời họp) là remote action — việc native MỚI: PiP gọi 1–1 hiện chưa khai nút nào (`pipParams()` không `setActions`). Không vẽ nút trong khung; chỉ hiện khi chạm (lớp hệ thống: bánh răng, ×, mở rộng giữa khung, 2 nút ở đáy).
 - 11d: thông báo nền đúng chữ đang có trong app (`meeting_room_system.dart`): tiêu đề = tên cuộc họp, chữ "Đang trong cuộc họp", dòng phụ "Cuộc họp trực tuyến" + đồng hồ, 2 nút Tắt mic / Rời họp. Vẽ màn kéo thông báo thu gọn để thấy cạnh PiP.
 
+## GĐ5b — Bảng trắng app chỉ xem (07/12/2026, đã duyệt + code xong 08/12)
+Nhóm nTQDG: 12a dọc KwhJx · 12b tự lật trang CPIhA · 12c ngang i7v9k · 12d menu Thêm bE3EG. Hành vi: `bang-trang/design-app-xem.md`.

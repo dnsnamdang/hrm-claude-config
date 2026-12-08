@@ -226,3 +226,21 @@ Tài liệu SDD (ledger, rulings R1–R18, báo cáo từng task): websites/wt-t
 - V2BaseSelectInModal khoá vẫn nền trắng (component dùng chung).
 - Hạ tầng e2e: thiếu browser Playwright + ffmpeg; e2e/.env mật khẩu sai; .auth/user.json hết hạn; customer-demand-link.spec ca 3 fixture dự án không thuộc NV test.
 - Fixture TrackingFixture makeProject/grant hỏng trên DB hiện tại (22 lỗi sẵn).
+
+### Đưa phần nhu cầu lên prod — 07/12/2026
+- [x] Merge nền gop_db / develop, gộp xung đột `.env.example` + `quotations/_id/edit.vue`
+- [x] App: tab Báo giá báo "Đang phát triển"; phân hệ CSKH chỉ hiện ở bản app TPE (`Flavor.hasCskh`)
+- [x] Sửa lỗi SĐT khách cá nhân cổng TPE không lưu vào nhu cầu (nhắc + danh bạ thiếu số)
+- [x] Vá lịch sử nhu cầu không kiểm phạm vi xem (2 API)
+- [x] Push gop_db + develop; deploy dev hrm_crm (16 migration) và prod TPE (7 migration)
+- [x] Sổ deploy prod cho IT `HRM/docs/deploy-prod/` + quy trình trong skill deploy-hrm
+- [ ] (IT) Cấp quyền, nhập Nguồn khách hàng, tạo thử 1 nhu cầu trên prod
+- [ ] Build bản cài app khi user yêu cầu (develop → tpe)
+- [ ] Kiểm cổng Toyota trên máy ảo; kiểm iOS sau merge
+
+### Checkpoint — 07/12/2026 (wrap up)
+Vừa hoàn thành: deploy prod TPE phần nhu cầu (api a778facad · client e4af03631); app ở develop 1991006f.
+Đang làm dở: không có code dở, 3 worktree sạch. Báo giá app 4c tạm dừng ở câu Q2 (app-cskh/plan-4c.md).
+Bước tiếp theo: (1) IT làm phiếu deploy-prod/2026-12-07; (2) user trả lời Q2 → hỏi Q3 → sửa Pen CS-26 → duyệt → xin phép code 4c.
+Blocked: người dùng chưa tạo được nhu cầu tới khi Nguồn khách hàng có dữ liệu.
+Ghi chú máy local: đã cài lại node_modules ở worktree hrm-client; có máy ảo Android `cskh_api35`, không có máy ảo iOS; db_gop_6_11 đã chạy thêm migration is_principle.

@@ -568,3 +568,9 @@ LiveKit local đã khởi động lại với node_ip 192.168.2.4.
 5. Minor còn để lại: xem các sổ tiến độ (mục "minor (deferred)").
 
 **Bẫy môi trường local:** Mac hay đổi IP LAN (192.168.1.58 ↔ 192.168.2.4) ⇒ phòng họp e2e "out" ⇒ sửa `node_ip` trong scratchpad `livekit-meeting.yaml` + `livekit-local.yaml` rồi restart LiveKit theo PID cổng 7880. `.env` hrm-api có 2 dòng DB_PASSWORD (lấy dòng đầu). e2e `meeting-complete-after-minutes` hỏng do storageState của cổng 3091 (không liên quan).
+
+### Checkpoint — 08/12/2026 (wrap up)
+Vừa hoàn thành: GĐ5b app xem bảng trắng, đã gộp `develop` TPE_APP `83ddc12e` (chi tiết: `bang-trang/plan-app-xem.md`).
+Đang làm dở: không.
+Bước tiếp theo: build + phát hành app (liệt kê phần khác trong develop chưa phát hành cho user duyệt trước); web sửa gói tin của người vừa vào phòng bị coi là của máy chủ; K3 đo tải 10 người; P2b nối lại mạng chập chờn; dev hrm_crm chưa có đợt 2. DB local còn role tạm TMP_MO_E2E_* (gỡ bằng `meeting-online-perm.php <hrm-api> revoke`).
+Blocked:

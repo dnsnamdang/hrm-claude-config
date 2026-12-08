@@ -8,7 +8,7 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
 
 ## Đang làm
 - chat / **GĐ51 Ô tìm kiếm chung Chat (popover Chat · Nhân sự, tìm nội dung tin, Thuý=Thúy)** → @namdangit → `.plans/agent-chat/chat/gd51-tim-kiem-chat/{design.md,plan.md,tim-kiem-chat.pen}`
-  Checkpoint 07/12/2026: Pen duyệt; Task 1–11 code xong qua SDD (worktree `websites/wt-chat-tim-kiem`, nhánh `gop_db-chat-tim-kiem`, CHƯA commit); migration 7 bản Chat + chat_message_terms đã chạy db_gop_6_11. Đang dở fix wave sau rà toàn nhánh (I1 deadlock gửi tin đồng thời…). Bước tiếp: xem checkpoint plan.md.
+  08/12/2026: ĐÃ DEPLOY PROD TPE (api `9ac995b07` · client `3e706a014`), migration + chỉ mục 23.837 tin xong. Chưa bấm thử trên prod; dev hrm_crm chưa deploy; app để đợt riêng.
 
 - sale / **Redmine 03/12 chiều — #12411–#12447 + phản hồi #12377 #12378 #12381 #12383 #12386 #12389** → @nguyentrancu97 → `.plans/redmine-0312-chieu/plan.md`
   04/12/2026: user chốt câu hỏi; ✓push develop api `941788995`, client `9a201f104`; 40 vé → Code xong chờ test (Redmine). CHƯA gop_db; chưa kiểm UI 3 thay đổi (#12431/#12411/#12437).
@@ -129,6 +129,7 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
 - agent / **Đăng ký cơm nhanh qua Smart AGENT (dành cho BGĐ)** → @namdangit → `.plans/agent-chat/agent/dang-ky-com-nhanh/{design.md,plan.md}` · spec `docs/superpowers/specs/agent-chat/2026-11-29-dang-ky-com-nhanh-design.md`
   29/11/2026 — ĐÃ DEPLOY PROD TPE tối 29/11 (api 11ede7f6d, cùng đợt chat GĐ43–45; quyền rice.dang_ky_com_nhanh_agent.create đã sync, CHƯA cấp ai). Trước đó: lên origin/gop_db (api eb7451cd2 · client 151b78685) + app develop 07450a2 (chờ phiên GĐ44 + Phase 40 sẵn sàng — prod sẽ chạy 10 migration). E2E 8/8 đạt. Checklist deploy: design.md. 29/11 tối: thêm chặn sau giờ ăn (mốc check-in Face ID) ĐÃ lên origin/gop_db (api 11ede7f6d · client 40e28226f) + app develop 26c465d; e2e 9/9, máy ảo đạt; worktree đã xoá. ĐÃ DEPLOY PROD (đã kiểm 29/11: prod api 11ede7f6d · client 3df61cc05 chứa 40e28226f, 2 migration đã chạy, site 200). Còn: cấp quyền BGĐ · cấu hình địa điểm + người tiếp nhận · phát hành app (develop 26c465d).
 - chat / **Gọi thoại / video 1–1 trong Chat (web + app TPE, LiveKit tự dựng)** → @dnsnamdang → `.plans/agent-chat/chat/goi-thoai-video/{design.md,plan.md}` · spec `docs/superpowers/specs/agent-chat/2026-11-25-goi-thoai-video-design.md`
+  08/12/2026: sửa loa ngoài bé + chờ lâu sau khi nghe ĐÃ PUSH TPE_APP develop `dfc6ba09` (kèm sửa giật bàn phím chat), user tự phát hành. Còn: iPhone gọi web nghe loa bé · chuông chậm khi nhiều thiết bị · Android chưa thử · worker push không tự bật lại khi MySQL ngừng (prod, làm ngoài giờ). Xem checkpoint cuối plan.md.
   26/11/2026: GĐ0 spike xong; GĐ1 BE + GĐ2 web XONG (worktree `wt-goi-dien/{hrm-api,hrm-client}` nhánh `gop_db-chat-goi-dien`, STAGED chưa commit; e2e `chat-goi-dien.spec.ts` 8 passed); GĐ3a app xong (worktree `wt-tpe-app-goi-dien` nhánh `feature/chat-goi-dien`, chưa commit). Tiếp: GĐ3 app (mockup + plan trước). Chờ user: hạ tầng LiveKit prod (`yeu-cau-ha-tang.md`) + khoá APNs .p8.
 
 - tài liệu / **Sơ đồ luồng cho người dùng cuối (HTML/PDF/PNG, skill `so-do-luong-nguoi-dung`)** → @dnsnamdang → `.plans/so-do-luong/{design.md,plan.md}`

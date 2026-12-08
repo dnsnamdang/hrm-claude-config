@@ -31,6 +31,7 @@
 
 ## Hoàn thành
 
+- [Mở lại lập Quyết toán hợp đồng (bị đóng nhầm khi chặn lập mới BG/HĐ/phụ lục)](mo-lai-quyet-toan-hop-dong/plan.md) — @dnsnamdang 2026-12-07. gop_db `2a9721c7d4` (đã push, prod đã chạy). Chờ user lập thử phiếu thật.
 - [Hỗ trợ / sửa lỗi prod 04/12: Tạo luồng mua báo rõ lỗi + X-Request-ID; phiếu kiểm kê In/Excel không làm tròn SL; phiếu kiểm kê 504 khi thủ kho xử lý (N+1); serial rỗng ghi đè HĐ / mất ô chọn serial](ho-tro-sql-du-lieu-prod/plan.md) — @junfoke 2026-12-04. gop_db `6ac7ef921e`, `e3b0c32619`, `55208adf63`, `b858ce7c10`, `899c02a67a` (đã push)
 - [CTKM: mở lại menu ERP song song HRM để test + TC phần khai báo (67 ca)](erp-chuong-trinh-khuyen-mai/plan.md) — @junfoke 2026-12-04. develop_02 `0eb3fe8a3b` (đã push)
 - [#12195 lên prod: SL thập phân luồng Mua hàng](12195-mua-hang-sl-thap-phan/plan.md) — @junfoke 2026-11-30. Merge `task_12195` → `gop_db` `17d8567787` (đã push). **Deploy prod chạy `php artisan migrate`.**

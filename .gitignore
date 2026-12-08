@@ -61,6 +61,9 @@ hrm/.plans/demo-man-hinh-ke-toan/demo/*.zip
 **/.superpowers/
 # Video hướng dẫn + gói nén lớn — giữ ở máy, không đẩy (19/11/2026)
 hrm/.plans/**/*.mp4
+# Bản quay thô + giọng đọc sinh tự động (08/12/2026) — sinh lại được bằng script cùng thư mục
+hrm/.plans/**/*.webm
+hrm/.plans/**/*.wav
 hrm/.plans/gop-db/phan-he-cong-viec/TKE_WORKSPACE.zip
 
 # ── Bản sao lưu code chưa commit của worktree (thêm 28/10/2026) ──

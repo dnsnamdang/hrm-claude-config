@@ -668,3 +668,44 @@ Deferred: POST token lỗi mạng ⇒ logout không DELETE; logo minTop không c
 - .env prod (bản cũ `.env.bak_truoc_goi_dien_20261127`): CHAT_CALL_MODE=all (user chọn bật cho tất cả), LIVEKIT_URL=wss://call.eteksofts.com + khoá VM .104. queue:restart. Webhook prod 401 (route có, chặn chữ ký).
 - Còn: APNS_* (khoá .p8 — nút Download Apple mờ, đang tìm file cũ / đối chiếu Key ID Firebase); app phát hành store/TestFlight (bản hiện tại trên store chưa có gọi điện ⇒ NV chỉ dùng app sẽ không nhận chuông tới khi cập nhật); thử OPPO; nhóm B iPhone.
 - 27/11 (2): logo màn cuộc gọi web cố định Tân Phát (static/images/call-logo-tanphat.jpg, bỏ portalLogo — logo cổng prod đã đổi ETEK SOFTS). e2e 17 passed (sau gộp GĐ44 chat). Push gop_db client 6bdfa5130 + build_tpe.sh EXIT 0, logo prod 200. Khoá APNs GZX6V5WJ44 đã cấu hình prod (xem apns-key-phuong-an.md). Local .env: LiveKit Mac, APNS_KEY_ID tạm để trống (e2e) — thử nhóm B thì bật lại + trỏ LiveKit prod.
+
+## Điều tra 08/12/2026 — chậm 2–3s sau khi nghe + bật loa lúc chờ thì tiếng bé (CHƯA sửa)
+Nhật ký os_log iPhone 14 Pro Max, ETEK SOFTS 2.4.0 (124), ghi bằng `xctrace record --instrument os_log --all-processes` (không cần cài / ký).
+- **Tiếng bé (gọi đi, iOS):** loa ngoài bật đúng 1:54.41, rồi plugin CallKit tự đặt lại playAndRecord + mode Default ở 1:54.53 và 1:55.78 (hẹn 1,2s) ⇒ về loa trong 1:56.03;
+  người dùng tắt/bật loa 2:21–2:23 mới ra loa ngoài. Không có lần chạm nào quanh 1:55. Gốc: `connectedCall` gán `self.data = Data(args: {id})` ⇒ `configureAudioSession` về mặc định true,
+  đè `false` app đã truyền lúc `startCall`; `CXAnswerCallAction` sau đó gọi `configureAudioSession()` 2 lần.
+- **Chậm (nhận cuộc):** bấm Nghe 48.48 → phiên âm thanh 48.76 → bắt đầu vào phòng 48.97 → bật mic 50.23 (vào phòng ~1,25s) → máy âm thanh chạy 50.64 → đổi loa ngoài ⇒ loa trong 50.74–51.15.
+  Tổng ~2,7s. Gọi đi: vào phòng 1:52.68 → bật mic 1:53.96 → báo đã nối 1:54.43 (~1,75s).
+
+### Sửa 08/12/2026 — ĐÃ PUSH develop TPE_APP dfc6ba09 (commit a63dbee5), user tự phát hành, ĐÃ thử iPhone thật (loa đạt)
+Worktree `wt-tpe-app-call-loa`, nhánh `fix/call-loa-va-do-tre` (từ develop 83ddc12e). Chỉ TPE_APP.
+- [x] Loa ngoài bé: plugin CallKit giữ `configureAudioSession` của cuộc đang có khi Dart chỉ gửi `id` (`idOnlyData`, README_TPE mục 3).
+- [x] iPhone gọi đi: nối sẵn phòng lúc đổ chuông (`CallMedia.prepare`: không mic, `autoSubscribe: false`); nghe ⇒ tắt tút chờ xong mới mở mic + nhận tiếng. Nối sẵn hỏng ⇒ `join` nối lại từ đầu.
+- [x] Cả hai đầu: đặt loa TRƯỚC khi mở âm thanh, mở mic song song với nối phòng.
+- [x] Android KHÔNG nối sẵn: `room.connect` đổi chế độ âm thanh + giành focus ngay lúc tút chờ; chưa đo máy thật.
+- [x] Test cuộc gọi 250 ca đạt.
+- [x] Cài lên iPhone (08/12 đã có chứng chỉ Development; team 54UWG4H5CH; cần `CALL_APNS_SANDBOX=true` để nhận push VoIP), ghi os_log so trước/sau.
+- [x] User thử 2 iPhone OK: loa chọn lúc chờ, huỷ lúc chờ, bên kia từ chối, gọi video. Không thử riêng: tút chờ có đứt không.
+
+#### Đo lần 1 bản sửa (08/12 06:52, iPhone 14 Pro Max, app com.tanphat.erp.hrm.app build `--flavor tpeDev --dart-define=FLAVOR=tpeProd --dart-define=CALL_APNS_SANDBOX=true`)
+- dev-hrm và hrm-crm CHƯA cấu hình LiveKit ⇒ không có nút gọi; thử phải trỏ cổng thật.
+- Gọi đi: tắt tút chờ → máy âm thanh chạy ~0,75s; loa ngoài đặt trước khi chạy. CHƯA kết luận được lỗi loa: Mac (web đầu kia) lấy micrô của chính iPhone qua Continuity Camera ⇒ iOS ngắt phiên ở 45,94s, máy âm thanh khởi động lại hỏng 10 lần.
+- Nhận cuộc: bấm Nghe → máy âm thanh chạy ~0,55s (trước ~2,15s), đặt thẳng loa trong, không đổi qua loa ngoài. Chưa đo được mốc nghe tiếng đầu tiên.
+- [x] Đo lại cuộc gọi đi sau khi tắt Continuity Camera trên iPhone (lần 2 bên dưới).
+- [ ] Ngoài luồng: sau khi bị app khác ngắt âm thanh, cuộc gọi không tự có tiếng lại tới lúc cúp (27s). Cần thử với ngắt thường gặp (cuộc gọi SIM).
+
+#### Đo lần 2 (08/12 07:02) + user thử 2 iPhone
+- Gọi đi sang web: ra loa ngoài từ đầu tới lúc user tự tắt (41s), không còn bị đặt lại mode Default; đổi phiên → báo nối máy ~0,55s (trước ~1,75s).
+- User nghe vẫn bé khi đầu kia là web trên Mac; gọi giữa 2 iPhone: **loa to từ đầu, user xác nhận OK**. Nghi "micrô Mac thu nhỏ" KHÔNG được số đo ủng hộ: mức tiếng nhận về (RTAID dlfev, trung bình 10s) từ web -24,5/-56/-30/-34/-35 dB, từ iPhone lúc user nói loa đã to (call1 02:33–02:38) -29/-34 dB; mức đưa ra loa (dlout) và âm lượng 44% cũng ngang nhau. CHƯA rõ nguyên nhân.
+- [x] User thử 2 iPhone: gọi video, huỷ lúc đang chờ, bên kia từ chối — OK.
+- [ ] Còn thử Android.
+- [ ] iPhone gọi web: user nghe loa ngoài vẫn bé. Đo 2 cuộc liền nhau (web rồi iPhone), đầu kia ở phòng khác, cùng âm lượng.
+- 08/12 sự cố: MySQL prod khởi động lại 06:59 ⇒ worker chat-push + agent FATAL tới 07:28, tắt app không đổ chuông; đã bật lại, user thử lại OK.
+- [ ] Đổ chuông chậm: `RingCallPush::send` gửi APNs tuần tự ~0,8s/thiết bị (cuộc 953: 12 thiết bị, máy cuối sau 9s) — chưa được phép sửa.
+- [ ] Worker `tpe-chat-push`, `tpe-chat-push-bulk`, `tpe-agent` không tự bật lại khi MySQL ngừng lâu: chỉnh cấu hình supervisor trên prod. Phải hỏi và làm NGOÀI GIỜ (nạp lại 3 nhóm). Chưa rõ vì sao MySQL khởi động lại 06:59.
+
+### Checkpoint — 08/12/2026 (wrap up)
+Vừa hoàn thành: sửa loa ngoài bé + rút ngắn chờ sau khi nghe; đã push develop TPE_APP dfc6ba09 (gồm sửa giật bàn phím f551d97d). Bật lại 4 worker prod sau sự cố MySQL.
+Đang làm dở: không có code dở; 2 worktree `wt-tpe-app-call-loa`, `wt-tpe-app-ban-phim` sạch, xoá được khi user đồng ý.
+Bước tiếp theo: user phát hành app (develop → tpe kéo theo ~100 commit khác). Việc đã đề xuất, chờ user cho phép: gửi push đổ chuông tới nhiều thiết bị cùng lúc (`RingCallPush::send`, hrm-api, nhánh riêng, chỉ local).
+Blocked: iPhone gọi web nghe loa bé — chờ user đo 2 cuộc liền nhau; Android chưa thử máy thật.

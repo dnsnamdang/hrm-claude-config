@@ -278,10 +278,10 @@ Làm theo `TPE_APP/CLAUDE.md` + skill `app-*`; worktree `wt-hop-truc-tuyen/tpe-a
 
 ## Kiểm
 - [x] **K1 E2e** (2 file: `meeting-online-whiteboard-edit.spec.ts` 9 ca, `meeting-online-whiteboard-pages.spec.ts` 10 ca; chưa có ca 4 vai cùng lúc) — gốc: `meeting-online-whiteboard-2.spec.ts`: 4 vai, 2 người sửa cùng hình, đổi trang nhanh, xoá trang đang vẽ, khách dán ảnh, lưu phiếu nhiều trang. Đo DOM ở 1440 và 390.
-- [ ] **K2 So ảnh** bảng trên màn hình với ảnh lưu ở phiếu cho từng loại hình.
+- [x] (đã so, còn K7 phông chữ) **K2 So ảnh** bảng trên màn hình với ảnh lưu ở phiếu cho từng loại hình.
 - [ ] **K3 Tải** 2.000 hình / trang, 10 người: thời gian mở trang ≤ 2 giây, kéo hình ≥ 30 khung / giây, không giật video.
-- [ ] **K4** chạy lại toàn bộ PHPUnit MeetingOnline + e2e meeting-online.
-- [ ] **K5 (PHẢI xong trước khi merge) — trần dung lượng ảnh nhúng khi lưu cuối buổi.** Rà bảo mật tự động 07/12 báo, đã đọc code xác nhận (chưa chạy tái hiện): `MeetingWhiteboardImageService::dataUris()` đọc + base64 lại tệp cho TỪNG hình ảnh, không nhớ đệm theo id; `WhiteboardItemRules` không giới hạn số hình dùng chung 1 `image_id` ⇒ 1 ảnh 10 MB dán vài trăm lần làm SVG trang lên hàng GB, job `FinalizeMeetingWhiteboard` hết bộ nhớ / quá 300 giây, buổi họp mất ảnh bảng và nghẽn queue `meeting_ai`. Sửa (chỉ hrm-api, không migration, cần user cho phép): mỗi ảnh nhúng 1 lần trong `<defs>` + `<use>`; trần tổng dung lượng ảnh / trang theo cột `size` (kiểm lúc thêm / dán / khôi phục và trước khi dựng); thu nhỏ ảnh lớn trước khi nhúng; kèm test.
+- [x] (07/12 22:xx) **K4** chạy lại toàn bộ PHPUnit MeetingOnline + e2e meeting-online.
+- [x] (BE xong 07/12, chưa commit) **K5 (PHẢI xong trước khi merge) — trần dung lượng ảnh nhúng khi lưu cuối buổi.** Rà bảo mật tự động 07/12 báo, đã đọc code xác nhận (chưa chạy tái hiện): `MeetingWhiteboardImageService::dataUris()` đọc + base64 lại tệp cho TỪNG hình ảnh, không nhớ đệm theo id; `WhiteboardItemRules` không giới hạn số hình dùng chung 1 `image_id` ⇒ 1 ảnh 10 MB dán vài trăm lần làm SVG trang lên hàng GB, job `FinalizeMeetingWhiteboard` hết bộ nhớ / quá 300 giây, buổi họp mất ảnh bảng và nghẽn queue `meeting_ai`. Sửa (chỉ hrm-api, không migration, cần user cho phép): mỗi ảnh nhúng 1 lần trong `<defs>` + `<use>`; trần tổng dung lượng ảnh / trang theo cột `size` (kiểm lúc thêm / dán / khôi phục và trước khi dựng); thu nhỏ ảnh lớn trước khi nhúng; kèm test.
 
 ## Thứ tự
 B1 → B2 → B3 → B4 → F1 → F2 → F3 → (B5 + F4) → F5 → F6 → (B6 + F7) → K1–K4. Dừng cho user thử trên local sau F3 và sau F6.
@@ -312,3 +312,53 @@ Vừa hoàn thành: user yêu cầu commit + push vì sắp chuyển dữ liệu
 Đang làm dở: không có file dở. KHÔNG commit `.env.bak_goc` (bản gốc .env của worktree, có bí mật) — máy mới phải tự dựng lại .env.
 Bước tiếp theo (máy mới): dựng lại worktree từ nhánh trên + `cp -Rc vendor`, chạy lẻ migration `2026_12_08_000001_whiteboard_pages_and_edit` vào DB local (hỏi user), bật LiveKit / API 8090 / Nuxt 3090 (sửa `node_ip`) ⇒ user thử local ⇒ K4 ⇒ K2 ⇒ K3 10 người ⇒ hỏi merge / deploy.
 Blocked: e2e `HRM/e2e/tests/assign/meeting-online-*.spec.ts` nằm ngoài git — phải chép tay sang máy mới.
+
+### Checkpoint — 07/12/2026 20:20 (máy mới)
+Vừa hoàn thành: kiểm môi trường + TÁI HIỆN K5 bằng cách gọi thẳng `WhiteboardSvg::render` (không DB). Ảnh 10 MB: × 5 hình ⇒ SVG 67 MB / RAM 217 MB; × 20 ⇒ 267 MB / 817 MB (memory_limit 512M ⇒ Fatal ở WhiteboardSvg.php:66); × 60 ⇒ 800 MB / 2.418 MB. Lặp 1 ảnh hay nhiều ảnh KHÁC nhau đều nặng như nhau ⇒ chỉ nhúng 1 lần chưa đủ, phải có trần dung lượng / trang.
+Đề xuất sửa K5 (chờ user cho phép): nhúng mỗi ảnh 1 lần (`<defs>` + `<use>`) + trần 40 MB ảnh khác nhau / trang (kiểm khi thêm / dán / khôi phục), kèm test. Chưa thu nhỏ ảnh.
+Môi trường máy mới: worktree, vendor, .env, DB local (migration tới `2026_12_08_000001` đã chạy), 10 spec e2e còn đủ. THIẾU `node_modules` ở mọi checkout client và binary LiveKit; `.env` API đang trỏ LIVEKIT_URL 7980 (trả về 7880); `node_ip` hiện 192.168.2.5. Nhánh chậm origin/gop_db: api 12, client 13 commit.
+Bước tiếp theo: user cho phép K5 ⇒ dựng môi trường, user thử tay ⇒ K4 ⇒ K2 ⇒ K3 ⇒ hỏi merge / deploy. Việc hẹn tối 07/12 (vnstat + log LiveKit) CHƯA làm.
+
+### Checkpoint — 07/12/2026 20:40
+Vừa hoàn thành: K5 phía hrm-api (user cho phép), CHƯA commit, nhánh `gop_db-bang-trang-dot-2`: `WhiteboardSvg` nhúng mỗi ảnh 1 lần (`<defs>` + `<use>`); trần `MAX_PAGE_BYTES` 40 MB ảnh khác nhau / trang, kiểm ở thêm / dán / sửa (đổi image_id) / khôi phục ⇒ 409 `images_too_big` (thêm 1 case ở `MeetingWhiteboardController`). Không thu nhỏ ảnh.
+Đo: ảnh 10 MB × 60 hình 2.418 ⇒ 57 MB RAM; trang đầy 40 MB ⇒ 177–207 MB. Ảnh Chrome bản cũ / mới trùng (PSNR 104 dB). PHPUnit MeetingOnline 420/420, lọc Whiteboard 127/127.
+Còn: web `SAVE_ERROR` (RoomWhiteboard.vue) chưa có mã `images_too_big` ⇒ chèn ảnh mới vượt trần chỉ báo "Không lưu được nét vẽ, thử lại." (dán thì hiện đúng câu). Thêm 1 dòng, chờ user cho phép đụng hrm-client.
+Bước tiếp theo: dòng trên ⇒ dựng môi trường ⇒ user thử tay ⇒ K4 e2e ⇒ K2 ⇒ K3.
+
+### Checkpoint — 07/12/2026 21:20
+Vừa hoàn thành: web thêm câu `images_too_big` ở `SAVE_ERROR` (RoomWhiteboard.vue, chưa commit); dựng lại môi trường máy mới (Rosetta + npm ci bằng Node 12; LiveKit, log, `e2e.sh <spec>` ở `~/hrm-local-run`; S3 thử 9190; Egress CHƯA bật). Phiếu thử 14126 dời giờ 07/12 20:00 – 08/12 23:30.
+E2e: whiteboard-pages 14 đạt (gồm ca mới C2b trần 40 MB); whiteboard-edit đạt ở lượt chạy lại (E1 đỏ lượt đầu, đếm hình chưa đủ 12 trong 15 giây, chưa tìm nguyên nhân); whiteboard ĐỎ ở W2 (bản sao có chờ trang tải xong thì 25/25). Số đạt gồm 3 bước đăng nhập.
+**Lỗi thật mới (K6, đã tái hiện):** vẽ ngay khi vừa mở bảng ⇒ mất nét. Lúc đó `model.pageId` = null; GET bảng về thì `syncPages()` (whiteboard/wbPages.js) coi là đổi trang và gọi `cancelDraft()` + `polyFinish(true)` + bỏ chọn. Đo: giữ chuột 13 điểm, trang về ⇒ nét mất, A = B = 0 nét. Sửa đề xuất: lần đầu có trang (null ⇒ id) thì không huỷ thao tác đang làm; thêm ca e2e giữ chuột + GET chậm. CHỜ user cho phép.
+Bước tiếp theo: user cho phép K6 + thử tay ⇒ K4 các bộ e2e phòng họp còn lại ⇒ K2 ⇒ K3.
+
+### Checkpoint — 07/12/2026 21:45
+Vừa hoàn thành: K6 (user cho phép) — `syncPages()` ở wbPages.js: lần đầu có trang (null ⇒ id) không huỷ nét đang vẽ, giữ lịch sử. Ca hồi quy W1b (giữ GET trang đầu tới khi đang vẽ dở). E2e không thử lại: whiteboard 26 · edit 12 · pages 14 đạt hết (mỗi số gồm 3 bước đăng nhập); E1 chập chờn trước đó nay đạt. CHƯA commit cả 2 repo.
+Bước tiếp theo: user thử tay (phiếu 14126) ⇒ K4 các bộ còn lại (room, guest, mic-lock, speaker, phieu, permission, recording-file — cần bật Egress) ⇒ K2 ⇒ K3 ⇒ hỏi commit / merge / deploy.
+
+### Checkpoint — 07/12/2026 (sau K4)
+Vừa hoàn thành: K4 — e2e không thử lại, đạt hết: room 24 · guest 30 · mic-lock 8 · speaker 5 · phieu 16 · recording-file 16 · permission 5 (104 ca), cộng 3 bộ bảng trắng trước đó; PHPUnit MeetingOnline 420/420. `e2e.sh` nay chạy `--project=chromium --no-deps` (bước đăng nhập chung cần API :8000, không cần cho các bộ này).
+Đang làm dở: không. Code CHƯA commit cả 2 repo.
+Bước tiếp theo: K2 so ảnh từng loại hình ⇒ K3 đo 10 người ⇒ user thử tay ⇒ hỏi commit / merge / deploy.
+
+### Checkpoint — 07/12/2026 (sau K2)
+Vừa hoàn thành: K2 — so từng điểm ảnh 70 trường hợp (mọi loại hình × dày / đứt / nền / xoay / chữ, 3 loại nền) giữa `renderCanvas` của web và SVG máy chủ mở dạng ảnh trong Chrome, scale 2: hình / nét / nền / ảnh lệch ≤ 0,13%. Có chữ thì lệch 3–34% số điểm có màu, vì phông: SVG mở dạng ảnh không dùng được Roboto của web ⇒ rơi về Arial (ép cả 2 bên Arial ⇒ ≤ 0,28%).
+**K7 (chờ user cho phép):** Arial rộng hơn Roboto tới ~7% (chữ đậm, chữ HOA), dòng đã ngắt theo Roboto ⇒ ở ảnh lưu dòng dài có thể lòi khỏi khung (TÍNH từ tỉ lệ, chưa chụp ca lòi thật). Đề xuất đổi phông bảng trắng sang Arial ở cả 2 bên: `WB_FONT` (hrm-client whiteboardShapes.js) + `WhiteboardSvg::textXml` (hrm-api), kèm test.
+Bước tiếp theo: K7 ⇒ user thử tay ⇒ K3 đo 10 người ⇒ hỏi commit / merge / deploy.
+
+### Checkpoint — 07/12/2026 (sau K7)
+Vừa hoàn thành: K7 (user chọn Arial) — `WB_FONT` (whiteboardShapes.js) + `WhiteboardSvg::FONT` = 'Arial, sans-serif', kèm test. So lại 70 trường hợp: lệch ≤ 0,28%. PHPUnit Whiteboard 128, node 53, e2e whiteboard 23 · edit 9 · pages 11 đạt hết.
+Bẫy: `meeting-online-permission.spec.ts` gỡ hết role tạm TMP_MO_E2E_* khi xong ⇒ các bộ khác vào phòng ra `blocked`; cấp lại: `php e2e/tests/assign/helpers/meeting-online-perm.php <hrm-api> grant` (đã cấp lại, đang còn trên DB local; gỡ bằng `revoke` khi xong hẳn).
+Đang làm dở: không. CHƯA commit cả 2 repo (nhánh gop_db-bang-trang-dot-2).
+Bước tiếp theo: user thử tay phiếu 14126 ⇒ K3 đo 10 người ⇒ hỏi commit / merge / deploy.
+
+### Checkpoint — 07/12/2026 22:34 (ĐÃ DEPLOY PROD TPE)
+Vừa hoàn thành: merge `gop_db` + deploy prod TPE (api `09ed4d878` · client `70cde32de`), migration `2026_12_08_000001_whiteboard_pages_and_edit` đã chạy. Phiếu IT: `docs/deploy-prod/2026-12-07-bang-trang-hop-truc-tuyen.md`.
+Đang làm dở: không.
+Bước tiếp theo: K3 đo 10 người; tìm nguyên nhân P2b chập chờn (full-reconnect: dòng mở của B = 0 dù B vẫn trong phòng, 2/3 lượt; `onParticipantJoined` / `isStaleLeft` giống prod cũ); GĐ5b app xem bảng trắng (chưa code). Dev hrm_crm chưa có đợt 2.
+Blocked:
+
+### Checkpoint — 08/12/2026 (wrap up)
+Vừa hoàn thành: GĐ5b app xem bảng trắng, đã gộp `develop` TPE_APP `83ddc12e` (chi tiết: `plan-app-xem.md`).
+Đang làm dở: không.
+Bước tiếp theo: build + phát hành app (liệt kê phần khác trong develop chưa phát hành cho user duyệt trước); web sửa gói tin của người vừa vào phòng bị coi là của máy chủ; K3 đo tải 10 người; P2b nối lại mạng chập chờn; dev hrm_crm chưa có đợt 2. DB local còn role tạm TMP_MO_E2E_* (gỡ bằng `meeting-online-perm.php <hrm-api> revoke`).
+Blocked:
