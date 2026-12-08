@@ -84,3 +84,21 @@ Vừa hoàn thành: Fix #12461 (mục 1-4), mục 5 giữ như ERP; đã trả l
 Đang làm dở: —
 Bước tiếp theo: đã push develop 04/12 (api d8d3084d7, client 2fe02050f); deploy chạy migration 2026_12_04_000002; kiểm trình duyệt
 Blocked:
+
+---
+
+## Fix #12461 phản hồi 05/12 — Rule MỞ KHOÁ (08/12/2026)
+
+QA: "Chỉ cho phép mở khóa danh mục khi danh mục cha trực tiếp (nếu có) ở trạng thái Hoạt động." Làm trên nhánh **develop** (2 repo; client stash gop_db bill-payments ở `stash@{0}`).
+
+- [x] Entity: `canUnlock()` + `lockedIdsOf()` (1 query cho cả trang) + `PARENT_LOCKED_MESSAGE` "Danh mục cha đang ở trạng thái Khóa, vui lòng mở khóa danh mục cha trước."
+- [x] Service `unlock()`: chặn khi mục cha trực tiếp đang Khóa (gọi thẳng API vẫn bị chặn)
+- [x] Resource list + detail: cờ `is_can_unlock`
+- [x] FE index.vue: nút Mở khóa chỉ hiện khi `is_can_unlock` (popup Sửa không cần — bản ghi Khóa bị `recordNotLocked` chặn sửa)
+- [x] Verify: `php -l` 4 file · smoke tinker trong transaction rồi ROLLBACK: cha + con đều khoá -> con `canUnlock=false`, gọi unlock con bị chặn đúng câu báo, list/detail `is_can_unlock` con=false / cha=true · mở cha xong thì con `is_can_unlock=true` và mở được · compile FE OK. CHƯA mở trình duyệt.
+
+### Checkpoint — 2026-12-08
+Vừa hoàn thành: rule mở khoá #12461 (BE + FE, chưa commit, nhánh develop)
+Đang làm dở: —
+Bước tiếp theo: đã push develop 08/12 (api 9b4abaf0e + ea970b494 [#12400 DeliverySpecification, gộp theo yêu cầu], client b9ef255a2); trả lời Redmine; quay lại gop_db + `git stash pop` ở hrm-client
+Blocked:

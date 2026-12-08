@@ -1,0 +1,2 @@
+﻿ma,ten_cu,guard,pham_vi,ghi_chu
+payroll.bang_chi_tra_luong.view,Xem bảng chi trả lương,api,3,"Danh mục 03/12: vai trò gán từ trước (scope NULL) coi như mức Công ty (PaymentService::viewScope)"

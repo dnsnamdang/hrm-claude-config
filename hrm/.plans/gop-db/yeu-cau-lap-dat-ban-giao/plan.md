@@ -83,3 +83,16 @@ Vừa hoàn thành: #12335 — BE migration `2026_11_30_000001_make_date_expecte
 Đang làm dở: không.
 Bước tiếp theo: user mở trình duyệt bấm Lưu nháp chỉ chọn KH; deploy dev nhớ chạy migrate.
 Blocked:
+
+## Check 08/12/2026 (@khoipv) — màn YCLĐBG đã dùng hợp đồng mới HRM chưa? (chỉ kiểm, không sửa code)
+- [x] Soi `origin/gop_db` 2 repo + DB local. Kết luận: **ĐÃ nối HĐ HRM (16/11) nhưng chưa dùng được thực tế**
+  - Có: cột `assembly_requests.hrm_contract_id`; popup chọn HĐ gộp 2 nguồn (`firm_contracts` + `hrm_contracts` `need_install = 1`, Có hiệu lực); lưu `hrm_contract_id` / `firm_contract_id` theo nguồn, mã HĐ chung `firm_contract_code` (danh sách / In / Excel ăn cả 2)
+  - Vướng: hàng lắp đặt theo HĐ HRM lấy `hrm_contract_product_prices.exported_qty` — trên gop_db **không luồng nào ghi cột này** (xuất kho chỉ cộng `product_export_request_details`, quà KM, combo, HĐ SC-BH) ⇒ chọn HĐ HRM luôn ra "Không có sản phẩm để lắp đặt", không lập được phiếu
+  - Chưa bỏ HĐ hãng cũ (`firm_contracts`) — vẫn là nguồn song song
+  - DB local: 1423 phiếu đều theo HĐ hãng, 0 theo HĐ HRM; 0 HĐ HRM `need_install = 1`; 0/7 dòng hàng HĐ HRM có `exported_qty > 0`
+- [x] 08/12 — Check dev-hrm: chọn KH nào thì popup có HĐ HRM? → **không KH nào**. Dev có 10 HĐ HRM: Có hiệu lực 2 (id 6, 8 — KH CÔNG TY TNHH XÂY DỰNG VÀ THƯƠNG MẠI TK, DNS Admin tạo) nhưng `need_install = 0`; HĐ duy nhất `need_install = 1` là id 11 (KH HOA TỜ) đang Chờ pháp chế duyệt. Gọi thẳng `customer-care/assembly-requests/contracts` với 2 KH trên → 0 HĐ. Dù có HĐ thoả, danh sách hàng vẫn rỗng vì `exported_qty` HĐ HRM không ai ghi (mục trên)
+- [x] 08/12 — Dữ liệu test HĐ HRM cho YCLĐBG (user chọn: seeder, test local). Pull `gop_db` 2 repo (ff). Seeder mới
+      `Modules/CustomerCare/Database/Seeders/AssemblyRequestHrmContractTestDataSeeder.php` (khuôn ProductExportRequestContractTestDataSeeder,
+      tag `TEST-YCLDBG`, dry-run mặc định, `ASSEMBLY_CONTRACT_TEST_CLEAN=1` dọn). Đã ghi thật local: id 59/60/61, KH 32188 (38THAXKY-26), DNS Admin lập.
+      Kiểm qua service: popup ra E13-01 + E13-02 (E13-03 need_install=0 không ra); hàng lắp đặt E13-01 3 dòng còn 10, E13-02 2 dòng (còn 10 / 4), E13-03 0.
+      Seeder ghi thẳng `exported_qty` vì luồng xuất kho chưa ghi cột này. Chưa commit.

@@ -1,6 +1,6 @@
 ---
 name: select-and-input-state
-description: Use when làm việc với select / ô nhập liệu ở BẤT KỲ màn nào (form, modal, chi tiết, bộ lọc) — không riêng màn danh sách. Bắt buộc đọc khi gặp một trong các triệu chứng/ngữ cảnh: select danh mục MẤT giá trị đã chọn sau khi danh mục bị khoá / ngừng hoạt động; cần đánh dấu 🔒 cho option đã khoá; ô nhập bị disabled/readonly hiển thị sai màu hoặc vẫn bấm được; chip của select chọn nhiều sai khuôn; làm ô "bấm vào hiện popup để chọn" (khách hàng, phiếu đề nghị, hợp đồng…) — V2BasePickerInput, icon kính lúp, nút × bỏ chọn; viền xanh / quầng sáng khi focus ô nhập; FE dùng trường hoặc endpoint mới mà BE chưa deploy kịp.
+description: Use when làm việc với select / ô nhập liệu ở BẤT KỲ màn nào (form, modal, chi tiết, bộ lọc) — không riêng màn danh sách. Bắt buộc đọc khi gặp một trong các triệu chứng/ngữ cảnh: select danh mục MẤT giá trị đã chọn sau khi danh mục bị khoá / ngừng hoạt động; cần đánh dấu 🔒 cho option đã khoá; ô nhập bị disabled/readonly hiển thị sai màu hoặc vẫn bấm được; chip của select chọn nhiều sai khuôn; làm ô "bấm vào hiện popup để chọn" (khách hàng, phiếu đề nghị, hợp đồng…) — V2BasePickerInput, icon kính lúp, nút × bỏ chọn; viền xanh / quầng sáng khi focus ô nhập; làm ô Ghi chú / Diễn giải / Lý do / Mô tả (phải là V2BaseTextarea cao 1 dòng, không V2BaseInput, không tự ép min-height/rows); FE dùng trường hoặc endpoint mới mà BE chưa deploy kịp.
 ---
 
 # Select & trạng thái ô nhập liệu — quy tắc dùng chung toàn hệ thống
@@ -432,6 +432,50 @@ helper — đừng tự viết lại, và vẫn phải kèm rule ở BE.
 
 ---
 
+## 4c. Ô Ghi chú / Diễn giải — `V2BaseTextarea` cao 1 dòng (chốt #12483, 08/12/2026)
+
+Áp **mọi phân hệ**, mọi màn mới / màn port ERP (form Thêm / Sửa / Chi tiết, popup nhập liệu).
+
+**3 quy tắc:**
+1. Ô **Ghi chú / Diễn giải** (cả Lý do, Mô tả ngắn… — trường text tự do) trong FORM **luôn là `V2BaseTextarea`**,
+   KHÔNG dùng `V2BaseInput`. Màn Chi tiết cũng vậy, chỉ thêm `disabled`.
+2. Cao **đúng 1 dòng**, bằng ô input bên cạnh — **gốc `V2BaseTextarea` đã tự lo** (xs/sm 32px, md 38px,
+   lg 43px). Màn KHÔNG khai `:rows`, KHÔNG `style="min-height: …"`, KHÔNG tự viết CSS height kiểu khuôn
+   `.pt-note` cũ. Người dùng tự kéo góc để giãn khi cần.
+3. **Chiều rộng giữ theo bố cục của form** (col-md-3/4/8/12… như các ô khác) — task chỉ đổi chiều cao.
+
+```html
+<div class="col-md-4 mb-2">
+    <V2BaseLabel>Ghi chú</V2BaseLabel>
+    <V2BaseTextarea v-model="form.note" :disabled="isShow" :placeholder="isShow ? '' : 'Nhập ghi chú'" />
+</div>
+```
+
+**Ngoại lệ:**
+- Ô ghi chú **trong ô của bảng chi tiết** (dòng hàng hoá, dòng chi phí, dòng hạch toán…) → **giữ `V2BaseInput`**.
+- Ô soạn CẢ văn bản (biên bản, nội dung tài liệu dài) cần cao sẵn → opt-out ở style scoped của màn, ghi lý do:
+  `.v2-textarea.aip-plain { height: auto; min-height: 0; }` + `:rows="20"` (khuôn `AiPartViewer.vue`).
+- Textarea thô `<textarea class="form-control">` ở màn cũ (training…) không đổi component thì đặt `rows="1"`.
+
+**Bẫy đã trả giá:**
+- `b-form-textarea` ép tối thiểu `rows="2"` → `:rows="1"` ở màn **vô tác dụng**; Bootstrap còn có
+  `textarea.form-control { height: auto }` (0,1,1) → gốc phải dùng selector 2 class `.v2-textarea.v2-textarea--sm`.
+  Đừng hạ về 1 class.
+- Đổi `V2BaseInput` → `V2BaseTextarea`: `V2BaseTextarea` **không chuyển tiếp listener native** (`@blur`, `@keyup.enter`…)
+  như V2BaseInput, và không có slot `#prefix/#suffix` → ô có mấy thứ đó phải xử lý riêng. File khai `components: {}`
+  cục bộ thì nhớ import + đăng ký `V2BaseTextarea`.
+- Trong `V2BaseFloatingField` vẫn dùng được: viền/nền theo `.ff`, chiều cao cùng 32px.
+
+**Tự kiểm** (lệnh 1: chỉ được còn ô nằm trong bảng chi tiết — 24 chỗ lúc chốt 08/12; lệnh 2: phải RỖNG; tag viết nhiều dòng thì grep không bắt, dùng script `new-screens-sweep`):
+```bash
+# ô ghi chú/diễn giải trong form còn dùng V2BaseInput (lọc tay bỏ dòng nằm trong <td>/#cell-)
+grep -rnE '<V2BaseInput[^>]*(v-model|:value)="[^"]*(note|description|explain|remark)' pages components
+# màn tự ép chiều cao textarea
+grep -rnE '<V2BaseTextarea[^>]*style="[^"]*min-height' pages components
+```
+
+---
+
 ## 5. FE mới + BE cũ — luôn có đường lùi
 
 Trên môi trường thật, FE và BE **không phải lúc nào cũng deploy cùng lúc**. Code FE dùng trường/endpoint mới phải chạy được cả khi BE chưa cập nhật, nếu không màn sẽ "trống trơn" mà không có lỗi nào hiện ra.
@@ -474,6 +518,8 @@ vm.options = { actions: [], performers: [] }   // giả lập endpoint mới ch�
       ghép chuỗi, API mới trả nhân viên có `department_code`
 - [ ] Ô chọn qua popup: dùng `V2BasePickerInput` (mục 2d), có icon kính lúp + ×; bấm × → form về
       như lúc chưa chọn (dòng chi tiết kéo theo + ô phụ thuộc đã dọn); màn xem không mở được popup
+- [ ] Ô Ghi chú / Diễn giải trong form: `V2BaseTextarea`, cao 1 dòng bằng ô bên cạnh, không khai `:rows`/min-height,
+      độ rộng theo bố cục form; ô trong bảng chi tiết giữ `V2BaseInput` (mục 4c)
 - [ ] Ô "chỉ cho số": gõ tuần tự `1abc-2` → ô chỉ còn `12` (chặn thẳng bằng `sanitizeNumberEvent`);
       vượt trần → lỗi đỏ, giá trị KHÔNG bị tự kéo về; gọi thẳng API với giá trị chữ thì BE trả 422
       (mục 4b + `form-validate` mục 1, 3c)

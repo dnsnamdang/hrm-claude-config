@@ -47,3 +47,9 @@ Blocked:
 
 ## Ngày 02/12/2026 (@junfoke)
 - [x] 02/12/2026 — Fix phản hồi #12215 (QA 28/11: chưa thấy bảng dạng cây, muốn link ở mọi số thống kê): đối chiếu code `develop` ⇒ đã làm trong #12337/#12338 (client `736462010`, 01/12), ảnh QA chụp trước commit đó. Không sửa code, soạn ghi chú nhờ QA test lại bản mới.
+
+## Ngày 07/12/2026 (@junfoke)
+- [x] 07/12/2026 — Tính năng #12495: BC số lượt SC-BD cho 1 khách hàng — thêm bộ lọc Công ty (theo công ty của hợp đồng dịch vụ), áp cho bảng, khối tổng hợp, popup chi tiết, In và Excel. Đầu file Excel (báo cáo chính + popup danh sách lượt) thêm dòng "Công ty: …" ngay dưới dòng Khách hàng khi có lọc; popup mở theo dòng công ty cụ thể thì tên công ty đã ở dòng phụ "Công ty: … · Thiết bị: …" nên không lặp (bản in popup cũng vậy). Popup xem chi tiết đã có sẵn từ trước. Thử khách có HĐ ở 3 công ty (lọc công ty 4 ra đúng tên). Đã push develop: api `6ef116ea4`, client `f1673ca9b`.
+
+## Ngày 08/12/2026 — Fix phản hồi #12495 (@junfoke)
+- [x] 08/12/2026 — Fix phản hồi #12495: bộ lọc Công ty đứng trước Khách hàng và khoá được; DS Khách hàng chỉ hiện khách thuộc công ty đang chọn (= có báo giá của công ty đó, user chốt); đổi công ty mà khách đang chọn không thuộc thì tự xoá ô Khách hàng, không thông báo (user chốt), báo cáo tự tải lại. Ghi chú QA: ai đã lưu thứ tự bộ lọc riêng phải khôi phục mặc định. Chưa xem lại trên màn sau sửa cuối. Push `develop`: api `a0980675f`, client `cb5ef49bf`.

@@ -4787,3 +4787,14 @@ Vừa hoàn thành: tắt 3 server của phiên này theo PID: API worktree 8050
 Đang làm dở: —
 Bước tiếp theo: thiết kế Dọn phòng (chờ chốt ai dọn) · Phase 6 báo cáo. Muốn test app trên điện thoại thì bật lại 8051 trước: `php -S 0.0.0.0:8051 -t public server.php` trong worktree hrm-api.
 Blocked: câu hỏi "ai dọn phòng".
+
+### Fix nhỏ 07/12/2026 — @khoipv
+- [x] Popup "Đăng ký phòng họp": icon ⓘ của "Hướng đăng ký" đứng lẻ cuối hàng radio (sau "Nhu cầu khác") → chuyển lên sát nhãn "Hướng đăng ký" (`BookingFormModal.vue` dòng ~58), khớp ô "Cuộc họp ⓘ". Chỉ đổi vị trí, nội dung tooltip giữ nguyên. Chờ user xem trên trình duyệt.
+### Check 08/12/2026 — logic check-in / check-out phiếu đặt phòng — @khoipv
+- [x] Đọc lại luồng check-in/out (chỉ điều tra, KHÔNG sửa code): `MeetingRoomBookingService::checkin()/checkout()`, `MeetingRoomBooking::isCanCheckin()/isCanCheckout()/isCheckinActor()`, `MeetingRoomQrService::scan()/confirm()`, 3 job mỗi phút (`meeting:send-booking-reminders`, `meeting:auto-release-bookings`, `meeting:auto-complete-bookings`).
+- Điểm đáng bàn (chờ user quyết có sửa không):
+  1. Phiếu Đã duyệt KHÔNG check-in + công ty TẮT tự nhả ⇒ hết giờ vẫn kẹt "Đã duyệt" mãi (auto-complete chỉ xử lý phiếu đã check-in; auto-release chỉ chạy khi bật cờ và end_at > now).
+  2. Nhắc trả phòng không lọc `checkin_at` ⇒ phiếu chưa nhận phòng vẫn bị nhắc trả phòng, bấm check-out thì 423.
+  3. Docblock `checkin()` ghi thứ tự lỗi 403→423→409 nhưng code chạy 403→409→423 (chỉ lệch comment).
+  4. Tắt tự nhả ⇒ check-in muộn được tới sát end_at; cột `meeting_rooms.checkin_grace_minutes` không dùng (đã chốt 26/10 lấy theo công ty).
+- [x] Hỏi thêm: phiếu DÀI NGÀY có khác không? → KHÔNG. Phiếu dài ngày = 1 bản ghi start_at..end_at (từ 08/12 bỏ trần 72h, chỉ bỏ luật giờ mở cửa), check-in/out y hệt phiếu ngắn: check-in 1 lần đầu phiếu, check-out 1 lần là xong cả phiếu. Hệ quả: (a) bật tự nhả mà ngày đầu không check-in kịp ⇒ huỷ CẢ đợt; (b) bấm check-out cuối ngày 1 ⇒ Hoàn thành, nhả hết các ngày sau (sau giờ bắt đầu không Hủy/Sửa được nên check-out là cách duy nhất trả sớm); (c) nhắc nhận/trả phòng chỉ 1 lần ở đầu/cuối cả đợt; (d) không bấm check-out thì job tự Hoàn thành ở end_at cuối đợt. Chờ user quyết có cần check-in/out theo từng ngày không.

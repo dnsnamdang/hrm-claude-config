@@ -63,3 +63,6 @@ Vừa hoàn thành: Toàn bộ polish màn hoa (spark, 2 vòng ngược chiều,
 Đang làm dở: (không)
 Bước tiếp theo: Merge/PR về `gop_db` khi sẵn sàng. ⚠️ Báo @junfoke về việc hiện lại Mua hàng/Kho/Vận chuyển (ghi đè "ẩn hẳn" của `bo-sung-menu-phan-he`).
 Blocked: (không)
+
+## Ngày 07/12/2026 (@junfoke)
+- [x] 07/12/2026 — Tính năng: thêm nút Home trên thanh trên cùng mọi phân hệ (Meeting, CSKH trước bán, Bán hàng…, cả phân hệ menu ngang như Chấm công) — icon ngôi nhà đứng ngay trước ô lưới "Chuyển phân hệ", cùng màu / cỡ, tooltip "Về trang chủ", dẫn về `/` (prod `https://hrm.eteksofts.com/`), chuyển trang không tải lại; ẩn trên điện thoại như ô lưới; trang chủ không có nút thừa. Sửa 1 file `components/BasicSubsystem.vue`. Kiểm trình duyệt (Bán hàng, Chấm công). client `ca0dd6287` (develop, đã push).

@@ -457,3 +457,12 @@ Blocked: không có.
 - [x] 04/12/2026 — Lỗi #12455 (tab Thông tin khác): Tài liệu liên quan dùng khối "File tải lên" chung (chỉ nhận PDF như ERP), xoá / chọn tệp chỉ có hiệu lực khi bấm Lưu (user đồng ý); bỏ nút Lưu riêng của tab, 3 tab chỉ xem chỉ còn "Quay lại"; lỗi "chưa nhập đủ" mà không thấy ô đỏ (khách 34 có 3 SĐT người liên hệ sai định dạng ở tab Thông tin liên hệ) ⇒ lưu lỗi tự chuyển sang tab có lỗi và cuộn tới ô đỏ.
 - [x] 04/12/2026 — Commit gộp cùng #12456–#12458: api `d302acde7`, client `0822f096d` (develop, đã push). Kiểm trình duyệt + xem ảnh; chưa thử tải tệp thật lên S3.
 - [x] 04/12/2026 — Hỗ trợ BA ghi SRS: popup "Danh sách serial" (tab Danh sách thiết bị → Xem) — nguồn dữ liệu 4 cột Hình ảnh / Ngày nghiệm thu / Thời gian bảo hành / Thời gian hết bảo hành (hàm `serialRowsFor` của `CustomerManagerService`, API `assign/customers/{id}/equipment`), viết lại theo tên nghiệp vụ để dán SRS. Không sửa code.
+
+## Ngày 07/12/2026 — QA phản hồi #12450 / #12448 (@junfoke)
+- [x] 07/12/2026 — #12450 (ô Ngày tạo bị viền lồng): khung gộp ngày `range-boxed` của `V2BaseFilterFieldControl` (component chung, user đồng ý sửa) bỏ viền 2 ô ngày bằng `border: 0` nhưng thua theme gốc `_datepicker.scss` (`.mx-input { border … !important }`) ⇒ thêm `!important` y như `.ff--range`. Kiểm trên dev-hrm bằng tiêm CSS: còn 1 khung, lịch vẫn mở. Đã push develop `e87ebd7c2` (07/12).
+- [x] 07/12/2026 — #12448 (CSV "chưa chỉnh định dạng"): số 0 đầu đã đúng; CSV là chữ thuần, không lưu được độ rộng cột / in đậm (ERP gốc cũng CSV thuần) ⇒ không sửa code, trả lời QA dùng Xuất Excel nếu cần file có định dạng.
+- [x] 07/12/2026 — Cập nhật SRS Danh mục khách hàng trên Drive theo #12448–#12455 + 28 nhận xét c Lệ (sửa thẳng, giữ nguyên nhận xét).
+- [x] 07/12/2026 — Lỗi #12508: SĐT trùng trong cùng 1 KH cá nhân hoặc cùng 1 người liên hệ báo đỏ "Số điện thoại bị trùng" (FE + BE, rule mới `DistinctPhoneInList`, so sau khi bỏ dấu cách / dấu chấm), áp cả Thêm và Sửa; KH cũ đã có SĐT trùng hiện chữ đỏ khi mở Sửa, phải xoá số trùng mới lưu được. Kiểm BE bằng script, FE kiểm logic, chưa xem giao diện. **Chưa commit** (worktree develop).
+
+## Ngày 08/12/2026 (@junfoke)
+- [x] 08/12/2026 — Lỗi #12508 (SĐT trùng trong cùng KH cá nhân / cùng người liên hệ, code 07/12) đã commit + push `develop`: api `305e3229f`, client `be2f359b4`.

@@ -272,7 +272,7 @@ Cùng lý do, **bóp padding DỌC của ô bảng** — Bootstrap để `.table
 ```
 
 Đo sau khi áp cả 2 việc: khối 1 thiết bị **517px → 187px**, dòng dữ liệu **81px → 64px**, chữ không
-bị cắt, ô nhập trong bảng (`V2BaseInput` 32px, `textarea` 53px) không bị bóp méo.
+bị cắt, ô nhập trong bảng (`V2BaseInput` 32px, `V2BaseTextarea` 32px — 1 dòng từ #12483) không bị bóp méo.
 
 ---
 

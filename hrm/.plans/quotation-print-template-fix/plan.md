@@ -67,3 +67,18 @@ Blocked: (không)
 
 - [x] FE `QuotationPrintPreview.vue`: xoá `.print-table .child-row td:nth-child(2) { padding-left: 20px }`
       ở cả CSS cửa sổ in lẫn style component → tên hàng con căn lề y hệt hàng cha.
+
+### Thêm SĐT nhân viên kinh doanh ở đầu bản in (2026-12-08, nhánh gop_db)
+
+- [x] BE `DetailQuotationResource`: thêm `sales_rep_phone` = `employee_infos.telephone` (SĐT công việc, không lấy `personal_telephone`)
+- [x] FE `QuotationPrintPreview.vue`: tách thành 2 dòng "Đại diện kinh doanh: <tên>" và "Điện thoại/ Email: <SĐT> / <email>"
+- [x] Kiểm DB production (chỉ đọc): 564/564 báo giá có SĐT công việc và email của người đại diện
+- [x] Dựng riêng component in bằng Playwright với dữ liệu BG-2026-00996 (có dự án), BG-2026-01099 (không dự án): đúng 2 dòng, không lỗi
+- [ ] Mở cả màn báo giá trên trình duyệt (chưa làm: máy hết RAM, Nuxt không build xong)
+- [x] Push gop_db (api `55e2dd41f`, fe `051769748`) và develop (api `c77096adf`, fe `89cc24036`)
+
+### Checkpoint — 2026-12-08 17:30 (wrap up tự động)
+Vừa hoàn thành: bản in báo giá thêm SĐT công việc của nhân viên kinh doanh, tách 2 dòng; đã push gop_db + develop (@nguyentrancu97).
+Đang làm dở: không.
+Bước tiếp theo: bấm In trên màn báo giá thật; deploy cả API lẫn client. 54 báo giá của 7 nhân viên có SĐT không đúng dạng 10 chữ số (dữ liệu hồ sơ nhân viên).
+Blocked:

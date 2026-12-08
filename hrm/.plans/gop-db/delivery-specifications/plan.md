@@ -73,3 +73,21 @@ Vừa hoàn thành: Fix #12400 (BE + FE)
 Đang làm dở: —
 Bước tiếp theo: user mở `/purchase/delivery-specifications` kiểm màu chữ 2 cột cập nhật (bật trong Cấu hình cột), ô lọc Đơn vị tính + công tắc 🔒
 Blocked:
+
+## Phản hồi #12400 — ô lọc Đơn vị tính phải hiện HẾT ĐVT (08/12/2026)
+Tester (ghi chú #4): "Dropdown ĐVT đang chỉ hiện ĐVT có dữ liệu trong màn hình -> show hết".
+Nguyên nhân: `/units?for=filter` dùng `LockedCatalogOptions::activeOrUsed` → bật 🔒 chỉ thêm ĐVT khoá ĐANG được quy cách dùng (dev: 142 hoạt động + 1 khoá), ĐVT khoá khác bị ẩn. User chốt: hiện hết.
+- [x] BE: `DeliverySpecificationService::unitOptions()` nhánh `for=filter` trả mọi ĐVT (kèm `is_locked`); tắt 🔒 vẫn chỉ ĐVT hoạt động (FE lọc sẵn)
+- [x] Verify: php -l + smoke API
+
+### Kết quả verify (08/12/2026) — nhánh `develop`
+- Trên dev trước khi sửa (headless): tắt 🔒 142 ĐVT, bật 🔒 143 (chỉ thêm 1 ĐVT khoá đang dùng) -> khớp phản hồi tester.
+- `php -l` OK. Smoke API (HTTP kernel, user 13, khoá tạm ĐVT 39 chưa ai dùng trong transaction rồi ROLLBACK):
+  `/units?for=filter` 200 trả 142 = hết ĐVT, 2 khoá, CÓ ĐVT 39 · `/units` (popup Tạo/Sửa) 200 trả 140 ĐVT hoạt động, không có 39. DB sạch (141 hoạt động / 1 khoá).
+- FE không đổi (công tắc 🔒 đã lọc theo `is_locked`). CHƯA mở trình duyệt local.
+
+### Checkpoint — 2026-12-08
+Vừa hoàn thành: Phản hồi #12400 — ô lọc Đơn vị tính hiện hết ĐVT (BE, nhánh develop, chưa commit)
+Đang làm dở: —
+Bước tiếp theo: user review + commit hrm-api, deploy dev, chuyển task sang "Code xong chờ test"
+Blocked:

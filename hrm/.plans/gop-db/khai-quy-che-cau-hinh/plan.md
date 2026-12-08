@@ -1047,9 +1047,15 @@ Phản hồi: "Bỏ bắt buộc đi lưu được rồi nhưng lịch sử lạ
 - [x] Sửa BE `RegulationConfigService`: thêm nhánh `input === 'ladder'` trong `formatDiffList` + `buildDiffLines` (khuôn copy nhánh `commission_days`), hàm riêng `formatQuarterBonusLadder()` → "≥ 0 – < 10,000,000: 2%; …". Không sửa `formatHistoryValue` dùng chung. Áp cả bản ghi cũ (format lúc đọc).
 - [x] Verify tinker (`buildDiffLines`/`formatDiffList` với diff dựng lại đúng dữ liệu ảnh): "≥ 0 – < 10,000,000: 2%; ≥ 10,000,000 – ≤ 50,000,000: 3.5%; > 50,000,000: 5%" → "—". `php -l` sạch. Không test nào assert JSON thô lịch sử.
 - [ ] Verify UI tab Thưởng lũy tiến (bảng regulation_config_histories local đang trống — chưa có bản ghi để xem).
-- [x] 05/12 push develop: hrm-api `28cd4260f` (lịch sử ladder). Phần bỏ bắt buộc đã lên develop từ 04/12 (api `95746d8e2d`, client `69b9cdb4e`). CHƯA lên gop_db. Thay đổi cùng nội dung còn nằm uncommitted trên nhánh local `feature/posting-rule-engine-hrm` (để nguyên).
+- [x] 05/12 push develop: hrm-api `28cd4260f` (lịch sử ladder). Phần bỏ bắt buộc đã lên develop từ 04/12 (api `95746d8e2d`, client `69b9cdb4e`). 07/12 ✓push gop_db: hrm-api `8132cc865` (lịch sử ladder); phần bỏ bắt buộc (api+client) gop_db đã có sẵn nội dung (cherry-pick rỗng, file api trùng develop). Thay đổi cùng nội dung còn nằm uncommitted trên nhánh local `feature/posting-rule-engine-hrm` (để nguyên).
 
 ### Checkpoint — 2026-12-05 11:40 (wrap up tự động)
 Vừa hoàn thành: Task #20 — lịch sử "Bậc thang thưởng thêm quý" hiện chuỗi người đọc thay JSON thô; ✓push hrm-api `develop` `28cd4260f` (qua worktree tạm từ origin/develop). Phần bỏ bắt buộc bậc thang đã có trên develop từ 04/12 (api `95746d8e2d`, client `69b9cdb4e`).
 Đang dở: chưa verify UI tab Thưởng lũy tiến (bảng regulation_config_histories local trống); CHƯA đưa cả 2 phần lên gop_db (chờ user yêu cầu).
 Bước tiếp theo: sau deploy lưu thử tab Thưởng lũy tiến → mở Lịch sử kiểm dòng bậc thang; user bảo thì cherry-pick lên gop_db.
+
+### Checkpoint — 2026-12-07 17:20 (wrap up tự động)
+Vừa hoàn thành: Task #20 ✓push gop_db hrm-api `8132cc865` (cherry-pick từ develop `28cd4260f`); phần bỏ bắt buộc gop_db đã có sẵn.
+Đang làm dở: không.
+Bước tiếp theo: sau deploy lưu thử tab Thưởng lũy tiến → mở Lịch sử kiểm dòng bậc thang (chưa kiểm UI).
+Blocked:

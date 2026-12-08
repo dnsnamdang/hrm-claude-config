@@ -20,6 +20,8 @@
    (`tertiary`, `fas fa-arrow-left`). Bảng text chuẩn cấm chữ "Trình duyệt"; nút ở footer màn cũng
    đang ghi "Gửi duyệt" nên để "Trình duyệt" là lệch ngay trong cùng 1 màn.
 4. Cảnh báo **không chặn** trình duyệt — user vẫn bấm "Tiếp tục trình duyệt" được (spec).
+5. **Đơn giá bán chỉ áp dụng cho hàng cha, hàng con bỏ qua** (chị Lệ TPE chốt 07/12/2026 khi xem
+   BG-2026-00601: dòng con giá 1 đ làm báo giá toàn hàng ERP, không giảm giá bị đẩy lên BGĐ).
 
 ## Điều kiện tự động duyệt (TH1)
 
@@ -28,7 +30,7 @@ Tất cả các mệnh đề sau đúng (`QuotationService::isAutoApprovable()`)
 - `discount_method = null` **và** `total_discount = 0` **và** không có dòng `quotation_discounts`;
 - Mọi dòng hàng hoá có `erp_product_id` (không hàng tạm);
 - Mọi dòng dịch vụ có `cost_id` (không dịch vụ tạm);
-- Mọi đơn giá bán (hàng hoá lẫn dịch vụ) **> 1.000 đ**;
+- Mọi đơn giá bán (hàng hoá **dòng cha** + dịch vụ) **> 1.000 đ** — dòng con của combo không xét;
 - Báo giá không rỗng.
 
 Không thoả → **TH2**: giữ nguyên `calculateApprovalLevel()` theo giá trị đơn + tỷ suất LN như cũ.
@@ -59,8 +61,9 @@ Popup gửi duyệt → calculate-level (đã gồm auto_approve)
 
 - BE **không chặn** báo giá có dòng ≤ 1.000 — chỉ FE cảnh báo; nhưng những báo giá đó **không bao giờ
   tự duyệt** (điều kiện TH1 loại chúng ra), nên vẫn đi qua TP/BGĐ.
-- Dòng con của combo cũng được tính (đơn giá con = 0 chính là ca "chưa cập nhật giá bán" cần bắt);
-  `ensureAllPricesPositive()` hiện chỉ chặn dòng cha nên dòng con vẫn có thể = 0.
+- ~~Dòng con của combo cũng được tính~~ → **đổi 07/12/2026**: đơn giá bán ≤ 1.000 **chỉ xét hàng CHA,
+  bỏ qua hàng con** của combo — cả điều kiện tự duyệt (BE) lẫn popup cảnh báo + nền cam (FE). Dòng con
+  vẫn bị kiểm hàng tạm (`erp_product_id` rỗng).
 
 ## Điều kiện nghiệm thu (theo Redmine)
 

@@ -19,6 +19,13 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
+## Mẫu in báo giá không hiện Đại diện kinh doanh — ĐÃ DEPLOY PROD tpe 70c1e4051 (2026-12-08, @cuong61n) → [plan](mau-in-bao-gia-thieu-nvkd/plan.md)
+
+In từ nút In ở danh sách / tổng hợp / tab dự án lấy NVKD từ dự án trong store, báo giá không gắn dự án (186/250 từ 27/10) ra rỗng; đề xuất dùng `sales_rep_name` của BE trong `QuotationPrintPreview.vue`.
+
+## warehouse / PXH HĐ HRM: hiện khối "Vận chuyển" theo LOẠI phiếu (giống ERP) → @nguyentrancu97 → [pxh-van-chuyen-theo-loai-giong-erp](pxh-van-chuyen-theo-loai-giong-erp/) (design · plan)
+- **08/12/2026: DESIGN + PLAN DUYỆT, ĐANG CODE: Task 1–2 BE xong (unit 4/4 mỗi task), Task 3 FE đang làm; CHƯA commit/push (worktree `*-pxhvc`, nhánh `pxh-van-chuyen-theo-loai`).** User chốt **sửa CẢ 2 màn, đồng bộ** (lập có → chi tiết có) + gate theo **LOẠI phiếu** (bỏ `transition_type===2`). Đính chính: màn Chi tiết `_id/index.vue:90-150` ĐÃ dựng khối Vận chuyển đủ (chỉ gate sai qua `ProductExportResource:273`); màn Lập `create.vue:251` là STUB + endpoint form `ProductExportController::enrich*` KHÔNG trả `delivery`. Plan: T1 gate Resource, T2 thêm `delivery` vào 3 builder form (lúc lập: km từ warehouse_exports, payer_* = SUM chuyến), T3 FE create.vue gate+dựng khối copy từ _id/index.vue. Schema đã kiểm (cột km ở product_exports đủ; warehouse_exports thiếu payer_*). Làm trên `gop_db` (nhánh riêng). Không đụng Bốc xếp.
+
 ## Yêu cầu lắp đặt, bàn giao cho HĐ bán HRM + ĐHNT — thiết kế ĐÃ DUYỆT, plan chờ duyệt, CHƯA code (2026-12-08, @dnsnamdang)
 - [design](yeu-cau-lap-dat-hop-dong-hrm/design.md) · [plan](yeu-cau-lap-dat-hop-dong-hrm/plan.md) · spec `docs/superpowers/specs/gop-db/2026-12-08-yeu-cau-lap-dat-hop-dong-hrm-design.md`. Làm tiếp trên màn của khoipv (16/11), không làm lại màn.
 
@@ -31,6 +38,14 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - **08/12/2026 GĐ5b app xem bảng trắng: XONG, đã gộp `develop` TPE_APP `83ddc12e`.** Checkpoint cuối: [bang-trang/plan-app-xem.md](../meeting-online/bang-trang/plan-app-xem.md). Tiếp: build + phát hành app · web sửa gói tin của người vừa vào phòng bị coi là của máy chủ · K3 đo tải 10 người · P2b nối lại mạng chập chờn · deploy bảng trắng đợt 2 lên dev `hrm_crm`.
 - 07/12/2026 Bảng trắng đợt 2 (đủ công cụ + phân trang): ĐÃ DEPLOY PROD TPE (api `09ed4d878` · client `70cde32de`). Khoá mic + khung hình không nhảy: ĐÃ LÊN PROD TPE 07/12.
 - Nhánh `gop_db-hop-truc-tuyen` (api HEAD 2b706b8f9 · client b6e04b822) + TPE_APP `feature/hop-truc-tuyen` 77852d2. Checkpoint cuối: plan.md "05/12/2026 (khuya) — wrap up". Cấu hình LiveKit local: `.plans/meeting-online/livekit-local.yaml`.
+
+## Đăng ký phòng họp — Hủy + Gia hạn + #155 đặt dài ngày + Meeting đợt 2 — ĐÃ PUSH gop_db + develop (2026-12-07, @khoipv)
+- 08/12/2026 Đợt 7 — bỏ trần 72 giờ phiếu qua đêm: ĐÃ PUSH gop_db (api 9ac995b07 · client 3e706a014) + develop (api 1589c3971 · client c122ac88d). Chưa build prod.
+- Plan: `.plans/gop-db/meeting-huy-gia-han-phong/` · Spec: `docs/superpowers/specs/gop-db/2026-12-07-meeting-huy-gia-han-phong-design.md`. gop_db: api 978e1dba3+88c2460c8 · client e4ae6c9e0+8bdfbab20; develop (cherry-pick): api e84b12a9a+7210ef903 · client 66201c176+b372b17d6. Chưa build prod.
+- Plan: `.plans/gop-db/meeting-huy-gia-han-phong/` · Spec: `docs/superpowers/specs/gop-db/2026-12-07-meeting-huy-gia-han-phong-design.md`. Code xong BE + FE (chưa commit), smoke BE đạt; chờ user kiểm trình duyệt.
+
+## #121 (ISS-202612-0019) User không vai trò được thao tác những màn nào — ĐANG LÀM (2026-12-07, @khoipv)
+- Plan: `.plans/gop-db/121-quyen-user-khong-vai-tro/plan.md`. Điều tra 2 lớp (menu FE + BE), ra Excel; chưa sửa code.
 
 ## Cherry-pick 03/12 lên gop_db — ĐÃ PUSH gop_db (2026-12-03, @nguyentrancu97)
 - Cấu hình chặn luồng quá hạn theo cty đang thao tác: api `28887393d`, client `914fbf4b6` (plan `.plans/due-config-theo-cong-ty/`).
@@ -62,6 +77,22 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 
 ## Danh mục mẫu in ERP (gộp ERP `/admin/report_templates` + `/admin/print-templates` vào 1 màn HRM) — ĐANG BRAINSTORM (2026-12-03, @khoipv)
 - Plan: `.plans/gop-db/erp-print-templates/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-03-erp-print-templates-design.md`. Ràng buộc: không làm vỡ ~50 chỗ đọc mẫu theo id/code/type.
+## QA 08/12: #12515 đăng ký KH, #12517 #12518 mẫu in, #12505 #12501 #12107 chuyến xe khác, #12495 BC SC-BD, #12535 YC xuất tách/ghép, #12536 BC CSKH — ĐÃ PUSH develop (api `729cf3bdc` `cfcdf94c4` `a0980675f` `72316f0ef`, client `09d352115` `eb4c55fb5` `cb5ef49bf` `249dc6218`), CHƯA gop_db (2026-12-08, @junfoke)
+Plan: `presale-customer-registers`, `mau-in-erp-xem-truoc`, `chuyen-xe-khac`, `bc-so-luot-sc-bd-khach-hang`, `ho-tro-van-hanh` (Ngày 08/12).
+## Kiêm nhiệm khác công ty (HSNS + QĐ bổ nhiệm) — ĐÃ PUSH develop (merge gop_db + `feat/kiem-nhiem-khac-cong-ty`: api `55ec30b74`, client `76627e834`), CHƯA gop_db; dev cần `migrate` (2026-12-08, @junfoke)
+Plan: `hrm/.plans/appoint-concurrent-sync-employee` (Ngày 08/12).
+## gop_db 08/12: Báo giá "+" thêm nhanh địa chỉ giao hàng (api `cb46ba2c8`, client `0f916c784`; develop api `4779066b7`, client `c56cb6b47`) · import NV đồng bộ DS CTV miễn chấm công (api `74c912f4b`) · gọn bố cục phiếu YC xuất bán hàng mượn (client `16b0ca2d4` `fcf0cdacb`) — ĐÃ PUSH gop_db (2026-12-08, @junfoke)
+Plan: `quotation-gap-0308`, `ho-tro-van-hanh`, `borrow-sell-requests`. Prod sau deploy: mở phòng CTV_NV bấm Lưu.
+## PXK: 8 bộ lọc như ERP + #12537 #12538 #12539 — ĐANG LÀM, CHƯA commit (worktree gop_db) (2026-12-08, @junfoke)
+Plan: `ho-tro-van-hanh` (Ngày 08/12).
+## QA 07/12: #12494 CTKM, #12495 BC số lượt SC-BD, #12498 + #12499–#12505 Chuyến xe khác, #12504 Phiếu nhập lại, #12450 / #12107 — ĐÃ PUSH develop (api `25dc8d17d` `6ef116ea4` `1c75fa150` `95a5df16d`, client `38416af82` `f1673ca9b` `54ce8c3bb` `ecebc56c7` `e87ebd7c2`), CHƯA gop_db (2026-12-07, @junfoke)
+Plan: `khai-bao-ctkm`, `bc-so-luot-sc-bd-khach-hang`, `chuyen-xe-khac`, `customer-manager` (Ngày 07/12).
+## Báo giá: ô Địa chỉ giao hàng chọn từ DS địa chỉ KH + dòng dịch vụ lệch cột — ĐÃ PUSH gop_db (api `e76d17aa8`, client `fcdd031d8`) + develop (api `f9566c6c4`, client `f43325faf`) (2026-12-07, @junfoke)
+Plan: `quotation-gap-0308` (Ngày 07/12).
+## Task "Từ chối kết quả" về nhóm theo hạn + nút Home thanh trên cùng — ĐÃ PUSH develop (api `af06de270`, client `ca0dd6287`), CHƯA gop_db (2026-12-07, @junfoke)
+Plan: `hrm/.plans/lich-lam-viec`, `redesign-man-chon-phan-he`.
+## QA #12506 #12507 #12508 #12509/#12511 #12510 #12513 (đăng ký KH, CTKM, DM khách hàng, popup báo cáo) — ĐÃ PUSH develop 08/12 (api `305e3229f` `38388578d`, client `cf6450507` `af3601d27` `be2f359b4` `4bab9dd88`), CHƯA gop_db (2026-12-07, @junfoke)
+Plan: `presale-customer-registers`, `khai-bao-ctkm`, `customer-manager`, `ho-tro-van-hanh`.
 ## QA #12478 #12485 #12491 + #12492 Chương trình khuyến mại (lưu nháp, file đính kèm chung, "Chưa áp dụng", popup gia hạn/tạm dừng/từ chối, lọc tab Chờ duyệt) — ĐÃ PUSH develop (api `8923833cc` `f1c005e57`, client `b33857854` `a8634890e`), CHƯA gop_db (2026-12-05, @junfoke)
 Plan: `khai-bao-ctkm` (Ngày 05/12).
 ## Tiền cơm: PCT không có chấm công vẫn xét hỗ trợ — ĐÃ PUSH develop (api `939c81fc7` + cherry-pick `487bdd166`), CHƯA gop_db (2026-12-05, @junfoke)
@@ -151,6 +182,8 @@ Deploy cần `php artisan migrate` (migration `2026_12_02_120000`). Plan: `kiem-
 ## HRM issue #60 (ISS-202611-0060) Form tạo vấn đề web: Người theo dõi / Người phối hợp đưa từ khối Thiết lập thu gọn ra form chính — CODE + TEST XONG (Playwright :3002), chưa commit (2026-11-30, @cuong61n) → [plan](hrm-issue-60-form-van-de-theo-doi-phoi-hop/plan.md)
 
 ## HRM issue #82 (ISS-202611-0082) Ô soạn tin / bình luận web: gõ "1." + dấu cách mất chữ (Quill list autofill + gỡ định dạng) — CODE + TEST XONG (Playwright :3002), chưa commit (2026-11-30, @cuong61n) → [plan](hrm-issue-82-go-1-cham-mat-chu/plan.md)
+
+## HRM issue #133 (ISS-202612-0031) Chat nhóm: gõ TÊN là hiện gợi ý tag, không cần bấm @ (như Zalo) — web gop_db + app develop — CODE + TEST XONG, ĐÃ PUSH web gop_db `67125d9d5` + app develop `836d191`, đang build prod (2026-12-07, @cuong61n) → [plan](hrm-issue-133-go-ten-goi-y-tag/plan.md)
 
 ## HRM issue #72 (ISS-202611-0072) App Chấm công: lọc Nhân viên ở Đơn xin nghỉ ra đơn người khác / rỗng (gửi employees.id vào employee_info_id) — CODE + TEST XONG (iPhone 15), chưa commit, cần build app (2026-11-30, @cuong61n) → [plan](hrm-issue-72-loc-nhan-vien-don-tu-app/plan.md)
 
@@ -700,6 +733,13 @@ customer-cut-mysql2, banks-cut-mysql2) — không phải màn nghiệp vụ.
 VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là thấy. User 13/10: làm SAU, việc riêng (thu gọn dữ liệu HĐ nhúng trang, rà các màn kho tương tự).
 
 ## Đang làm
+
+- hạ tầng / **Chuyển cổng Toyota Sông Lam từ `tpe` sang `gop_db`** → @cuong61n → .plans/gop-db/toyota-len-gop-db/
+  Trạng thái: KHẢO SÁT XONG 07/12 (chỉ đọc server + DB). Bước tiếp: diễn tập dựng DB trên local rồi mới chạy PROD.
+- popup-chung / **#12503 Đồng bộ popup Không duyệt / Hủy duyệt theo khuôn Chuyến xe khác (toàn bộ màn port ERP)** → @khoipv → .plans/gop-db/12503-popup-khong-duyet/plan.md
+  Trạng thái: ĐÃ PUSH develop 08/12 (client `ae6227a03`, api `d75780ba8`) — helper mới `$rejectReason` + ~60 file client, Phiếu chi gộp 1 ô. Chờ user kiểm trình duyệt (restart nuxt vì thêm plugin) + quyết 4 mục "Còn mở" trong plan.
+- human / **#12490 Danh mục ngân hàng — popup Tạo/Sửa (lỗi hiện đủ, nút × ô nhập, nút tải logo trong khung, phân trang Tra cứu)** → @khoipv → .plans/gop-db/12490-danh-muc-ngan-hang/
+  Trạng thái: ĐÃ PUSH develop 08/12 (client `aca58fc9b`), thêm prop `clearable` vào V2BaseInput (user duyệt). Chờ user kiểm trình duyệt.
 
 - purchase / **Danh mục cảng đến - Cảng đi + Điều kiện giao hàng + Địa chỉ lấy hàng + Danh sách loại hình XNK (port ERP `Port`, `ShippingCondition`, `PickUpAddress`, `ImportExportType`)** → @dangquang.tom → .plans/gop-db/danh-muc-cang-dkgh/
   Trạng thái: 3 màn đầu LÊN DEV 02/12 (api develop `7c05473c9`, client develop `dd34e0fdc`). Loại hình XNK LÊN DEV 03/12 (api develop `b96181409`, client develop `81ba23cd0`; gỡ xung đột với 4 danh mục của khoipv `c4e9dca6d`, giữ cả hai; 36 test xanh trên cây đã merge). Deploy dev: `php artisan migrate` (1 migration `pick_up_addresses`) + `permission:catalog-sync` + cấp 4 mã ở /admin/roles. Chưa lên gop_db. Không có task Redmine. Treo: CSS chung ép nền trắng select2 khoá (user để sau); ERP địa chỉ lấy hàng xoá-ghi-lại + chưa lọc Khóa (khao-sat.md mục 4).
@@ -2952,7 +2992,7 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
   ngữ cảnh file bàn giao khác màn hình. Không migration, không quyền mới.
 
 - khai-quy-che-cau-hinh → @namdangit → .plans/gop-db/khai-quy-che-cau-hinh/plan.md
-  05/12/2026 (@nguyentrancu97): Task #20 lịch sử bậc thang thưởng quý hiện chuỗi đọc được — ✓push hrm-api develop `28cd4260f`; bỏ bắt buộc bậc thang đã trên develop từ 04/12. CHƯA lên gop_db, chưa verify UI.
+  05/12/2026 (@nguyentrancu97): Task #20 lịch sử bậc thang thưởng quý hiện chuỗi đọc được — ✓push hrm-api develop `28cd4260f`; bỏ bắt buộc bậc thang đã trên develop từ 04/12. 07/12 ✓push gop_db `8132cc865` (phần bỏ bắt buộc gop_db có sẵn). Chờ deploy, chưa verify UI.
   **#24 Giới hạn bề rộng cột bảng "Lịch sử thay đổi" — ✅ XONG + ĐÃ COMMIT/PUSH gop_db** (03/10/2026):
   Cột "Nội dung thay đổi" không khai width + table-layout auto + mọi ô nowrap → nở theo nội dung, đẩy bảng tràn ngang.
   Fix CSS scoped trong `.history` (không đụng bảng hoa hồng cùng `.grid`): `table-layout: fixed` + khai width 4 cột

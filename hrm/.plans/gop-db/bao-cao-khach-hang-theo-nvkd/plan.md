@@ -107,3 +107,17 @@ Vừa hoàn thành: #12392 (ý 4 đã có từ #12390)
 Đang làm dở: —
 Bước tiếp theo: user kiểm UI #12390–#12392
 Blocked:
+
+### 2026-12-08 — Redmine #12390 phản hồi QA 08/12: "căn lại lề ngày ở phần KH"
+- [x] Dòng khách hàng: ngày chăm sóc ở các cột khoảng thời gian đang căn GIỮA, lệch với số "N khách" (căn phải) của dòng nhóm cùng cột
+  → `CcbeTable.vue` `.rsum-tb td.ccbe-date` center → right
+- [x] Đồng bộ bản In / Excel: `CustomerCareByEmployeePrintService` ô ngày dòng khách `text-align:center` → `right`
+- Kiểm: compile template FE OK; `php -l` OK. CHƯA mở trình duyệt, CHƯA commit
+
+### 2026-12-08 — Redmine #12392 phản hồi QA 04/12: popup Xuất Excel "bỏ phần text thừa + cắt bớt khoảng trắng"
+- [x] Tiêu đề "Xuất Excel báo cáo khách hàng theo nhân viên kinh doanh" → "Xuất Excel"; bỏ dòng ghi chú dưới danh sách cột; bỏ khoảng trắng dưới "Kiểu xuất"
+  → thay popup cũ `ExportModeModal` (của Thẻ kho) bằng `V2BaseReportPrintModal action="export"` (khuôn chuẩn #12179, cùng khuôn popup In của màn):
+  ghi chú "cột luôn có" vào tooltip icon (i). KHÔNG sửa component dùng chung (`ExportModeModal` còn 8 màn kho/bán hàng dùng).
+- Kiểm: compile template FE. CHƯA mở trình duyệt, CHƯA commit
+- [x] User 08/12: bỏ câu "Lấy toàn bộ kết quả đã lọc (không theo trang)." khỏi `FIXED_NOTE` (tooltip (i) popup In + Xuất Excel)
+- [x] User 08/12 chốt: popup Xuất Excel KHÔNG có nhãn "Kiểu xuất" (giống popup In chuẩn `V2BaseReportPrintModal`), không thêm lại

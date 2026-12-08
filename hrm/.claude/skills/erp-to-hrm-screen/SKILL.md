@@ -506,7 +506,7 @@ Chạy hết checklist bên dưới, rồi mở trình duyệt bấm thật. **K
               </div>
               <div class="col-12 mb-2">
                   <V2BaseLabel>Ghi chú</V2BaseLabel>
-                  <V2BaseTextarea :value="data.note || ''" :rows="2" disabled />
+                  <V2BaseTextarea :value="data.note || ''" disabled />
               </div>
           </div>
       </V2BaseFormCard>
@@ -560,8 +560,9 @@ Chạy hết checklist bên dưới, rồi mở trình duyệt bấm thật. **K
       bắt buộc (QA báo lặp lại ở #11555, #11569)
 - [ ] Mọi ô nhập/chọn trên FORM có placeholder `Nhập <X>` / `Chọn <X>` (QA #11557, #11562). (Luật
       "placeholder không lặp nhãn" ở mục A chỉ áp cho ô lọc floating.)
-- [ ] Ô **Ghi chú / Diễn giải** dài: `col-12` + `V2BaseTextarea :rows="2"`, màn Chi tiết `disabled`
-      (khuôn `bill-adjust-dept-requests`) — không để `V2BaseInput` ngắn nửa dòng
+- [ ] Ô **Ghi chú / Diễn giải**: `V2BaseTextarea` (KHÔNG `V2BaseInput`), cao 1 dòng do gốc lo — không khai
+      `:rows` / min-height; độ rộng theo bố cục form; màn Chi tiết `disabled`; ô trong bảng chi tiết giữ
+      `V2BaseInput` (#12483, skill `select-and-input-state` mục 4c)
 - [ ] Ô chọn nạp options lâu: cờ `isLoadingX` → `:placeholder="isLoadingX ? 'Đang tải...' : 'Chọn …'"`
       + `:disabled="isLoadingX"` (khuôn `CustomerForm.vue`). Loading cả trang/khối:
       `<div class="spinner-border text-primary" role="status">` — `ri-loader-4-line ri-spin` đứng

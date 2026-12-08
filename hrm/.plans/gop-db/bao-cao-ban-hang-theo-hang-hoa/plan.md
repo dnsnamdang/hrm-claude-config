@@ -103,3 +103,16 @@ Blocked:
 ### 2026-11-30 — Redmine #12331 "thêm chức năng tùy chỉnh cột"
 - [x] Kiểm: trùng mục 8 của #12326 (cùng ngày) — nút "Cấu hình cột hiển thị" (`columnCustomizationMixin`, STT + Nội dung khoá, 9 cột số bật/tắt + kéo thứ tự trong cụm) + Xuất Excel chọn cột đã có trong working tree, CHƯA commit. Không sửa thêm code; compile lại index.vue + SbgTable OK.
 - Bước tiếp theo: commit chung với #12326 → chuyển #12331 sang "Code xong chờ test" cùng lúc.
+- ⚠️ 08/12: kết luận trên SAI — #12331 là màn Bán hàng theo TỪNG MẶT HÀNG (`/sale/sale-by-product-report`), không phải màn này. Đã làm ở `.plans/gop-db/bao-cao-ban-hang-theo-mat-hang/plan.md` mục 08/12.
+
+### 2026-12-08 — Redmine #12326 phản hồi QA 07/12 (#5, #6)
+- [x] #5 "thêm đủ link vào tất cả các số thống kê": `SbgSummary.vue` — cả 9 số (SL khách · SL · Giá trị hàng × Bán / Nhập trả lại / Thực bán) ≠ 0 đều bấm được, mở popup chi tiết theo khách hàng của khối đó; tooltip khối đổi "Bấm vào số bất kỳ…"
+- [x] #6 "bộ lọc chưa biết lọc theo mã hay tên KH": ô Khách hàng popup hiện "10939" = **id** (select tự in id khi nhãn rỗng). Nguyên nhân: dòng Nhập trả lại không có `customer_name` → khách không có trong `customers` thì `customer_text` rỗng, dòng rỗng xếp đầu và `customerOptions` lấy nhãn dòng đầu
+  - BE `SaleByGoodsReportService::itemList()`: dòng tên trống mượn mã / tên của dòng khác cùng khách
+  - FE `SbgCustomerModal.vue`: nhãn option lấy nhãn khác rỗng đầu tiên, không có thì ghi "(Khách hàng chưa có mã / tên — ID x)"; đổi nhãn ô thành "Khách hàng (mã - tên)"
+- [x] Kiểm: `php -l` OK; PHPUnit `SaleByGoodsReportApiTest` 7/7; chạy `itemList()` local (Model ATP, 3 metric) 0 dòng tên trống; compile template + babel 2 file FE OK. Local không tái hiện được ca tên trống (khách 10939 local có đủ mã + tên) → CHƯA thấy trên dev, CHƯA mở trình duyệt, CHƯA commit
+- [x] Push develop 08/12: hrm-api `5a2cd7c6a`, hrm-client `5429753d4` (pull trước, commit remote mới không đụng màn này)
+- [x] User chốt 08/12: bỏ "(mã - tên)" ở nhãn ô; ô Khách hàng lọc theo chuỗi "Mã - Tên", KHÔNG theo id
+  - FE `SbgCustomerModal.vue`: value option = `customer_text`, lọc so chuỗi; dòng không mã/tên không vào ô chọn (bỏ nhãn "ID x"); In/Excel gửi `f_customer`
+  - BE `SaleByGoodsReportPrintService::drillList()`: `f_customer_id` → `f_customer` (so `customer_text`)
+  - Kiểm: php -l OK; PHPUnit 7/7; tinker Model `44700.AM101663/CMUX` → lọc theo "37TNGXDO-21 - TRUNG TÂM…" ra 1 dòng, gửi "10939" ra 0; compile FE OK. CHƯA mở trình duyệt, CHƯA commit

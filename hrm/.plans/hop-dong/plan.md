@@ -2364,3 +2364,8 @@ Vừa hoàn thành: video HDSD xuất hàng; bản sửa HĐ thiếu mốc đã 
 Đang làm dở: không.
 Bước tiếp theo: bấm thử trên prod theo mục 3 của phiếu deploy rồi gửi video cho kinh doanh. Để sau: `Contract::whereSelectableContractOrPlbs` vẫn đòi thời hạn thực hiện với phụ lục bổ sung ở ô chọn HTDV / bán hàng mượn, chưa sửa.
 Blocked:
+
+## Hỗ trợ 07/12/2026 — TK Lê Thanh Chương (Etek Green) có quyền "Duyệt hợp đồng" mà không thấy nút Duyệt — @cuong61n
+- [x] 07/12 Tra prod (DB hrm_erp_gop, chỉ đọc): TK id 1194 `chuonglt.sales@etekgreen.com`, công ty 9 Etek Green, 4 vai trò EG_Quản lý / EG_NV kinh doanh / EG_TP kinh doanh / EG_GĐ kinh doanh; quản lý phòng 130, 131. HĐ đang vướng: id 6 `HĐ_EG_EG_KD1_26_0001_PO_ETBT_1126.03` — HĐ bán, Chờ TP duyệt, phòng 131, chính TK này lập.
+- [x] 07/12 Nguyên nhân (lần tới `ContractService::canActOnApprovalStep` + `ContractResource::actionFlags` → `is_can_approve`): TK có `sale.hop_dong.approve` "Duyệt hợp đồng" nhưng mã đó chỉ dùng ở **ERP** (Catalog platforms=erp, đã tách ở Step 4). Màn HĐ HRM bước TP kiểm `sale.hop_dong_du_an_tkt.approve` "Trưởng phòng duyệt hợp đồng bán hàng" + phòng HĐ ∈ phòng quản lý → TK đủ phòng, THIẾU mã. Ở Etek Green chỉ `EG_Super Admin` có mã này; không vai trò EG nào có `sale.hop_dong_du_an_tkt_ban_giam_doc.approve` (HĐ dính điều kiện BGĐ sẽ không ai duyệt được).
+- [ ] Hướng xử lý (không phải lỗi code, không sửa dữ liệu prod): admin EG cấp "Trưởng phòng duyệt hợp đồng bán hàng" cho vai trò EG_Trưởng phòng kinh doanh ở Quản trị → Vai trò; cân nhắc cấp thêm "Ban giám đốc duyệt hợp đồng bán hàng" cho EG_Giám đốc. Chờ user báo lại.

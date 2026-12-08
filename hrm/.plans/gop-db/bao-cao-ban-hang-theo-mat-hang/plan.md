@@ -228,3 +228,14 @@ Bước tiếp theo: user mở popup kiểm → commit → trả lời QA #12175
 Blocked:
 
 ĐÃ PUSH 23/11/2026 lên `develop`: client `2cc88e7bc` (merge `15ad09b9a`) — #12175, #12186, #12274. hrm-api không đổi.
+
+### 2026-12-08 — Redmine #12331 "thêm chức năng tùy chỉnh cột" (QA Huyền Trang 04/12: "chưa thấy có")
+- Nguyên nhân: 30/11 nhận nhầm #12331 là trùng mục 8 của #12326 (màn Bán hàng theo HÀNG HÓA) → màn theo TỪNG MẶT HÀNG chưa hề được làm.
+  Nút "Cấu hình cột" của `SaleByProductReportScreen` chỉ bật cho mode `summary` (#12209)
+- [x] `SaleByProductReportScreen.vue`: bật nút Cấu hình cột + `ColumnCustomizationModal` + `loadColumnFields()` cho cả mode `product`;
+  `allColumns` mode product = `SaleByProductTable.columnDefs`, khoá STT · Mã hàng · Tên hàng; lưu riêng theo khoá `sale_by_product_report`
+- [x] `SaleByProductTable.vue`: prop `visibleKeys`, dòng TỔNG + dòng hàng vẽ theo `columns` (cột khai `kind`/`field`/`noSum`), chữ
+  "Tổng cộng … mặt hàng" ở ô Tên hàng; cột vốn (showCost) vẫn bám sau cột gốc
+- [x] Kiểm: compile template + babel 2 file OK; render thật bằng vue-server-renderer (dữ liệu giả): đủ cột → 16 cột như cũ, số dòng TỔNG đúng;
+  chỉ bật STT/Mã/Tên/SL bán/Chênh lệch → đúng 5 cột, dòng TỔNG + dòng hàng khớp cột. CHƯA mở trình duyệt, CHƯA commit
+- Ngoài phạm vi: In / Xuất Excel không đổi (In đã có popup chọn cột riêng)

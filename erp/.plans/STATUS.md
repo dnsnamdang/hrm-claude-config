@@ -2,6 +2,17 @@
 
 ## Đang làm
 
+- [Ẩn phiếu luồng HRM khỏi ERP (xuất hàng / xuất bán hàng mượn / nhập hàng) — danh sách + chi tiết](an-phieu-luong-hrm-ben-erp/plan.md) — @nguyentrancu97 2026-12-08. gop_db-only. 10 màn: searchData + exportList(Excel) loại phiếu HRM + show guard redirect về index + flash. Marker: xuất=type 20/21/22|emplement_contract_type HRM (scope có sẵn); mượn=contractable_type HRM; nhập=product_import_requests.emplement_contract_id (trace WI→WIR→PIR). ✓CODE XONG + lint 17 file + kiểm SQL/count gop DB. ✓push gop_db `01bde8feb0..7e3bb75211`. Chờ user deploy prod `~/build_tpe.sh`.
+
+- [Mở lại luồng lập phụ lục hợp đồng trên ERP](mo-lai-luong-phu-luc-erp/plan.md) — @nguyentrancu97 2026-12-08. gop_db-only. Mở cả luồng, gồm phụ lục bảo hành; báo giá / lập HĐ mới vẫn chặn. ✓push gop_db `01bde8feb0`. Chờ user deploy prod.
+
+- [YCXH "Đã đề nghị" chưa lập được YC lắp đặt (PYCXH-49685)](ycxh-yc-lap-dat-can-xuat-kho/plan.md) — @nguyentrancu97 2026-12-08. Chẩn đoán xong, KHÔNG phải bug: chỉ lập được cho hàng đã xuất kho. Không sửa code; chờ thủ kho xuất PDNXK-44027.
+
+- ⏸ [Hạch toán NV kiêm nhiệm khác công ty (phòng ban kiêm nhiệm theo cty hạch toán)](hach-toan-nhan-vien-kiem-nhiem/plan.md) — @nguyentrancu97 2026-12-07. PENDING chờ anh Cường xong HRM issue #166 (công ty cho kiêm nhiệm). Đã khảo sát, chưa code; khi mở lại hỏi user 4 điểm trong plan. Tham khảo ô "Phòng ban NV" đã làm ở PKT 12463.
+
+- [Cảnh báo phiếu xuất nhập dở dang khi lập phiếu kiểm kê](canh-bao-phieu-do-dang-kiem-ke/plan.md) — @nguyentrancu97 2026-12-07. CHẶN chuyển Đang kiểm khi còn phiếu dở dang, cả ERP + HRM. ✓push ERP develop_02 `1c2cc1d778` + gop_db `668fb60284`; hrm-api develop `20861870e` + gop_db `f56438e8f`; hrm-client develop `b0a43a29b` + gop_db `a80a79abc`. Chờ deploy; chưa bấm Lưu và gửi thật ở 3 form HRM, chưa phpunit.
+- [Phiếu điều chuyển hàng: ô Kho vật lý lọc theo công ty đang thao tác](dieu-chuyen-hang-loc-kho-theo-cong-ty/plan.md) — @nguyentrancu97 2026-12-07. ✓push develop_02 `74e09dc486` + gop_db `5b7cc7210d`. Chờ deploy, kế toán EG kiểm chỉ còn 2 kho; chưa kiểm trình duyệt.
+- [BC doanh số theo NVKD: STT popup chi tiết sai + ngày khi Xuất Excel/In](bc-doanh-so-nvkd-stt-popup/plan.md) — @nguyentrancu97 2026-12-07. ✓push develop_02 `2f0cc513fd` + gop_db `16fe8a1dbc`. Chờ deploy, kiểm NV Nguyễn Hồng Hiệp = 165 dòng.
 - [Kiểm kê EG.KKK-01216: xuất kiểm kê báo "Tồn kế toán không đủ" (7 vs 9)](kiem-ke-1216-ton-ke-toan-khong-du/plan.md) — @nguyentrancu97 2026-12-05. KHÔNG phải bug: PNK-11608/11878 bị từ chối (trùng) chưa xuất lại → tồn vật lý ảo. Chờ user gửi lỗi chính xác "xuất lại bị chặn bởi kiểm kê".
 - [Đề nghị thanh toán: các bước duyệt max = số đề nghị chi](dntt-duyet-max-bang-so-de-nghi/plan.md) — @nguyentrancu97 2026-12-05. ✓push develop_02 `95b58f8df5` + gop_db `bf6ca9c419`. Chờ deploy, thử phiếu 5252.
 - [BC thực hiện KH bán hàng: HĐ chỉ có dịch vụ đi kèm không được tính](bc-thkh-ban-hang-hd-chi-dich-vu/plan.md) — @nguyentrancu97 2026-12-05. Helper `FirmContractRevenueLines`, 42 chỗ/12 file. ✓push develop_02 `55ee77ea58` + gop_db `1a25d53ee3`. Chờ deploy, kiểm BC NV Lâm T11.
@@ -32,6 +43,9 @@
 ## Hoàn thành
 
 - [Mở lại lập Quyết toán hợp đồng (bị đóng nhầm khi chặn lập mới BG/HĐ/phụ lục)](mo-lai-quyet-toan-hop-dong/plan.md) — @dnsnamdang 2026-12-07. gop_db `2a9721c7d4` (đã push, prod đã chạy). Chờ user lập thử phiếu thật.
+- [Sửa lỗi 08/12: xem báo giá hãng KH cá nhân lỗi 500 (#12506); link phiếu kế toán ở BC Giao hàng nhanh 404](ho-tro-sql-du-lieu-prod/plan.md) — @junfoke 2026-12-08. gop_db `f8c672c4dc` `c7e13c41d4` (đã push); `f8c672c4dc` cherry-pick develop_02 `2ba7a2677c` (đã push).
+- [Chặn lập mới báo giá / hợp đồng bán / phụ lục trên ERP — chuyển sang HRM](chan-lap-bao-gia-hop-dong-erp/plan.md) — @junfoke 2026-12-07. 65 route + ẩn nút, gop_db `b31e15df50` (đã push). Deploy: `route:clear` + `view:clear`.
+- [Sửa lỗi 07/12: thông báo phiếu CCTT trỏ sang HRM; Phiếu nhập lại ai thấy ở DS thì xem được chi tiết / in; In / Excel 1 chuyến xe khác](../../hrm/.plans/gop-db/ho-tro-van-hanh/plan.md) — @junfoke 2026-12-07. gop_db `4f0db01f5d` `8bd9fa2ea8` `45d6b4011e` (đã push); `45d6b4011e` merge develop_02 `074310501b`. Chi tiết: `wr-service-quotation`, `ho-tro-van-hanh`, `chuyen-xe-khac` (plan gop-db).
 - [Hỗ trợ / sửa lỗi prod 04/12: Tạo luồng mua báo rõ lỗi + X-Request-ID; phiếu kiểm kê In/Excel không làm tròn SL; phiếu kiểm kê 504 khi thủ kho xử lý (N+1); serial rỗng ghi đè HĐ / mất ô chọn serial](ho-tro-sql-du-lieu-prod/plan.md) — @junfoke 2026-12-04. gop_db `6ac7ef921e`, `e3b0c32619`, `55208adf63`, `b858ce7c10`, `899c02a67a` (đã push)
 - [CTKM: mở lại menu ERP song song HRM để test + TC phần khai báo (67 ca)](erp-chuong-trinh-khuyen-mai/plan.md) — @junfoke 2026-12-04. develop_02 `0eb3fe8a3b` (đã push)
 - [#12195 lên prod: SL thập phân luồng Mua hàng](12195-mua-hang-sl-thap-phan/plan.md) — @junfoke 2026-11-30. Merge `task_12195` → `gop_db` `17d8567787` (đã push). **Deploy prod chạy `php artisan migrate`.**

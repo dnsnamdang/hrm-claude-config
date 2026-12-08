@@ -115,3 +115,15 @@ Vừa hoàn thành: bộ tài liệu SRS + HDSD + Testcase + Đối chiếu chec
 Đang làm dở: —
 Bước tiếp theo: user soát tài liệu; quyết 2 nghi lỗi (trường xuất Excel mặc định, lọc "Duyệt" ở Lịch sử); đẩy Drive khi user yêu cầu
 Blocked:
+
+## Phase 7 — Redmine #12489 (08/12/2026) @khoipv
+Yêu cầu: danh sách `/finance/inventory-audit-reports` — thêm mã sau tên người, mã kho trước tên kho, thêm cột Ngày cập nhật + Người cập nhật.
+- [x] BE `InventoryAuditReportService::listQuery/listRows`: join phòng ban người tạo/duyệt + người cập nhật; tên người = `employeeAuditLabel()` ("Tên - Mã phòng", chuẩn #11566); kho = "Mã kho - Tên kho"; thêm `updated_at_full`, `updater_name`; sort `updated_at`
+- [x] BE `InventoryAuditReportPrintService::listHtml`: in danh sách thêm 2 cột Ngày cập nhật / Người cập nhật
+- [x] FE `index.vue`: thêm 2 cột (sau Ngày duyệt); `export-excel.js` thêm 2 trường xuất
+
+### Checkpoint — 2026-12-08 (#12489)
+Vừa hoàn thành: 3 task #12489 (BE `InventoryAuditReportService`, `InventoryAuditReportPrintService`; FE `index.vue`, `components/export-excel.js`). `php -l` + compile template/babel OK; chạy thử listRows/listHtml với 1 biên bản tạm trong transaction (rollback, còn 0 dòng): Kho "PTT - Phan Trọng Tuệ", người "Trần Ngọc Duy - HN_KD2", in danh sách 12 cột, sort Kho OK.
+Đang làm dở: —
+Bước tiếp theo: user mở trình duyệt kiểm (Ctrl+Shift+R); commit khi user yêu cầu.
+Blocked:
