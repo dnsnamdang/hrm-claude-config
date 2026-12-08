@@ -60,13 +60,21 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 
 ## Danh mục mẫu in ERP (gộp ERP `/admin/report_templates` + `/admin/print-templates` vào 1 màn HRM) — ĐANG BRAINSTORM (2026-12-03, @khoipv)
 - Plan: `.plans/gop-db/erp-print-templates/plan.md` · spec `docs/superpowers/specs/gop-db/2026-12-03-erp-print-templates-design.md`. Ràng buộc: không làm vỡ ~50 chỗ đọc mẫu theo id/code/type.
+## QA 08/12: #12515 đăng ký KH, #12517 #12518 mẫu in, #12505 #12501 #12107 chuyến xe khác, #12495 BC SC-BD, #12535 YC xuất tách/ghép, #12536 BC CSKH — ĐÃ PUSH develop (api `729cf3bdc` `cfcdf94c4` `a0980675f` `72316f0ef`, client `09d352115` `eb4c55fb5` `cb5ef49bf` `249dc6218`), CHƯA gop_db (2026-12-08, @junfoke)
+Plan: `presale-customer-registers`, `mau-in-erp-xem-truoc`, `chuyen-xe-khac`, `bc-so-luot-sc-bd-khach-hang`, `ho-tro-van-hanh` (Ngày 08/12).
+## Kiêm nhiệm khác công ty (HSNS + QĐ bổ nhiệm) — ĐÃ PUSH develop (merge gop_db + `feat/kiem-nhiem-khac-cong-ty`: api `55ec30b74`, client `76627e834`), CHƯA gop_db; dev cần `migrate` (2026-12-08, @junfoke)
+Plan: `hrm/.plans/appoint-concurrent-sync-employee` (Ngày 08/12).
+## gop_db 08/12: Báo giá "+" thêm nhanh địa chỉ giao hàng (api `cb46ba2c8`, client `0f916c784`; develop api `4779066b7`, client `c56cb6b47`) · import NV đồng bộ DS CTV miễn chấm công (api `74c912f4b`) · gọn bố cục phiếu YC xuất bán hàng mượn (client `16b0ca2d4` `fcf0cdacb`) — ĐÃ PUSH gop_db (2026-12-08, @junfoke)
+Plan: `quotation-gap-0308`, `ho-tro-van-hanh`, `borrow-sell-requests`. Prod sau deploy: mở phòng CTV_NV bấm Lưu.
+## PXK: 8 bộ lọc như ERP + #12537 #12538 #12539 — ĐANG LÀM, CHƯA commit (worktree gop_db) (2026-12-08, @junfoke)
+Plan: `ho-tro-van-hanh` (Ngày 08/12).
 ## QA 07/12: #12494 CTKM, #12495 BC số lượt SC-BD, #12498 + #12499–#12505 Chuyến xe khác, #12504 Phiếu nhập lại, #12450 / #12107 — ĐÃ PUSH develop (api `25dc8d17d` `6ef116ea4` `1c75fa150` `95a5df16d`, client `38416af82` `f1673ca9b` `54ce8c3bb` `ecebc56c7` `e87ebd7c2`), CHƯA gop_db (2026-12-07, @junfoke)
 Plan: `khai-bao-ctkm`, `bc-so-luot-sc-bd-khach-hang`, `chuyen-xe-khac`, `customer-manager` (Ngày 07/12).
 ## Báo giá: ô Địa chỉ giao hàng chọn từ DS địa chỉ KH + dòng dịch vụ lệch cột — ĐÃ PUSH gop_db (api `e76d17aa8`, client `fcdd031d8`) + develop (api `f9566c6c4`, client `f43325faf`) (2026-12-07, @junfoke)
 Plan: `quotation-gap-0308` (Ngày 07/12).
 ## Task "Từ chối kết quả" về nhóm theo hạn + nút Home thanh trên cùng — ĐÃ PUSH develop (api `af06de270`, client `ca0dd6287`), CHƯA gop_db (2026-12-07, @junfoke)
 Plan: `hrm/.plans/lich-lam-viec`, `redesign-man-chon-phan-he`.
-## QA #12506 #12507 #12508 #12509/#12511 #12510 #12513 (đăng ký KH, CTKM, DM khách hàng, popup báo cáo) — CODE XONG, CHƯA commit, chờ user duyệt sửa `V2BasePickerFilter.vue` (2026-12-07, @junfoke)
+## QA #12506 #12507 #12508 #12509/#12511 #12510 #12513 (đăng ký KH, CTKM, DM khách hàng, popup báo cáo) — ĐÃ PUSH develop 08/12 (api `305e3229f` `38388578d`, client `cf6450507` `af3601d27` `be2f359b4` `4bab9dd88`), CHƯA gop_db (2026-12-07, @junfoke)
 Plan: `presale-customer-registers`, `khai-bao-ctkm`, `customer-manager`, `ho-tro-van-hanh`.
 ## QA #12478 #12485 #12491 + #12492 Chương trình khuyến mại (lưu nháp, file đính kèm chung, "Chưa áp dụng", popup gia hạn/tạm dừng/từ chối, lọc tab Chờ duyệt) — ĐÃ PUSH develop (api `8923833cc` `f1c005e57`, client `b33857854` `a8634890e`), CHƯA gop_db (2026-12-05, @junfoke)
 Plan: `khai-bao-ctkm` (Ngày 05/12).

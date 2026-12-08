@@ -141,3 +141,23 @@ Kiểm xong ghi kết luận: ✅ lỗi thật (đã sửa / task) · ❌ không
 | 112 | BC cẩu hàng theo NV | Lượt nhiều người: mỗi người tính đủ khối lượng → dòng TỔNG cộng lặp (10/2026: 1,403.1 tấn, 7 người cùng 180.2 tấn) — code ghi là thiết kế | TC_03 | ❓ |
 | 113 | BC chi tiết chuyến xe | Tooltip còn chữ "(như ERP)" 3 chỗ; In/Excel bảng tổng hợp ghi số vào cột "Số phiếu hạch toán" (có vẻ là số phiếu nhập/xuất); lọc Đối tượng/Phòng/Bộ phận/NVKD chọn chuyến nhưng 4 ô vẫn hiện mọi phiếu | TC_01.006, TC_07.008, TC_02.020 | |
 | 114 | BC hiệu quả gộp xe | Phạm vi mức Công ty lấy công ty trong hồ sơ NV, không phải công ty đang làm việc (người kiêm nhiệm lệch) | TC_09.009 | ❓ |
+
+## Đợt 5 — 12 màn (08/12/2026)
+
+| # | Màn | Nghi lỗi | TC / ghi chú | Kết luận |
+|---|---|---|---|---|
+| 115 | BC phân công phòng TH - hãng SX | Mở lần đầu (quyền Tổng công ty): ô Phòng ban / Phòng đại diện hãng / Phòng mua liệt kê phòng mọi công ty tới khi đổi Công ty | TC_02.004 | |
+| 116 | BC phân công phòng TH - hãng SX | Xoá trống ô Công ty → báo đỏ nhưng bảng vẫn giữ báo cáo công ty cũ | TC_02.001 | |
+| 117 | BC phân công phòng TH - hãng SX | Ô Đại diện hãng / Người mua hàng lấy theo lịch sử phân công hiện hành, không lọc công ty; bảng lấy từ phiếu phân công NV đã duyệt gần nhất → chọn người vẫn ra rỗng; tên phòng trên bảng = tên trên phiếu, ô lọc/popup = tên hiện tại | TC_02.013, TC_03.014 | |
+| 118 | BC phân công phòng TH - hãng SX | Excel luôn đủ 6 cột (không theo cấu hình cột), không tiêu đề công ty (bản in có); lịch sử phân công luôn "Người thực hiện: Hệ thống"; docblock `AssignDepartmentBrandReportService` cũ (nói lối Tra cứu ẩn In/Excel); mục Mua hàng > Báo cáo cùng tên không có link | TC_06.005, TC_04.016 | |
+| 119 | Sổ CT công nợ phải trả NCC | Số chứng từ hạch toán mua dịch vụ không bấm được dù có màn `/finance/buy-service-accountings/{id}` (`utils/invoiceable-link.js` thiếu loại); THCPNK cũng chữ thường (chưa rõ có màn) | nhóm Xem chi tiết chứng từ liên kết | |
+| 120 | Sổ CT công nợ phải trả NCC | Excel để kỳ chung dòng tiêu đề, màn anh em Sổ CT công nợ KH đã tách dòng phụ theo #12140 | TC Xuất Excel mẫu VNĐ | |
+| 121 | BC chi tiết cẩu hàng theo NV | Màn đánh STT 1 / 1.1 (#12237) nhưng In + Excel bảng tổng hợp vẫn I / 1; NV không tên → máy chủ ghi nhóm "Nhà cung cấp #id" | IN "In bảng tổng hợp", XUẤT EXCEL | |
+| 122 | BC tổng hợp + chi tiết chi phí VC theo lái xe | Tooltip còn "(như ERP)" (cột Cộng, khối Chi phí, cột Thời gian 317); In/Excel STT I, II khác màn 1, 2; ô 0 in "0" (không để trống); Excel % Chênh lệch không có dấu %; In danh sách từ popup tìm có phân biệt dấu còn popup bỏ dấu; ô Nhân viên liệt kê mọi NV (có thể cố ý) | 316 TC_01.007, nhóm In/Excel | |
+| 123 | BC chi tiết hiệu quả gộp theo chuyến xe | Popup tìm bỏ dấu nhưng In/Excel danh sách chỉ lowercase ("thang" → popup có, bản in 0 dòng); gom theo xe chạy thực tế còn lọc Biển số + link từ BC xe vận tải dùng biển trên chuyến; In/Excel ghi ô Lái xe thành "Nhân viên"; tooltip Thời gian "(như ERP)"; In STT I / 1; ô Lái xe liệt kê mọi NV | nhóm IN BÁO CÁO, SỐ LIỆU, Lọc theo Lái xe | |
+| 124 | DM cảng đến - Cảng đi + DM điều kiện giao hàng + DM địa chỉ lấy hàng | Import báo "trùng với dòng n trong file" sai số dòng (BE tính vị trí + 2, không khớp STT xem trước lẫn dòng Excel) — PortService, ShippingConditionService, địa chỉ lấy hàng | TC Import trùng giữa các dòng | |
+| 125 | DM cảng đến - Cảng đi | Import: Nhóm cảng đến sai giá trị ("Đà Nẵng") hiện trống trên bảng xem trước, user không thấy giá trị sai | TC Validate báo lỗi từng dòng | |
+| 126 | DM địa chỉ lấy hàng | Popup Tạo/Sửa không chặn 2 dòng địa chỉ giống hệt (Import có chặn); ô lọc Điều kiện giao hàng / Cảng đi chỉ có giá trị Hoạt động → không lọc được địa chỉ dùng giá trị đã Khóa | nhóm THÊM MỚI, TÌM KIẾM | |
+| 127 | DS loại hình XNK | Cửa sổ Xem vẫn có dấu (*) ở Mã / Tên loại hình; ô Mã báo lỗi đẩy ô soạn thảo Hướng dẫn sử dụng xuống | XEM CHI TIẾT | |
+| 128 | Bảng cân đối PS công nợ KH | Dòng không mã / tên KH (KH đã xoá khỏi danh mục?); ô Số tiền lọc 2 lớp — chọn Chỉ tiêu làm đổi chính số của dòng; tải / chuyển trang 16–25 s; "Tổng" căn phải (màn NV + bản in căn giữa); tìm nhanh không theo SĐT | TC "Dòng khách hàng không còn trong danh mục", "Chỉ tiêu Dư nợ cuối kỳ kết hợp Số tiền", TC hiệu năng | |
+| 129 | Bảng cân đối PS công nợ NV | Đổi Mẫu sang Ngoại tệ chưa bấm Tìm kiếm: màn đã hiện cột Nguyên tệ nhưng In ghi "Mẫu: VNĐ", Excel chỉ VNĐ, link mã NV theo Mẫu cũ (dùng `appliedFilters`); mã NV khác Sổ chi tiết (mã phòng - tên vs mã NV); chuyển trang tính lại toàn sổ ~10 s | nhóm In "Đổi Mẫu sau khi tải rồi In / Xuất / bấm mã ngay" | |

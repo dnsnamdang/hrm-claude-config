@@ -204,3 +204,6 @@ Blocked:
 - [x] 07/12/2026 — Hỗ trợ giải thích vì sao màn CTKM (và màn Đăng ký khách hàng) có 2 tab: bước duyệt là nghiệp vụ mới chỉ HRM có — ERP CTKM tự bấm Duyệt ngay trong form, gia hạn lưu là có hiệu lực, không có màn duyệt nào để port. Hiện 2 loại phiếu (`promotion_program_requests`, `customer_register_requests`) chỉ vào được qua tab / thông báo, **chưa có** trong hộp thư duyệt chung `/approval-center/inbox` (module anh Cường merge develop 30/11, sau khi 2 màn làm xong). Đã lên phương án: thêm `PromotionProgramRequestDefinition` + `CustomerRegisterRequestDefinition` vào `Modules/ApprovalCenter/Definitions/Sale/`, gắn `SyncsApprovalInbox` + gọi `ApprovalInboxService::scheduleSync()` sau các `->update()` duyệt / từ chối (~5 chỗ), kiểm `approval-inbox:verify`, giữ nguyên 2 tab. Chưa làm.
   - [ ] Chờ user chốt: có thêm 2 mục vào `Config/menu_map.php` không; duyệt nhanh (đề xuất chưa bật); số Redmine / nhánh `task_<id>`.
   - [ ] Phát hiện lệch nhỏ (chưa sửa): `notifyBgd` của phiếu đăng ký KH gửi người có quyền ở mọi công ty, nút duyệt chỉ cho người đứng đúng công ty của phiếu.
+
+## Ngày 08/12/2026 (@junfoke)
+- [x] 08/12/2026 — Lỗi #12507 (code 07/12: dấu `*` cột bắt buộc + placeholder ô chọn) đã commit + push `develop`: client `af3601d27`.

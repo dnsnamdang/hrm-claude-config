@@ -48,5 +48,17 @@ Brief: `BRIEF_DOT4.md` (khuôn báo cáo Đợt 2, phiếu Đợt 3, TC theo ski
 - [ ] User điền Checklist dòng 85, 96, 145/168, 208, 211 (Lặp màn 167), 215, 268, 269, 270, 290, 291, 300, 302
 - [ ] Thư mục rác `D:\c` (43 ảnh agent tạo nhầm ngoài workspace) — chờ user cho xoá
 
+## Đợt 5 — 12 màn (08/12/2026)
+Quét sheet 08/12: 16 dòng Trí "Đã test" → đã đủ 3 tài liệu: 222, 309, 310 (đợt 4), 225 (= màn 167). Còn 12 màn. Brief: `BRIEF_DOT5.md`
+(báo cáo theo khuôn đợt 2/4, danh mục theo khuôn `danh-muc-kho/docs/warehouses/`, đọc code worktree `develop`).
+- [x] 9 agent (SRS / HDSD / TC): 154 BC phân công phòng TH (51/20/120) · 223 Bảng cân đối CN KH (31/12/106) · 230 … NV (31/12/107) ·
+      227 Sổ CT CN phải trả NCC (30/13/132) · 311 BC CT cẩu hàng NV (44/18/124) · 316 BC TH chi phí VC lái xe (44/15/117) ·
+      317 BC CT chi phí VC lái xe (51/16/134) · 318 BC CT hiệu quả gộp chuyến (48/16/144) · 322 DM cảng (51/20/132) · 323 DM ĐKGH (50/19/128) ·
+      324 DM địa chỉ lấy hàng (56/19/165) · 325 DS loại hình XNK (54/20/196) — check_tc 0 lỗi cả 12, tổng 1,605 TC
+- [x] Ảnh Excel 316/317 hiện dấu VN (Excel máy cài vi-VN) → dựng lại qua Excel COM ép `.`/`,` + PyMuPDF, sinh lại SRS/HDSD 2 màn
+- [x] Nghi lỗi → `NGHI_LOI.md` mục 115–129
+- [x] Đẩy Drive 08/12: 12 SRS + 12 HDSD mới + 12 tab TC **108–119** (Drive có sẵn tới 107; 0 ô cũ đổi, Tổng hợp dòng 102–113 trỏ K16, ID giữ, md5 khớp)
+- [ ] User điền sheet Checklist cho 12 màn
+
 ## Sau cùng
 - [ ] Rà `NGHI_LOI.md` cùng user: kiểm lỗi thật hay không → sửa code
