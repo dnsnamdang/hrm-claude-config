@@ -995,6 +995,9 @@ Spec: design.md §8b. Làm trực tiếp (không SDD), engine không đổi.
 - [x] Công thức dễ đọc (design §8b ý 6): hiển thị/gõ `[Tên khoản]` + × ÷ = ≠ và hoặc, lưu vẫn mã — hrm-client `f38b5ae1e`, hrm-api `9e930e5c6` (nhãn catalog + câu lỗi BE). Test: PostingRuleApiTest 19/19, PostingSeedConfigTest 7/7, Type21ShadowTest 4/4. Playwright: ô hiện `[Giá vốn (từng dòng)]`, ƒx chèn chip → `[Giá vốn (từng dòng)] × 2` xem trước 20, Áp dụng lưu `{item.line_total} * 2`; gõ thẳng ô `[..] − [..] ÷ 2` → `{TIEN_HANG} - {THUE_TIEN_HANG} / 2`.
 - [x] Ô "Ghi cho" dễ hiểu (07/12): ⓘ giải thích ghi 1 lần vs ghi lặp từng dòng; tên danh sách lặp đổi sang "Từng mặt hàng lấy từ kho lắp ráp của HĐ (giá vốn ghi Có 155)" / "…kho hàng hoá (Có 1561)" / bán hàng mượn Có 157 / 1561; badge "Ghi lặp cho: …" — hrm-api `02c7c5fcd`, hrm-client `8aedec571`.
 - [x] Danh sách lặp dùng chung (design §8b ý 7): xuất bán HĐ + bán hàng mượn chỉ còn 1 danh sách "Từng mặt hàng xuất", vẫn 2 nhóm giá vốn theo TK (155/1561, 157/1561). Bản gộp 1 nhóm `0de03eaf9` đã thay bằng bản này theo phản hồi user. Test: PostingSeedConfigTest 7/7, Type21ShadowTest 4/4, ArrangeDeliveryShadowTest 9/9, BorrowSellShadowTest 7/7, PostingRuleApiTest 19/19. Playwright: 2 nhóm giá vốn đều "Ghi lặp cho: Từng mặt hàng xuất".
+- [x] Danh sách người / phòng tham gia HĐ (design §8b ý 8, 08/12): xuất bán HĐ 3 danh sách người nhận → "Từng người tham gia HĐ"; engine bỏ dòng null không tốn group (test `test_item_with_null_amount_skipped_without_consuming_group`) — api `35a564292`, client `03a117c13`. Test: PostingSeedConfigTest 7/7, Type21ShadowTest 4/4, PostingRuleApiTest 19/19, BorrowSell 7/7, ArrangeDelivery 9/9 + 12 file shadow khác xanh; Type17 1 ca đỏ do DB local có sẵn cấu hình loại 17 (môi trường). Playwright: 4 nhóm "Từng người tham gia HĐ", quỹ rủi ro "Từng phòng tham gia HĐ".
+- [x] Chip gợi ý hiện đúng chữ sẽ chèn, ẩn trường id/cấp đối tượng/TK (08/12) — client `ab30a275c`.
+- [x] Ô công thức hiện thẻ màu thay `[ ]` ở 3 chỗ (design §8b ý 9, 08/12), cách lưu không đổi, đã kiểm trình duyệt — client `bf1606260`.
 
 # Đợt 3 — Phiếu nhập
 
@@ -1507,4 +1510,11 @@ Vừa hoàn thành (nhánh `feature/posting-rule-engine-hrm`, HEAD hrm-api `fdf4
 Đang làm dở: đợt 3 Task 6 (tách hàm thuần ở base dùng chung), tạm dừng 14:35 theo yêu cầu user. Patch: `hrm-api/.superpowers/sdd/plan-posting-rule-engine-hrm/d3-task-6-wip.patch`; test tạm chưa commit `Modules/Finance/Tests/Feature/ZzTmpTask6CaptureTest.php`.
 Bước tiếp theo: làm tiếp Task 6 → 7 (loại 4) → 8 (loại 9) → 9 (đối chiếu prod chỉ đọc), rồi đợt 4 (thu/chi), đợt 5. Đủ các đợt mới merge develop.
 Tồn: PXH-34580 Xem thử báo "Khác", chưa rõ nguyên nhân; danh sách "TK theo từng dòng" còn hiện cả trường không phải TK; `ContractAnnexDownstreamTest::test_plbs_htht_inherits_root_departments_and_regulation` lỗi có sẵn (`month_percent`), không do Task 2; chưa chạy được eslint/prettier.
+Blocked:
+
+### Checkpoint — 2026-12-08 17:30 (wrap up tự động)
+Vừa hoàn thành (nhánh `feature/posting-rule-engine-hrm`, HEAD hrm-api `35a5642922`, hrm-client `bf1606260`; CHƯA push, chưa có trên origin): danh sách "Từng người / Từng phòng tham gia HĐ", chip gợi ý, ô công thức thẻ màu (mục Đợt 2.5).
+Đang làm dở: đợt 3 Task 6 vẫn tạm dừng như checkpoint 07/12; file test tạm chưa commit `Modules/Finance/Tests/Feature/ZzTmpTask6CaptureTest.php`.
+Bước tiếp theo: làm tiếp Task 6 → 9 đợt 3. Đề xuất chưa chốt: ô "TK theo từng dòng" chỉ liệt kê trường là tài khoản. Đủ các đợt mới merge develop.
+Tồn: Type17ShadowTest 1 ca đỏ; nhận định do DB local đã có cấu hình loại 17, chưa chạy lại trên code cũ để xác nhận.
 Blocked:

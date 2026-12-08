@@ -7,14 +7,32 @@
 Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP DATABASE".
 
 ## Đang làm
+- customer-care / **Chiết khấu dịch vụ lấy theo cấu hình công ty (port ERP `old_customer_discount_*`)** → @nguyentrancu97 → `.plans/wr-chiet-khau-mac-dinh-theo-cau-hinh-cong-ty/` (design · plan)
+  08/12/2026: ✓Code xong BE (`WrQuotationController::warehouses` trả `discount_config` theo `CurrentCompany::id`, guard `hasColumn`) + FE (`WrInformationRequestForm` điền `sale_percent` mặc định khối Sửa chữa; Báo giá kế thừa). Khối bảo dưỡng/bảo hành giữ nguyên. ✓Push gop_db: api `faf6e8c5ee`, client `077cf741e` (qua worktree, không đụng nhánh posting-engine). ✓Push develop: api `fc9b453233`, client `5d0b4c807`. ✓Backfill prod 1 dòng (TPV.PCCTT.2026009849). CHƯA kiểm trình duyệt, chưa deploy code.
+
+- warehouse / **PXK chọn Vị trí / Lô như ERP (thay vì liệt kê hết)** → @nguyentrancu97 → `.plans/pxk-chon-vi-tri-lo/plan.md`
+  08/12/2026: code xong 4 file FE trong worktree `hrm-client-pxkpos` (nhánh `fix/pxk-chon-vi-tri`), CHƯA commit/push, chưa kiểm được trình duyệt.
+
+- warehouse / **YCXH đồng bộ file đính kèm 2 chiều ERP ↔ HRM** → @nguyentrancu97 → `.plans/ycxh-dinh-kem-dong-bo-erp/` (design · plan)
+  08/12/2026: xong + kiểm Playwright; ✓push api gop_db `dfb17efd05`, develop `43534c223a`. Chờ deploy.
+
+- warehouse / **Lập ĐNXK loại khuyến mại (15/22) lấy kho KM** → @nguyentrancu97 → `.plans/ycxh-dnxk-kho-xuat-km-type22/` (design · plan)
+  08/12/2026: xong + kiểm Playwright; ✓push gop_db api `1dfd942a91`, client `f89757c93`; develop api `5c9f550239`, client `d43f06e7b`. Chờ deploy rồi lập ĐNXK cho PYCXH-49687.
+
+- warehouse / **PXBHM báo "chỉ hỗ trợ hàng thường" ở 2 YC cũ (5761, 5762)** → @nguyentrancu97 → `.plans/pxbhm-hrm-phieu-cu-type3-bi-chan/` (design · plan)
+  08/12/2026: chẩn đoán xong, không sửa code; chờ user chạy UPDATE 2 dòng trên prod.
+
+- sale / **Bản in báo giá: tên + SĐT nhân viên kinh doanh, tuỳ chọn In mục Bảo hành** → @nguyentrancu97 → `.plans/bao-gia-presale-ten-kinh-doanh-tuy-chon-bao-hanh/` (design · plan); phần SĐT: `.plans/quotation-print-template-fix/plan.md`
+  08/12/2026: ✓push develop api `058343de4c` `c77096adf7`, client `e97c1c696` `89cc24036`; gop_db qua merge + api `55e2dd41f9`, client `051769748`. Còn: bấm In trên màn thật với bản có SĐT; deploy cả API lẫn client.
+
 - chat / **GĐ51 Ô tìm kiếm chung Chat (popover Chat · Nhân sự, tìm nội dung tin, Thuý=Thúy)** → @namdangit → `.plans/agent-chat/chat/gd51-tim-kiem-chat/{design.md,plan.md,tim-kiem-chat.pen}`
   Checkpoint 07/12/2026: Pen duyệt; Task 1–11 code xong qua SDD (worktree `websites/wt-chat-tim-kiem`, nhánh `gop_db-chat-tim-kiem`, CHƯA commit); migration 7 bản Chat + chat_message_terms đã chạy db_gop_6_11. Đang dở fix wave sau rà toàn nhánh (I1 deadlock gửi tin đồng thời…). Bước tiếp: xem checkpoint plan.md.
 
 - sale / **Redmine 07/12 — 17 vé Mới + 11 Phản hồi (#12385–#12497)** → @nguyentrancu97 → `.plans/redmine-0712/plan.md` (worktree `HRM/.worktrees/*-rm0712`, nhánh fix-redmine-0712)
-  07/12/2026: user đã chốt câu hỏi; code xong 27/28 vé (#12476 mới một phần), đang dở #12493 (viết lại truy vấn). CHƯA commit/push, chưa phpunit, chưa kiểm trình duyệt, chưa đổi Redmine.
+  08/12/2026: ✓push develop api `12b8898d7c`, client `8db3984df`, đã có trên gop_db qua merge; 28 vé Redmine → Code xong chờ test. Còn: kiểm trình duyệt; #12476 phần "bấm sửa mất hàng" chưa tái hiện, chờ QA.
 
 - admin / **Phân quyền — bỏ tự bật quyền Xem khi tick Thao tác/Duyệt (69 mã)** → @nguyentrancu97 → `.plans/go-depends-on-view-phan-quyen/` (design · plan)
-  07/12/2026: ✓push nhánh `feature/go-depends-on-view-phan-quyen` hrm-api `45a605249` (tách từ develop). ✓push gop_db `a53c21853`. CHƯA mở PR, chưa vào develop. Deploy phải chạy `permission:catalog-sync`.
+  07/12/2026: ✓push nhánh `feature/go-depends-on-view-phan-quyen` hrm-api `45a605249` (tách từ develop). ✓push gop_db `a53c21853`. Đã vào develop (`45a605249`). Deploy phải chạy `permission:catalog-sync`.
 
 - sale / **Redmine 03/12 chiều — #12411–#12447 + phản hồi #12377 #12378 #12381 #12383 #12386 #12389** → @nguyentrancu97 → `.plans/redmine-0312-chieu/plan.md`
   04/12/2026: user chốt câu hỏi; ✓push develop api `941788995`, client `9a201f104`; 40 vé → Code xong chờ test (Redmine). CHƯA gop_db; chưa kiểm UI 3 thay đổi (#12431/#12411/#12437).
@@ -974,7 +992,7 @@ Cách nhận biết + quy tắc thư mục: xem `CLAUDE.md` mục "Phần GỘP 
 
 - posting-rule-engine-hrm → @nguyentrancu97 → .plans/posting-rule-engine-hrm/plan.md
   Scope: Cấu hình hạch toán (Posting Rule Engine) chuyển sang HRM — toàn bộ nghiệp vụ ghi sổ HRM trừ PXH loại 14 (HĐ hãng); ERP giữ nguyên (nhánh ERP gop_db-cau-hinh-hach-toan KHÔNG push). Hướng A (port nguyên engine công thức ERP), 5 đợt, đợt 1 = nền + loại 21/20. Bật/Tắt trên màn bằng quyền riêng `accounting.cau_hinh_hach_toan.toggle`.
-  07/12/2026: **ĐỢT 2 XONG + ĐỢT 2.5 giao diện dễ dùng XONG** (chế độ Đơn giản/Nâng cao, chọn khoản tiền theo tên, Xem thử với phiếu thật; design §8b, plan mục Đợt 2.5). hrm-api `a6714d504`, hrm-client `5d3f357bf`, chưa push. Chiều 07/12: theo phản hồi bỏ chia Đơn giản/Nâng cao → 1 màn, Số tiền soạn công thức ƒx, Đối tượng có giải thích (hrm-client `740bcec2a`, hrm-api `36ec2f050`). Tối 07/12: công thức hiển thị/gõ bằng tên khoản `[Tiền hàng] × 10 ÷ 100` (hrm-client `f38b5ae1e`, hrm-api `9e930e5c6`). Giá vốn xuất bán HĐ / bán hàng mượn: 1 danh sách lặp "Từng mặt hàng xuất" dùng chung, vẫn 2 nhóm theo TK (design §8b ý 7). **Đợt 3 (phiếu nhập): Task 1–5/9 xong, review đạt** (`8b05e3152`..`6f1ad7911`). HEAD cuối ngày api `fdf4e06d8`, client `643806af1`, CHƯA push. Tiếp: Task 6 đang tạm dừng, patch WIP `hrm-api/.superpowers/sdd/plan-posting-rule-engine-hrm/d3-task-6-wip.patch`.
+  07/12/2026: **ĐỢT 2 XONG + ĐỢT 2.5 giao diện dễ dùng XONG** (chế độ Đơn giản/Nâng cao, chọn khoản tiền theo tên, Xem thử với phiếu thật; design §8b, plan mục Đợt 2.5). hrm-api `a6714d504`, hrm-client `5d3f357bf`, chưa push. Chiều 07/12: theo phản hồi bỏ chia Đơn giản/Nâng cao → 1 màn, Số tiền soạn công thức ƒx, Đối tượng có giải thích (hrm-client `740bcec2a`, hrm-api `36ec2f050`). Tối 07/12: công thức hiển thị/gõ bằng tên khoản `[Tiền hàng] × 10 ÷ 100` (hrm-client `f38b5ae1e`, hrm-api `9e930e5c6`). Giá vốn xuất bán HĐ / bán hàng mượn: 1 danh sách lặp "Từng mặt hàng xuất" dùng chung, vẫn 2 nhóm theo TK (design §8b ý 7). **Đợt 3 (phiếu nhập): Task 1–5/9 xong, review đạt** (`8b05e3152`..`6f1ad7911`). HEAD cuối ngày api `fdf4e06d8`, client `643806af1`, CHƯA push. 08/12: xuất bán HĐ gộp 3 danh sách người nhận → "Từng người tham gia HĐ" + "Từng phòng tham gia HĐ", engine bỏ dòng null không tốn group (design §8b ý 8) — api `35a564292`, client `03a117c13`; chip gợi ý + ô công thức thẻ màu client `ab30a275c`, `bf1606260`; CHƯA push. Test posting đều xanh, riêng Type17ShadowTest 1 ca đỏ do DB local đã có cấu hình loại 17 (ca giả định chưa cấu hình). Tiếp: Task 6 đang tạm dừng, patch WIP `hrm-api/.superpowers/sdd/plan-posting-rule-engine-hrm/d3-task-6-wip.patch`.
   05/12/2026 11:30: **ĐỢT 2 Task 1–8 CODE XONG (SDD, review approved), CHƯA push/merge** — user dặn làm đủ các đợt rồi mới merge develop. hrm-api HEAD `cc2311235`, hrm-client HEAD `3c7ba5529` (nhánh feature/posting-rule-engine-hrm, chưa có upstream). Engine cho PXH 4/3/18/19/9_10/17/12/99 + bốc xếp + nhập cha + bán hàng mượn (mặc định Tắt/shadow). Đang dở Task 9 FE (`GroupCard.vue` uncommitted); còn Task 10 shadow prod read-only.
   04/12/2026 17:15: **đợt 1 + đợt 1.5 (đăng lại phiếu bị chặn, toggle kiểm version) CODE XONG + test trình duyệt đạt, CHƯA push.** hrm-api HEAD `1179f0e0c`, hrm-client HEAD `c95bc3bd3` (nhánh feature/posting-rule-engine-hrm). Còn: xác nhận test/re-review vòng fix cuối → user chọn merge/PR → deploy.
   Trạng thái cũ: **ĐỢT 1 CODE XONG 04/12/2026 (SDD 8 task + final review + fix wave), chưa merge/push.** hrm-api `feature/posting-rule-engine-hrm` c52aa6816..1abd48934 (base develop 941788995); hrm-client `feature/posting-rule-engine-hrm` b07ff8852. Engine loại 21/20 mặc định Tắt (shadow); prod chưa có PXH 20/21 nên chưa đối chiếu được trên prod (local 1/1 mỗi loại, regression 22.437 phiếu byte-identical). Còn trước khi cho Bật (đợt 1.5): lệnh đăng lại phiếu blocked + toggle kiểm version. Deploy steps: plan.md mục Triển khai.

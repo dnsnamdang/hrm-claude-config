@@ -2,6 +2,12 @@
 
 ## Đang làm
 
+- [Ẩn phiếu luồng HRM khỏi ERP (xuất hàng / xuất bán hàng mượn / nhập hàng) — danh sách + chi tiết](an-phieu-luong-hrm-ben-erp/plan.md) — @nguyentrancu97 2026-12-08. gop_db-only. 10 màn: searchData + exportList(Excel) loại phiếu HRM + show guard redirect về index + flash. Marker: xuất=type 20/21/22|emplement_contract_type HRM (scope có sẵn); mượn=contractable_type HRM; nhập=product_import_requests.emplement_contract_id (trace WI→WIR→PIR). ✓CODE XONG + lint 17 file + kiểm SQL/count gop DB. ✓push gop_db `01bde8feb0..7e3bb75211`. Chờ user deploy prod `~/build_tpe.sh`.
+
+- [Mở lại luồng lập phụ lục hợp đồng trên ERP](mo-lai-luong-phu-luc-erp/plan.md) — @nguyentrancu97 2026-12-08. gop_db-only. Mở cả luồng, gồm phụ lục bảo hành; báo giá / lập HĐ mới vẫn chặn. ✓push gop_db `01bde8feb0`. Chờ user deploy prod.
+
+- [YCXH "Đã đề nghị" chưa lập được YC lắp đặt (PYCXH-49685)](ycxh-yc-lap-dat-can-xuat-kho/plan.md) — @nguyentrancu97 2026-12-08. Chẩn đoán xong, KHÔNG phải bug: chỉ lập được cho hàng đã xuất kho. Không sửa code; chờ thủ kho xuất PDNXK-44027.
+
 - ⏸ [Hạch toán NV kiêm nhiệm khác công ty (phòng ban kiêm nhiệm theo cty hạch toán)](hach-toan-nhan-vien-kiem-nhiem/plan.md) — @nguyentrancu97 2026-12-07. PENDING chờ anh Cường xong HRM issue #166 (công ty cho kiêm nhiệm). Đã khảo sát, chưa code; khi mở lại hỏi user 4 điểm trong plan. Tham khảo ô "Phòng ban NV" đã làm ở PKT 12463.
 
 - [Cảnh báo phiếu xuất nhập dở dang khi lập phiếu kiểm kê](canh-bao-phieu-do-dang-kiem-ke/plan.md) — @nguyentrancu97 2026-12-07. CHẶN chuyển Đang kiểm khi còn phiếu dở dang, cả ERP + HRM. ✓push ERP develop_02 `1c2cc1d778` + gop_db `668fb60284`; hrm-api develop `20861870e` + gop_db `f56438e8f`; hrm-client develop `b0a43a29b` + gop_db `a80a79abc`. Chờ deploy; chưa bấm Lưu và gửi thật ở 3 form HRM, chưa phpunit.

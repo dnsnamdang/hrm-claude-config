@@ -7,9 +7,10 @@
       (data FE dùng) → `remainingViewDeps: 0`, mã Sửa HĐ `depends_on: []`, 2 mã `.manage` còn giữ
 
 ## STATUS: XONG (local erp_hrm_check). ✓ PUSH 07/12:
-   - nhánh `feature/go-depends-on-view-phan-quyen` (từ origin/develop, commit 45a605249)
-   - ✓ push thẳng `gop_db` (cherry-pick, commit a53c21853e) — gop_db còn 0 depends_on→view
-   Cả 2 chỉ 5 file Catalog. CHƯA mở PR vào develop. Prod: deploy qua ~/build_tpe.sh (tự catalog-sync).
+   - ✓ `develop` commit 45a605249 (fast-forward, không merge commit)
+   - ✓ nhánh `feature/go-depends-on-view-phan-quyen` (cùng commit)
+   - ✓ `gop_db` commit a53c21853e (cherry-pick) — gop_db còn 0 depends_on→view
+   Tất cả chỉ 5 file Catalog. Prod: CHƯA deploy — qua ~/build_tpe.sh (tự catalog-sync).
 
 ## Ghi chú
 - Chỉ đổi giá trị `depends_on`, KHÔNG đổi `code`/`name`/`scopes`/`legacy`.
