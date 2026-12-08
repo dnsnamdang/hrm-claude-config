@@ -19,6 +19,10 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
+## Mẫu in báo giá không hiện Đại diện kinh doanh — ĐÃ DEPLOY PROD tpe 70c1e4051 (2026-12-08, @cuong61n) → [plan](mau-in-bao-gia-thieu-nvkd/plan.md)
+
+In từ nút In ở danh sách / tổng hợp / tab dự án lấy NVKD từ dự án trong store, báo giá không gắn dự án (186/250 từ 27/10) ra rỗng; đề xuất dùng `sales_rep_name` của BE trong `QuotationPrintPreview.vue`.
+
 ## Họp trực tuyến (LiveKit, gắn phiếu Meeting) — GĐ1–GĐ4 CODE XONG, ĐÃ PUSH 3 nhánh riêng 05/12 (chưa merge gop_db/develop); Android build + PiP thử máy ảo ĐẠT (2026-12-05, @dnsnamdang) → [plan](../meeting-online/plan.md)
 - **07/12/2026 Bảng trắng đợt 2 (đủ công cụ + phân trang): CODE XONG BE + web, CHƯA commit** — nhánh `gop_db-bang-trang-dot-2` (worktree `wt-hop-truc-tuyen`), 1 migration mới chỉ chạy DB local. PHPUnit 464/464, e2e bảng trắng 22 + 9 + 10 đạt. Tiếp: user thử local ⇒ chạy lại e2e phòng họp còn lại ⇒ hỏi commit / push / deploy. Checkpoint: [bang-trang/plan.md](../meeting-online/bang-trang/plan.md) "07/12/2026 14:30 (wrap up)". Khoá mic + khung hình không nhảy: ĐÃ LÊN PROD TPE 07/12.
 - Nhánh `gop_db-hop-truc-tuyen` (api HEAD 2b706b8f9 · client b6e04b822) + TPE_APP `feature/hop-truc-tuyen` 77852d2. Checkpoint cuối: plan.md "05/12/2026 (khuya) — wrap up". Cấu hình LiveKit local: `.plans/meeting-online/livekit-local.yaml`.

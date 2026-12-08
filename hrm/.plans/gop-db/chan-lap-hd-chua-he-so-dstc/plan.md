@@ -190,6 +190,13 @@ Ghi chú: `FirmContractAnnexService` KHÔNG tính lại DSTC → guard ở đây
 - [x] **Step 2:** Soi dữ liệu mã `SG-TPSG-GDPT-HONDA` (products.id 28989, DB local gop_db): `product_type_id = NULL` → không leo được Loại SP → Họ → Nhóm chức năng → Tính chất → bị chặn. **Kết luận: guard chạy đúng thiết kế, lỗi do dữ liệu danh mục hàng hoá**, không phải bug code. Local: 44.288/44.288 SP chưa có loại, `product_types` rỗng.
 - Hướng xử lý (chờ user chọn): (a) bổ sung dữ liệu — gắn Loại SP cho mã hàng + Nhóm chức năng có Tính chất + khai hệ số ở company_product_natures; (b) nếu muốn nới: đổi nghiệp vụ guard (cảnh báo thay vì chặn) — cần user chốt.
 
+### Task 13 — Lập HĐ từ báo giá có hàng cha (bệ phanh) bị chặn vì hàng con (tủ điều khiển) chưa gắn tính chất (08/12, @cuong61n)
+
+- [x] **Step 1 (điều tra, 08/12):** Guard HRM `ContractService::createFromQuotation()` bước 1b lấy `$quotation->productPrices()->get(...)` → gồm cả **dòng con** (`parent_id` khác null) của hàng cha/BOM, đưa hết vào `collectDstcProductErrors()` → hàng con chưa gắn tính chất cũng chặn lập HĐ.
+- [x] **Step 2 (đối chiếu, 08/12):** Mọi chỗ dùng DSTC/giá của HĐ HRM chỉ lấy dòng cha: `recomputeTotals`, `getBaseCommissionSale` (`ContractSupportAccountingService:398`), BC DSTC `RevenueStandardContract/HrmContractSource` ("dòng con BOM không mang giá → bỏ"), `MonitorContractImplement/HrmContractSource:77,99`. ⇒ dòng con không đi vào doanh số chuẩn (nhưng nghiệp vụ vẫn yêu cầu con gắn tính chất — xem Step 3).
+- [x] **Step 3 (sửa rồi HOÀN TÁC, 08/12):** đã thêm `->whereNull('parent_id')` vào guard bước 1b, test script trên DB local (BG-2026-00005: 87 → 60 dòng lỗi). **User chốt 08/12: dòng con VẪN phải gắn tính chất hàng hoá** → đã trả code về như cũ (`git checkout` file, không commit). Guard giữ nguyên: kiểm cả dòng cha lẫn dòng con.
+- [x] **Kết luận (08/12):** không phải bug — hướng xử lý cho user: gắn tính chất hàng hoá cho mã con (tủ điều khiển) rồi lập lại HĐ.
+
 ## Self-Review
 
 - Spec coverage: goods (T2-T5,T8) + service (T6,T9) + helper 3-reason (T1,T7) + HƯỚNG-2 annex (T3 addition, T5/T6 regular) ✔.

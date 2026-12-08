@@ -64,3 +64,11 @@ Dữ liệu test đã trả về nguyên trạng (#274 scope_id=2, #234 xoá nh�
 - [x] FE `ProjectInfoSection.fillScopeFromParent()`: cha chỉ có 1 nhóm ngành → tự điền cho con; cha nhiều nhóm → để user chọn
 - [x] Kiểm thử trình duyệt tại `127.0.0.1:3005` — 6 ca (cha 1 nhóm tự điền / cha 3 nhóm để chọn / lưu nháp con / con thứ 2 trùng nhóm / màn Sửa giữ giá trị / dự án độc lập vẫn bị chặn). Dữ liệu test #359 #360 đã xoá
 - Ghi chú: luật "con nằm trong nhóm ngành của cha" là quyết định nội bộ 16/09, KHÔNG có trong Redmine #11142; #11142 chỉ quy định cha chọn nhiều / con chọn 1 + chống trùng theo khách hàng
+
+## Phase 6 — Điều tra: UD.0065 không ra Nhóm ngành khi tạo dự án TKT (#11142) — @cuong61n — 08/12/2026
+- [x] 08/12 Điều tra phản hồi chị Phát/Nhàn: tạo dự án TKT cho KH 15TPHCHA-2 (CTCP SX, ĐT & PT Tương Lai), chọn ứng dụng UD.0065 "Dây chuyền sơn khung - vỏ xe hoàn thiện" → ô Nhóm ngành trống + cảnh báo "Chưa khai báo nhóm ngành hoặc nhóm ngành đang thuộc dự án khác", dù danh mục ứng dụng có nhóm ngành "Lắp ráp, Sơn - phủ (Coating)"
+  - Nghiệp vụ: KHÔNG phải lỗi — đúng luật chống trùng nhóm ngành #11142 (1 nhóm ngành chỉ thuộc 1 dự án CÒN MỞ của cùng khách hàng; nhả ra từ trạng thái Thương thảo dự án/hợp đồng trở đi). Cả 2 nhóm ngành của UD.0065 đang bị 2 dự án mở khác của chính KH này giữ:
+    - NN.0009 Lắp ráp ← #662 HN-DATD.UD.0073.2026.DA011 "Dự án VinFast Mexico GA 20JPH" (Chờ tiếp nhận làm giải pháp, người tạo Nguyễn Thị Thanh Nhàn, 07/12)
+    - NN.0011 Sơn - phủ (Coating) ← #286 TBVLCN.UD.0037.2026.DA005 "STATEMENT OF REQUIREMENT FOR Increase Capacity" (Thu thập thông tin dự án, người tạo Nguyễn Bá Lộc, 08/09)
+  - Kỹ thuật: lần `ScopeService::getAll()` (lọc application_scopes + `occupiedScopeIds()` theo SCOPE_OCCUPYING_STATUSES 1–7); đối chiếu DB PROD `hrm_erp_gop` (applications id 65, application_scopes 9/11 đều status=1, prospective_projects của customer 853). Không sửa code
+  - Trạng thái: đã trả lời user, chờ nghiệp vụ quyết (đóng/chuyển trạng thái dự án cũ, gộp vào dự án cha, hay nới luật)

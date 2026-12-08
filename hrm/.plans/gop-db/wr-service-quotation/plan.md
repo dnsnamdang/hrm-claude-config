@@ -2079,3 +2079,72 @@ mới tràn xuống hẳn dòng dưới, và các gạch đầu dòng cách nhau
 
 ## Ngày 07/12/2026 (@junfoke)
 - [x] 07/12/2026 — Xử lý lỗi prod: KD báo "phiếu cung cấp thông tin làm báo giá vẫn trả về menu ERP", màn HRM trống. Kiểm: lọc của HRM giống hệt ERP (menu Bán hàng chỉ hiện phiếu Chờ làm báo giá mà chính người đăng nhập lập phiếu yêu cầu gốc) — tài khoản trong ảnh (Đào Thị Thúy) không lập phiếu nào nên trống là đúng; muốn xem hết thì vào lối CSKH `?permission=all`. Gốc lỗi: CSKH vẫn duyệt phiếu trên ERP (SQL prod: 5/5 thông báo ngày 05/12 đều từ ERP; `catalog_histories` chỉ có 65 lượt `change_status` của job `customer-care:expire-quotations`) nên thông báo dẫn KD sang ERP ⇒ đổi link thông báo ERP (lúc tạo + cập nhật trong `WarrantyRepairInformationRequestsController`) sang `{hrm_url_FE}/customer-care/wr-information-requests/{id}`. ERP `4f0db01f5d` (gop_db, đã push). Chạy song song 2 bên, chưa khoá ERP. Thông báo phía HRM chưa từng chạy thật trên prod — theo dõi lần đầu CSKH gửi trên HRM.
+
+## Ngày 08/12/2026 (@cuong61n) — Lỗi prod: Báo giá dịch vụ không lưu được + khối bảo dưỡng không nhập được Serial
+- [x] 08/12/2026 — Điều tra (chưa sửa code). Người dùng (KD, chia sẻ từ Hồ Thị Xuân) báo: lập báo giá dịch vụ không lưu được, khối "II - Danh mục thiết bị cần bảo dưỡng" không điền được serial.
+  - Đã kiểm: access log nginx prod — 5 lần `POST /api/v1/customer-care/wr-quotations` từ `/create` (08:24 → 08:37) đều **422**, cùng độ dài thân trả về; laravel.log không có exception (422 không ghi log). Chưa đọc được nội dung thân 422 (nginx không lưu body).
+  - Gốc lỗi (đọc code đang chạy prod `09ed4d878` + ERP + FE gop_db): `WrServiceQuotationRequest::duplicateExtendProductIndexes()` (port nguyên ERP) coi 2 dòng bảo dưỡng **cùng thiết bị + cùng nguồn + cùng serial + cùng serial_id** là trùng → gắn rule `extend_products.N.serial = boolean` → 422 "Bị trùng serial thiết bị". ERP có ô Serial ở từng dòng (`service_quotations/form.blade.php:709-741`: chưa có serial → ô gõ; có serial → select; thiếu → "Nhập serial tạm") nên người dùng phân biệt được từng máy. HRM **bỏ mất ô này**: `WrMaintenanceTable.vue:47` chỉ in chữ `Serial: {{ device.serial }}`, `onMaintenanceEquipmentChosen` đặt `serial: ''` và không giữ danh sách `serials` ⇒ thêm cùng 1 thiết bị ≥ 2 lần (đúng nghiệp vụ, mỗi lần 1 máy) là chắc chắn 422, mà bảng cũng không hiện lỗi `extend_products.N.serial` nên người dùng không biết sai ở đâu.
+  - Hướng sửa đề xuất (user chốt sửa 08/12): bổ sung ô Serial cho khối bảo dưỡng theo đúng 3 trường hợp ERP + hiện lỗi đỏ dưới ô; giữ `serials` khi thêm thiết bị. Ảnh hưởng cả màn Phiếu cung cấp thông tin (dùng chung `WrMaintenanceTable` / `WrInformationRequestForm`).
+  - Cùng lỗi với issue HRM **ISS-202612-0094** (id 196, "Báo giá dịch vụ: Danh sách thiết bị bảo dưỡng thiếu phần chọn serial", từ tin nhắn Đào Thị Thúy 08:49 08/12, hạn 12:30 08/12).
+- [x] 08/12/2026 — **Sửa** (code trên `gop_db` local, chưa push):
+  - FE `WrMaintenanceTable.vue`: ô Serial theo khuôn `WrDeviceLinesTable` (có serial → chọn, không có → gõ, link "Nhập serial tạm"/"Chọn serial"); prop `serverErrors` hiện lỗi `extend_products.N.serial|serial_id` đỏ dưới ô, tự tắt khi sửa dòng đó; `serial_id` ép về số (select trả chuỗi → BE so `===` làm lọt trùng serial).
+  - FE `WrInformationRequestForm.onMaintenanceEquipmentChosen`: giữ `serials` của thiết bị từ popup; 2 form truyền `:server-errors="formError"`.
+  - FE `WrQuotationForm` `buildPayload`: `date_of_entering` null → gửi null (trước thành 0 → 422 "Hiệu lực báo giá phải lớn hơn 0", mở lại phiếu nháp chưa nhập hiệu lực là không lưu được — phát hiện lúc test).
+  - BE `WrServiceQuotationResource`: `extend_products[].serials` (dùng `serialOptionsFor`, gộp `extendProducts` vào `productIdsOnDocument` → vẫn 1 truy vấn).
+  - Commit local: hrm-client `54fed8ad0`, hrm-api `3b4b7ccfa` (trên `gop_db`, hơn origin 1 commit mỗi repo).
+- [x] 08/12/2026 — **Test local cổng 3002/8003** (Playwright, TK namdangit, khách 89THUXAN-33 — máy nén khí 15HP 2 máy, 2 serial):
+  - Thêm cùng thiết bị 2 lần, để trống serial, Lưu nháp → 422 "Bị trùng serial thiết bị" (tái hiện đúng lỗi prod) + nay hiện đỏ dưới ô 2 dòng ✓
+  - Chọn 2026Q0009 / 2026QC009 → Lưu nháp 201, về danh sách; DB lưu đúng serial + serial_id (phiếu test 10728) ✓
+  - Mở lại màn Sửa → 2 ô chọn đúng serial đã lưu (BE trả `serials`) ✓
+  - Chọn trùng 2026Q0009 cả 2 dòng → bắt trùng ✓ (trước sửa ép kiểu thì lọt); bấm "Nhập serial tạm" dòng 2 → lỗi dòng 2 tắt; gõ TAM-TEST-0812 → lưu 201, DB `add_serial=1`, `date_of_entering` NULL ✓
+  - Màn Sửa phiếu CCTT 10370 (thiết bị không có serial) → hiện ô gõ tay, không vỡ ✓
+- [x] 08/12 — E2E kỹ đối chiếu ERP (user yêu cầu "test thật kỹ như ERP, đừng để lỗi như này") — rà ra 4 chỗ lệch ERP + 3 bảng lỗi 422 "vô hình", đã sửa (commit local api `dd3e2daba`, client `3ab0f3817`, chưa push):
+  - Nghiệp vụ: báo giá khi **Lưu và duyệt** bắt buộc Serial ở cả 3 khối (ERP `WarrantyRepairServiceQuotaionStoreRequest`); Phiếu CCTT khi **Lưu và gửi** bắt buộc Serial khối bảo dưỡng (ERP `WarrantyRepairInformationStoreRequest`). Lưu nháp vẫn nới.
+  - Nghiệp vụ: báo giá chặn 2 dòng sửa chữa/bảo hành trùng (cùng thiết bị + lỗi + serial) — câu `Số serial "X" đang bị trùng`; khối bảo dưỡng câu `… đang bị trùng trong danh mục thiết bị cần bảo dưỡng` như ERP.
+  - Nghiệp vụ: serial GÕ MỚI không được vượt số lượng thiết bị của khách (port `SerialValidationTrait::checkValidateSerialForDocument`, ERP commit 5c97d860f2) — lỗi gắn vào ô serial của dòng; chạy cùng lượt với lỗi khác (không nhỏ giọt); thiết bị cũ `tpc` so như `tp`.
+  - Kỹ thuật: so trùng lỏng (serial_id số/chuỗi, null/'') thay `===`; bỏ mẹo rule `boolean` (serial "1"/"0" lọt). `WrServiceQuotationRequest::duplicateRowIndexes/duplicateSerialRule`, `WrQuotationRequest::withValidator`.
+  - FE: `utils/wrRowErrors.js` gom lỗi 422 theo dòng → `WrDeviceLinesTable` (sửa chữa/bảo hành, prop `server-errors` + `error-group`), `WrMaintenanceTable`, `WrMerchandiseTable` (khối C) hiện lỗi ngay dưới dòng; ô serial tô đỏ, sửa là tắt; xoá dòng hàng hoá dời lỗi.
+  - Kiểm BE (script validator, khách 42516): 12 ca — nháp/duyệt serial trống, trùng id số vs chuỗi, cùng máy khác lỗi (không trùng), trùng bảo dưỡng, serial "1", 1 serial mới (OK), 2 serial mới (vượt, cả khi 1 dòng ở khối sửa chữa), CCTT gửi/nháp/không kiểm trùng sửa chữa — đều đúng ✓
+  - Kiểm UI cổng 3002: BG 10728 Lưu và duyệt thiếu serial sửa chữa → đỏ đúng ô ✓; gõ serial tạm thứ 2 → báo vượt (2 > 1) dưới ô ✓; chọn serial + đủ thông tin → "Lưu và duyệt báo giá thành công", DB status 2 ✓; CCTT 10370 gửi thiếu serial → đỏ ô, gõ serial → gửi thành công ✓; lập BG từ CCTT 10370 → nạp serial, lưu nháp (10729) ✓; khối C SL -2 → lỗi dưới dòng hàng hoá, xoá dòng → lưu được ✓; Nhân bản 10729 → 10730 giữ serial, phiếu gốc nguyên dòng ✓; In 10728 → "Serial: 2026QC009 / TAM-TEST-0812" ✓
+  - Ghi nhận khớp ERP, không sửa: thêm lại thiết bị có số serial > số lượng dòng → "Thêm số lượng cho thiết bị"; khách không có người liên hệ thì không duyệt được; khối bảo dưỡng chỉ in gói có SL ≠ 0.
+- [x] 08/12 — User cho phép đẩy prod: push `gop_db` hrm-api `9ac995b075..dd3e2dabae`, hrm-client `3e706a014..3ab0f3817`
+- [x] 08/12 — Đã deploy prod (`~/build_tpe.sh` trên hrm-prod, exit 0): API ở `dd3e2daba`, client ở `3ab0f3817` (last_deployed_client_commit khớp); migrate không có gì, route:cache OK, pm2 hrm-client-tpe online. Kiểm: web 200, API báo giá trả 401 khi không token (route sống), log không có lỗi WrQuotation.
+- [ ] Đóng issue ISS-202612-0094 sau khi người báo lỗi thử lại trên prod
+
+## Điều tra: BGDV TPE.BGDV.2026014136 "tự có CK 10%", báo giá người khác không có (08/12) — @cuong61n
+
+- [x] 08/12 — Điều tra (chỉ đọc DB prod `hrm_erp_gop` + access log nginx HRM / apache ERP, chưa sửa code):
+  - Nguồn 10%: cấu hình công ty `companies.old_customer_discount_percent` (= 10 ở TPE, TPHP, TPV, TPSG, DTTDETEK — "CK khách hàng cũ"). ERP màn **Phiếu cung cấp thông tin** tự gán `sale_percent = company.old_customer_discount_percent` cho mọi dòng thiết bị/dịch vụ khi loại ≠ `ncck`/`new` (`warranty_repair_information_requests/ProductInformation*.blade.php`, công ty lấy theo `auth()->user()->info->company`).
+  - BG 14136: lập trên HRM lúc 13:24:19 từ `?wr_information_id=14131`; PCCTT 14131 lập trên **ERP** lúc 10:18:08 (apache `POST /admin/customer-care/warranty_repair_information_requests`) → đã mang CK 10%, BG chép nguyên `sale_percent` từ phiếu gốc.
+  - BG không CK (vd TPSG.BGDV 14137, 14091, 14089): lập thẳng trên HRM, không qua PCCTT → `sale_percent = 0`. Form BG HRM (và form BG ERP) không có ô nhập % CK, chỉ chép từ PCCTT.
+  - Thống kê 10/11–08/12: phần lớn BG có CK 10%, đều là BG lập từ PCCTT ERP → hành vi có từ trước, không phải lỗi mới phát sinh.
+  - Lệch phát hiện thêm: form PCCTT HRM (`WrInformationRequestForm.vue`) gán `sale_percent: 0` cứng, KHÔNG áp CK khách cũ như ERP (hiện chưa ai lập PCCTT trên HRM — log nginx 0 lượt POST).
+- [ ] Chờ nghiệp vụ chốt: BG lập thẳng có áp CK khách cũ không / có cho sửa % CK không; PCCTT HRM có port quy tắc CK khách cũ của ERP không
+- [x] 08/12 — Demo bằng Playwright (local :3002, DB `local_hrm_erp`, không lưu báo giá) cho user xem 2 trường hợp: (A) Lập báo giá từ PCCTT 10252 (lập trên ERP) → dòng thiết bị Tân Phát có CK 10% (công 618,800 → CK 61,880; dịch vụ 4,200,000 → CK 420,000), thiết bị NCC khác CK 0; (B) Lập thẳng cùng khách 27-7 Hồng Quang, cùng máy XLAM30A + dịch vụ 4,200,000 → CK 0 mọi dòng. Đã tạm đổi status PCCTT 10252 = 2 + mật khẩu TK tuyetlt.kd3 (người lập phiếu yêu cầu) trên local và chặn request kiểm hàng quá hạn trong trình duyệt demo; xong đã trả lại status 4 + mật khẩu cũ.
+
+## ISS-202612-0111 — Báo giá dịch vụ xử lý logic giống ERP cũ (08/12) — @cuong61n
+
+- [x] 08/12 — Rà lại trên nhánh `gop_db` (HRM api/client ff-only lên origin; ERP local ff lên `7e3bb75211` = ERP prod):
+  - **Đính chính kết luận trước**: ERP lập THẲNG báo giá dịch vụ CŨNG có CK khách cũ — màn tạo BG ERP include `WRInformation` + `ProductInformation*.blade.php`, hook `after()` gán `sale_percent = company.old_customer_discount_percent` cho dòng mới (mode create/edit, loại ≠ ncck/new); `getRepairProduct` không trả `sale_percent` nên dòng Công thiết bị nhận 10%. Câu "lập thẳng thì không có CK, giống ERP" là SAI so với ERP.
+  - Duyệt: ERP BG không có người duyệt riêng — người lập bấm Lưu và duyệt (`status` gửi lên = duyệt, ghi `approved_by` = chính mình). HRM đang giống.
+  - nguyentrancu97 đã sửa CK (api `faf6e8c5e`, client `077cf741e`), prod đã deploy 13:55 08/12: PCCTT lập mới áp CK; BG/PCCTT thêm tay dòng dịch vụ / vật tư áp CK.
+  - Kiểm local (Playwright, lập thẳng BG khách 27-7 Hồng Quang, máy XLAM30A Tân Phát): dòng dịch vụ 4,200,000 → CK 420,000 ✓; **dòng Công 357,000 → CK 0 ✗** (ERP = 35,700). Nguyên nhân: `WrQuotationForm::onRepairEquipmentChosen` đẩy thẳng dòng từ `device-rows` (`WrQuotationService::deviceRowsFromCustomerEquipment` trả `sale_percent = 0`), không áp `salePercentDefault`; dịch vụ/vật tư nạp sẵn theo lỗi thiết bị cũng chưa áp.
+- [ ] Sửa: áp CK cấu hình cho dòng thiết bị thêm tay (Công + dịch vụ/vật tư nạp theo lỗi) ở báo giá lập thẳng — chờ user đồng ý
+- [ ] Test e2e cả luồng YC → PXL → PCCTT → BG (user yêu cầu, đang làm dở)
+
+## Điều tra 08/12: Tăng Thị Yến Nhi (SG, cổng TPE) tạo BGDV báo "Bạn không có quyền (ERP)" — @cuong61n
+
+- [x] 08/12 Tìm nguyên nhân (Thu Huyền báo qua chat, không có mật khẩu TK nên kiểm bằng code + DB PROD, chỉ đọc)
+  - Nghiệp vụ: lập Báo giá dịch vụ → bấm chọn thiết bị cần sửa chữa → popup báo đỏ "Bạn không có quyền (ERP)", danh sách thiết bị trống.
+  - Kỹ thuật: popup `CustomerEquipmentPickerModal` gọi `GET assign/customers/{id}/equipment` — route gắn `erpPermission:master_data.khach_hang.view` (Xem khách hàng). Route BGDV (`customer-care/wr-quotations`) không gate quyền tạo, nhưng popup mượn API của màn Quản lý KH nên dính quyền Xem KH.
+  - Kiểm PROD (tinker `ErpPermissionHelper::userCan` với employees.id 1316, công ty 4 SG): `master_data.khach_hang.view = false`. Bạn chỉ có 1 vai trò `TPSG_Tiếp nhận yc SC - Lắp đặt - Duyệt kết quả` (id 100416) — vai trò này không có mã Xem khách hàng.
+  - Đối chiếu ERP prod: route lấy thiết bị khách cho báo giá (`customerManager.getListProductOfCustomer`) KHÔNG gắn quyền → HRM chặt hơn ERP. Popup này còn dùng ở Phiếu cung cấp thông tin làm báo giá.
+- [x] 08/12 Hướng xử lý: user chốt bỏ đòi quyền Xem khách hàng khi lấy thiết bị của khách trên phiếu CSKH (đang làm phiếu cho chính khách đó).
+  - 08/12 bổ sung: quyền Xem KH gắn từ 16/06 cho tab "Danh sách trang thiết bị" màn Quản lý KH (`EquipmentTab.vue`, bắt chước ERP `/{id}/manager`). Từ 27/08 (`35a817312`) popup chọn thiết bị của CSKH dùng lại endpoint này nên mang theo quyền đó. Ngoài BGDV + PCCTT, form Yêu cầu sửa chữa bảo hành (`WarrantyRepairRequestForm.vue:1015`) cũng gọi endpoint này nên cũng dính.
+- [x] 08/12 Sửa: endpoint riêng lấy thiết bị của khách cho form CSKH, không gate Xem KH (giống ERP `getListProductOfCustomer`)
+  - Nghiệp vụ: Báo giá dịch vụ, Phiếu cung cấp thông tin làm báo giá, Yêu cầu sửa chữa bảo hành → chọn/xem thiết bị của khách không cần quyền Xem khách hàng. Tab thiết bị ở màn Quản lý KH vẫn giữ quyền như cũ. Thêm thiết bị cũ / tăng số lượng vẫn gate Xem KH (giống ERP), không đổi.
+  - BE (gop_db-api): `GET customer-care/wr-quotations/customer-equipment/{customerId}` → `WrQuotationController::customerEquipment` gọi lại `CustomerManagerService::equipmentList`.
+  - FE (gop_db-client): `CustomerEquipmentPickerModal.vue` + `WarrantyRepairRequestForm.vue::loadEquipment` đổi sang endpoint mới.
+  - Kiểm local (gọi route thật bằng JWT): user 24 (không có Xem KH) endpoint cũ 403 / endpoint mới 200; khách 410 dữ liệu endpoint mới (user 24) trùng md5 với endpoint cũ (user 13 có quyền); lọc `product_name` vẫn chạy. Chưa test UI Playwright.
+  - Trạng thái: đã push gop_db 08/12 (api `d02606264`, client `e495621e9`).
+- [ ] Deploy PROD TPE — 08/12 chạy `~/build_tpe.sh` rồi user bảo DỪNG giữa bước build FE: BE đã pull + route:cache (endpoint mới đã chạy), FE đã pull code nhưng chưa build xong → site vẫn chạy bản build cũ `34a423629`, popup vẫn gọi endpoint cũ. Đã kill script + yarn build trên server (build ra thư mục tạm nên site không ảnh hưởng). Chờ user cho chạy lại build.
