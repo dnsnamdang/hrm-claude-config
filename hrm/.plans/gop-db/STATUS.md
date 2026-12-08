@@ -26,7 +26,7 @@ In từ nút In ở danh sách / tổng hợp / tab dự án lấy NVKD từ d�
 ## warehouse / PXH HĐ HRM: hiện khối "Vận chuyển" theo LOẠI phiếu (giống ERP) → @nguyentrancu97 → [pxh-van-chuyen-theo-loai-giong-erp](pxh-van-chuyen-theo-loai-giong-erp/) (design · plan)
 - **08/12/2026: DESIGN + PLAN DUYỆT, ĐANG CODE: Task 1–2 BE xong (unit 4/4 mỗi task), Task 3 FE đang làm; CHƯA commit/push (worktree `*-pxhvc`, nhánh `pxh-van-chuyen-theo-loai`).** User chốt **sửa CẢ 2 màn, đồng bộ** (lập có → chi tiết có) + gate theo **LOẠI phiếu** (bỏ `transition_type===2`). Đính chính: màn Chi tiết `_id/index.vue:90-150` ĐÃ dựng khối Vận chuyển đủ (chỉ gate sai qua `ProductExportResource:273`); màn Lập `create.vue:251` là STUB + endpoint form `ProductExportController::enrich*` KHÔNG trả `delivery`. Plan: T1 gate Resource, T2 thêm `delivery` vào 3 builder form (lúc lập: km từ warehouse_exports, payer_* = SUM chuyến), T3 FE create.vue gate+dựng khối copy từ _id/index.vue. Schema đã kiểm (cột km ở product_exports đủ; warehouse_exports thiếu payer_*). Làm trên `gop_db` (nhánh riêng). Không đụng Bốc xếp.
 
-## Yêu cầu lắp đặt, bàn giao cho HĐ bán HRM + ĐHNT — thiết kế ĐÃ DUYỆT, plan chờ duyệt, CHƯA code (2026-12-08, @dnsnamdang)
+## Yêu cầu lắp đặt, bàn giao cho HĐ bán HRM + ĐHNT — ĐANG CODE: Task 0–6 trên 9 xong, Task 7 đang làm, CHƯA commit (worktree `wt-yeu-cau-lap-dat-hd-hrm`) (2026-12-08, @dnsnamdang)
 - [design](yeu-cau-lap-dat-hop-dong-hrm/design.md) · [plan](yeu-cau-lap-dat-hop-dong-hrm/plan.md) · spec `docs/superpowers/specs/gop-db/2026-12-08-yeu-cau-lap-dat-hop-dong-hrm-design.md`. Làm tiếp trên màn của khoipv (16/11), không làm lại màn.
 
 ## Thu / chi cho hợp đồng bán HRM (bổ sung ĐHNT + "Đã thu") — CODE XONG 08/12, CHƯA commit, đã sửa cả 3 điểm bổ sung, chờ user cho commit (2026-12-08, @dnsnamdang)
@@ -3901,6 +3901,7 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
   Bước tiếp: user đối chiếu 2 cổng trên dev + test quyền `Xem phiếu hàng giữ theo phòng ban`.
   Chi tiết + gotcha: plan.md
 
+- finance-prepick-cancel (hủy theo công ty của lô + người duyệt) → @dnsnamdang → .plans/gop-db/finance-prepick-cancel-request/plan.md — 08/12/2026 ĐÃ DEPLOY PROD TPE (api `d4d972e84` · ERP `f2b97fd622`), đã gỡ quyền khỏi TPE_Nhân viên kinh doanh; còn bấm thử giao diện
 - finance-prepick-cancel → @junfoke → .plans/gop-db/finance-prepick-cancel-request/plan.md
   Chuyển Hoàn thành: 2026-10-02 (dọn mục Đang làm) — code đã vào nhánh chung; mục [ ] lẻ còn lại xem plan.md.
   Trạng thái: **XONG PHASE 0-13** (2026-09-04) — Phase 10 vá QA redmine 11094/11149/11150/11151/11152/11154,

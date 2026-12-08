@@ -421,3 +421,11 @@ Dòng hàng hóa dùng khóa `product_id` (không cần `unit_id` vì luôn ĐV 
 - Còn 1 màn cùng họ chưa tính: **Phiếu hủy hàng giữ kế toán** (`accounting_prepick_cancels`) —
   ngoài phạm vi đợt này
 - Skill: `list-page`, `entity-history`
+
+## Cập nhật 08/12/2026 — luật công ty và người duyệt (thay phần cũ nếu khác)
+- Lập yêu cầu giữ ở công ty nào thì giữ theo công ty đó; hàng giữ ở công ty nào thì công ty đó huỷ (`prepick_details.company_id`).
+- Lập yêu cầu huỷ, kiểm tồn, kế toán huỷ thẳng: theo công ty đang thao tác (`CurrentCompany::id()`). Duyệt và trừ lô: theo công ty của phiếu.
+- Người duyệt = quyền "Quản lý giữ hàng" + đang thao tác ở đúng công ty của phiếu; không đòi quản lý phòng. Quyền này cũng chỉ mở chi tiết phiếu cùng công ty.
+- Được duyệt vượt số yêu cầu nếu còn hàng giữ (Redmine #11202).
+- Số có thể huỷ trừ hàng chờ điều chuyển chi nhánh (loại 7), như ERP.
+- Lô ở công ty mà người giữ không kiêm nhiệm: kế toán công ty có lô huỷ thẳng.

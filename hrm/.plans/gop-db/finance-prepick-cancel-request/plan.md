@@ -842,3 +842,32 @@ Vừa hoàn thành: 3 tài liệu + 3 generator cho màn Phiếu hủy hàng gi�
 Đang làm dở: không.
 Bước tiếp theo: user/BA đọc duyệt 3 file; có sửa thì sửa trong generator rồi chạy lại, đừng sửa tay file .docx/.xlsx.
 Blocked: không.
+
+## Hủy hàng giữ theo công ty của lô + người duyệt (@dnsnamdang, 08/12/2026)
+
+**User chốt:** lập yêu cầu giữ ở công ty nào thì giữ theo công ty đó; hàng giữ ở công ty nào thì công ty đó hủy, theo `prepick_details.company_id`. Người duyệt = quyền "Quản lý giữ hàng" + đang thao tác ở công ty của phiếu (bỏ điều kiện quản lý phòng của commit 9050167f4). NV có lô ở công ty mình không kiêm nhiệm (12 người / 38 lô): kế toán công ty có lô hủy thẳng. Duyệt vượt số yêu cầu vẫn được (#11202).
+
+- [x] Lập yêu cầu: popup, khách hàng, kiểm tồn, `company_id` phiếu theo công ty đang thao tác; sửa phiếu phải đứng ở công ty của phiếu
+- [x] Duyệt: tra và trừ lô theo công ty của phiếu; danh sách chờ theo công ty đang thao tác
+- [x] Kế toán hủy thẳng: lô theo công ty đang thao tác (trước theo công ty gốc của NV chủ lô)
+- [x] `pendingExportQty`: trừ hàng chờ điều chuyển chi nhánh (loại 7), port ERP `4ba07a032e`; áp cả bước duyệt Điều chuyển hàng giữ
+- [x] Trung tâm phê duyệt: definition v3, gán người theo công ty của phiếu
+- [x] `canView()` yêu cầu + phiếu hủy: "Quản lý giữ hàng" chỉ mở được phiếu của công ty đang thao tác (xem, lịch sử, in); người lập và quyền xem cấp tổng công ty không đổi. Danh sách đã lọc đúng công ty từ trước
+- [x] Test: `PrepickCancelCompanyTest` 8 ca, `PrepickCancelRequestDefinitionTest` 4 ca; đối chiếu ERP 2.835 cặp trên db_gop_6_11 lệch 0
+- [ ] Thử trên giao diện
+- [x] Commit, push, deploy prod (`d4d972e84`)
+- [x] TRƯỚC khi lên prod: gỡ quyền "Quản lý giữ hàng" khỏi vai trò TPE_Nhân viên kinh doanh (user chốt 08/12; prod đo 08/12: 133 tài khoản hoạt động). Làm ở màn Quản trị › Vai trò để có lịch sử. Không mở lại quyền cho màn Danh sách hàng giữ: user báo màn không còn dùng. Báo Cường
+- [ ] Ngoài phạm vi, chưa kiểm: Gia hạn / Điều chuyển hàng giữ vẫn ghi công ty gốc lên phiếu; `AccountingStockService` chưa có bản vá loại 7
+
+### Checkpoint — 08/12/2026
+Vừa hoàn thành: code + test, worktree `wt-huy-giu-theo-cong-ty/hrm-api`, nhánh `gop_db-huy-giu-theo-cong-ty` (từ cdad1d54a), CHƯA commit. Không migration, không sửa hrm-client.
+Đang làm dở: không.
+Bước tiếp theo: thử trên giao diện, user cho phép thì commit + push.
+Blocked:
+
+### Checkpoint — 08/12/2026 19:45
+Vừa hoàn thành: ĐÃ DEPLOY PROD TPE 08/12 19:42 (hrm-api `d4d972e84`, ERP `f2b97fd622`), không migration. Phiếu IT: `HRM/docs/deploy-prod/2026-12-08-huy-hang-giu-theo-cong-ty.md`
+Đang làm dở: không
+Đã gỡ quyền "Quản lý giữ hàng" khỏi TPE_Nhân viên kinh doanh trên prod lúc 19:40 (có lịch sử phân quyền)
+Bước tiếp theo: bấm thử giao diện; chờ user quyết các vai trò khác (EG kinh doanh, Marketing, Trưởng phòng)
+Blocked:
