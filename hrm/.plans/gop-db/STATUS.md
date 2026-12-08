@@ -31,6 +31,7 @@ In từ nút In ở danh sách / tổng hợp / tab dự án lấy NVKD từ d�
 - Nhánh `gop_db-hop-truc-tuyen` (api HEAD 2b706b8f9 · client b6e04b822) + TPE_APP `feature/hop-truc-tuyen` 77852d2. Checkpoint cuối: plan.md "05/12/2026 (khuya) — wrap up". Cấu hình LiveKit local: `.plans/meeting-online/livekit-local.yaml`.
 
 ## Đăng ký phòng họp — Hủy + Gia hạn + #155 đặt dài ngày + Meeting đợt 2 — ĐÃ PUSH gop_db + develop (2026-12-07, @khoipv)
+- 08/12/2026 Đợt 7 — bỏ trần 72 giờ phiếu qua đêm: ĐÃ PUSH gop_db (api 9ac995b07 · client 3e706a014) + develop (api 1589c3971 · client c122ac88d). Chưa build prod.
 - Plan: `.plans/gop-db/meeting-huy-gia-han-phong/` · Spec: `docs/superpowers/specs/gop-db/2026-12-07-meeting-huy-gia-han-phong-design.md`. gop_db: api 978e1dba3+88c2460c8 · client e4ae6c9e0+8bdfbab20; develop (cherry-pick): api e84b12a9a+7210ef903 · client 66201c176+b372b17d6. Chưa build prod.
 - Plan: `.plans/gop-db/meeting-huy-gia-han-phong/` · Spec: `docs/superpowers/specs/gop-db/2026-12-07-meeting-huy-gia-han-phong-design.md`. Code xong BE + FE (chưa commit), smoke BE đạt; chờ user kiểm trình duyệt.
 
@@ -723,6 +724,11 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
 
 - hạ tầng / **Chuyển cổng Toyota Sông Lam từ `tpe` sang `gop_db`** → @cuong61n → .plans/gop-db/toyota-len-gop-db/
   Trạng thái: KHẢO SÁT XONG 07/12 (chỉ đọc server + DB). Bước tiếp: diễn tập dựng DB trên local rồi mới chạy PROD.
+- popup-chung / **#12503 Đồng bộ popup Không duyệt / Hủy duyệt theo khuôn Chuyến xe khác (toàn bộ màn port ERP)** → @khoipv → .plans/gop-db/12503-popup-khong-duyet/plan.md
+  Trạng thái: ĐÃ PUSH develop 08/12 (client `ae6227a03`, api `d75780ba8`) — helper mới `$rejectReason` + ~60 file client, Phiếu chi gộp 1 ô. Chờ user kiểm trình duyệt (restart nuxt vì thêm plugin) + quyết 4 mục "Còn mở" trong plan.
+- human / **#12490 Danh mục ngân hàng — popup Tạo/Sửa (lỗi hiện đủ, nút × ô nhập, nút tải logo trong khung, phân trang Tra cứu)** → @khoipv → .plans/gop-db/12490-danh-muc-ngan-hang/
+  Trạng thái: ĐÃ PUSH develop 08/12 (client `aca58fc9b`), thêm prop `clearable` vào V2BaseInput (user duyệt). Chờ user kiểm trình duyệt.
+
 - purchase / **Danh mục cảng đến - Cảng đi + Điều kiện giao hàng + Địa chỉ lấy hàng + Danh sách loại hình XNK (port ERP `Port`, `ShippingCondition`, `PickUpAddress`, `ImportExportType`)** → @dangquang.tom → .plans/gop-db/danh-muc-cang-dkgh/
   Trạng thái: 3 màn đầu LÊN DEV 02/12 (api develop `7c05473c9`, client develop `dd34e0fdc`). Loại hình XNK LÊN DEV 03/12 (api develop `b96181409`, client develop `81ba23cd0`; gỡ xung đột với 4 danh mục của khoipv `c4e9dca6d`, giữ cả hai; 36 test xanh trên cây đã merge). Deploy dev: `php artisan migrate` (1 migration `pick_up_addresses`) + `permission:catalog-sync` + cấp 4 mã ở /admin/roles. Chưa lên gop_db. Không có task Redmine. Treo: CSS chung ép nền trắng select2 khoá (user để sau); ERP địa chỉ lấy hàng xoá-ghi-lại + chưa lọc Khóa (khao-sat.md mục 4).
   Khảo sát + quyết định: khao-sat.md cùng thư mục

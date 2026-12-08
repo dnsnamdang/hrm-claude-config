@@ -3483,3 +3483,53 @@ Blocked: không.
 ⚠️ **Ghi nhận thao tác trên dữ liệu**: KHÔNG ghi gì vào DB dev lần này — cổng dev đã có sẵn phiếu
 Đang tạo và Chờ chi tiền nên không phải tạo phiếu mẫu. Đã mở popup Duyệt / popup Hủy / hộp Xác nhận
 xóa để chụp rồi **Đóng / Hủy**, KHÔNG bấm nút thực thi nào.
+
+## Bug #12484 — 3 góp ý màn Tạo / Chi tiết phiếu chi (2026-12-08, @khoipv)
+Nguồn: http://quanly.dnsmedia.vn/issues/12484 (3 ảnh đính kèm).
+- [x] Popup "Chọn phiếu đề nghị chi": cột Mã phiếu đề nghị thành link `v2-cell-link` mở
+      `/finance/bill-payment-requests/{id}` ở tab mới, `@click.native.stop` để bấm link không chọn dòng
+      (khuôn `BillAdjustDeptRequestPickerModal`) — `components/PaymentRequestSearchModal.vue`
+- [x] Form phiếu chi: Nhà cung cấp / Phí (cả khối đối tượng + tài khoản trong nước) đưa vào CHUNG
+      `form-row` với các ô trên, đứng trước Lý do chi -> lấp chỗ trống cạnh Phòng ban; Lý do chi
+      (col-md-6) xuống dòng cuối. Bỏ computed `showBankBlock` (chỉ dùng cho `<div>` bọc cũ) —
+      `components/BillPaymentForm.vue`
+- [x] Popup Hủy phiếu chi: bỏ ô "Ghi chú", chỉ còn "Lý do hủy" bắt buộc; FE thôi gửi `note` (BE vẫn
+      `nullable`, không sửa BE). Phiếu hủy cũ có ghi chú vẫn hiện ở khối vàng đầu màn — `_id/index.vue`
+- [x] Verify: vue-template-compiler + babel parse 3 file 0 lỗi. CHƯA mở trình duyệt.
+
+### Checkpoint — 2026-12-08 (#12484)
+Vừa hoàn thành: 3 góp ý #12484 (link mã đề nghị, đổi chỗ NCC/Phí với Lý do chi, bỏ ô Ghi chú popup Hủy).
+Đang làm dở: không có.
+Bước tiếp theo: user mở trình duyệt kiểm màn Tạo phiếu chi (phiếu CK có NCC + phiếu tiền mặt) và popup Hủy.
+Blocked:
+
+### #12484 — phản hồi tester 2026-12-08 13:52 ("đổi người lập, ngày lập thành người tạo, ngày tạo")
+- [x] Popup "Chọn phiếu đề nghị chi" (màn Phiếu chi): tiêu đề cột "Người lập"/"Ngày lập" -> "Người tạo"/
+      "Ngày tạo"; ô lọc "Người lập" -> "Người tạo" (placeholder "Chọn người tạo") —
+      `pages/finance/bill-payments/components/PaymentRequestSearchModal.vue`. Không đụng bản cùng tên của
+      Ủy nhiệm chi (`bill-payment-authorizations/...`) vì task chỉ nói màn Phiếu chi.
+- [x] Phát hiện 3 góp ý gốc chưa có trên code: bị cất trong `stash@{0}` của hrm-client (cất trên
+      gop_db khi chuyển sang develop làm #12461) -> tester thấy dev chưa đổi. Đã `git stash apply`
+      (KHÔNG pop, stash còn nguyên) lên `develop`: tự gộp, không xung đột với #12465; áp lại phần
+      đổi Người tạo/Ngày tạo. Compile 3 file (Modal, BillPaymentForm, _id/index) 0 lỗi. CHƯA mở trình
+      duyệt, CHƯA commit.
+- [x] Cấp quyền LOCAL (DB gop_db) cho DNS Admin (employees.id 13) để test: thêm 4 dòng
+      `role_has_permissions` vào vai trò "Quản trị (local)" (100216, company 1): 5627
+      `finance.ke_toan_thanh_toan.manage`, 5644 `finance.phieu_chi.view` (scope 4), 5642
+      `finance.phieu_chi_thu_quy.approve`, 5643 `finance.phieu_chi_ke_toan_truong.approve`; cache:clear.
+      Tinker: isAccountant() = true. Gỡ: DELETE theo role_id=100216 + 4 permission_id trên.
+- [x] (user yêu cầu thêm 2026-12-08) Popup "Chọn phiếu đề nghị chi": sort cột Mã phiếu đề nghị + Ngày tạo.
+      BE: `searchPaymentRequests` nhận thêm `sort_by` (whitelist `code`|`createdAt`) + `sort_desc`;
+      `BillPaymentService::searchAvailableRequests()` orderBy theo whitelist rồi `id desc` làm khoá phụ
+      (không sort -> giữ `id desc` như cũ). FE: tiêu đề 2 cột bấm được, icon ri-arrow như
+      V2BaseDataTable (lần đầu tăng dần, bấm lại giảm dần), sort về trang 1; mở lại / Làm mới bỏ sort.
+      Không đụng popup cùng tên của Ủy nhiệm chi.
+- [x] (user yêu cầu 2026-12-08) Đồng bộ popup "Chọn phiếu đề nghị chi" của Ủy nhiệm chi
+      (`bill-payment-authorizations/components/PaymentRequestSearchModal.vue`): link mã phiếu tab mới,
+      Người tạo / Ngày tạo (cột + ô lọc + placeholder), sort Mã + Ngày tạo. BE
+      `BillPaymentAuthorizationController::searchPaymentRequests` + `BillPaymentAuthorizationService::
+      searchAvailableRequests()` nhận `sort_by`/`sort_desc` như Phiếu chi. GIỮ NGUYÊN khác biệt lọc dữ
+      liệu (chỉ chuyển khoản, không loại đề nghị đã có UNC — RULING U-UNC-2). Ngược lại: popup Phiếu chi
+      đổi dòng rỗng/đang tải từ `text-muted` (ra ĐỎ) sang `v2-empty-row` xám như bên UNC.
+      Tinker: UNC 79 phiếu, sort mã/ngày tăng-giảm đúng, khoá lạ giữ mặc định. Compile 2 file 0 lỗi.
+      Cấp thêm local: 5647 `finance.phieu_uy_nhiem_chi.view` (scope 4) cho vai trò 100216.

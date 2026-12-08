@@ -133,3 +133,14 @@ Vừa hoàn thành: bộ tài liệu SRS + HDSD + Testcase + Đối chiếu chec
 Đang làm dở: —
 Bước tiếp theo: user xem lại tài liệu; quyết các điểm nghi lỗi code (Phiếu nhập kho so sai loại kế hoạch khi chặn vị trí đang kiểm kho; dấu * ở Nhà / Dãy / Khoang nhưng không bắt buộc; bảng Chi tiết không tự xóa khi đổi phạm vi sau Lấy vị trí).
 Blocked:
+
+## Fix #12487 (08/12/2026) @khoipv — mã kho + mã phòng ban người tạo/cập nhật (3 màn)
+Áp cho: Kế hoạch kiểm kê theo vị trí, Kế hoạch kiểm kê theo hàng hóa, Kế hoạch tổng kiểm kê hàng hóa.
+- [x] BE `PositionInventoryService` / `SelfInventoryRequestService` / `SelfInventoryRequestAllService`: `warehouse_names` (danh sách + chi tiết) = "Mã kho - Tên kho"; `creator_name` / `updater_name` = "Tên - Mã phòng ban" (join `departments` cho người cập nhật) → ăn luôn Xuất Excel + In danh sách + ô Kho/Người tạo màn chi tiết
+- [x] Verify php -l + tinker gọi listRows/detail 3 màn
+
+### Checkpoint — 2026-12-08 (#12487)
+Vừa hoàn thành: BE 3 service; php -l OK; script Laravel (Super admin id 13): danh sách/chi tiết/xuất Excel ra "CSKH - Chăm sóc khách hàng", "DNS Admin - CTV_NV" ở vị trí + hàng hoá; tổng kiểm kê local 0 phiếu trong phạm vi → chỉ kiểm được query không lỗi.
+Đang làm dở: —
+Bước tiếp theo: user mở 3 màn trên trình duyệt kiểm cột Kho / Người tạo / Người cập nhật, Xuất Excel, In danh sách; FE không đổi. Bản in TỪNG phiếu (ô KHO) giữ nguyên tên kho.
+Blocked:

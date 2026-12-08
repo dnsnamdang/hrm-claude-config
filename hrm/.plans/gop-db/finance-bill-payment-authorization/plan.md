@@ -1424,3 +1424,9 @@ Blocked: không.
       gì + 4 bước test lại + cảnh báo U-UNC-7 cho QA (đừng chấm Failed ca có tiền ở cột "Chi phí
       khác" khi đối chiếu sổ). CHỈ đăng ghi chú — không đổi Trạng thái (vẫn "Mới"), không đổi người
       được phân công.
+
+### 2026-12-08 — Redmine #12486: "Ngoài ds người đề nghị thêm mã phòng ban nữa"
+- [x] Màn danh sách UNC: cột "Người đề nghị" chỉ có tên, lệch cột Người tạo/Người cập nhật ("Tên - Mã phòng", #11566)
+  → `BillPaymentAuthorizationListResource::created_by_request_name` dùng `employeeAuditLabel()` (khuôn `BillIncomeListResource`);
+  `BillPaymentAuthorizationService::searchByFilter` eager-load thêm `billPaymentRequest.employee_create.info.department` (tránh N+1)
+- Kiểm: `php -l` + gọi API danh sách. CHƯA commit

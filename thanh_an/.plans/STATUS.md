@@ -5,6 +5,9 @@
 
 ## Đang làm
 
+- **Check: Import hàng hóa — có 1 dòng lỗi thì cả file dừng?** — @khoipv — Bắt đầu 08/12/2026 — Đúng: `ProductImport` kiểm tra hết file, 1 dòng lỗi → không lưu dòng nào; FE vẫn báo "Import thành công!" (0 bản ghi). User chốt: dòng lỗi bỏ qua, dòng đúng vẫn import + popup chọn "Chỉ import hàng mới" / "Import mới + cập nhật hàng đã có". Code BE + FE xong, E2E local đạt 2/2. Đã push `master` (API `97d2868b`, Client `cac16e63`). Còn: deploy API + client cùng lúc (không migration), thử file RUMEX thật.
+  - Plan: [.plans/check-import-hang-hoa/plan.md](check-import-hang-hoa/plan.md)
+
 - **Quản lý thiết bị theo khách hàng — màn thật (BE + FE V2)** — @khoipv — Bắt đầu 03/12/2026 — Làm từ demo `demos/demo-quan-ly-thiet-bi-theo-khach-hang.html`. **Làm lại 04/12/2026:** đã chốt D1–D9 (thời hạn BH nhập ở HĐ, bắt buộc với hàng mảng Thiết bị `TB`, đơn vị Ngày/Tháng/Năm; mốc = ngày xuất kho; không phân quyền theo cấp; sửa/xóa lần BH = người tạo + quyền quản lý; nút Cập nhật thời hạn BH ở HĐ đã duyệt; menu Kho → Xuất kho). Spec + plan Phase 1–4 xong, chờ user xác nhận G1–G6 rồi code.
   - Plan: [.plans/quan-ly-thiet-bi-theo-khach-hang/plan.md](quan-ly-thiet-bi-theo-khach-hang/plan.md) · Spec: [docs/superpowers/specs/2026-12-03-quan-ly-thiet-bi-theo-khach-hang-design.md](../docs/superpowers/specs/2026-12-03-quan-ly-thiet-bi-theo-khach-hang-design.md)
 

@@ -141,3 +141,36 @@ Vừa hoàn thành: GĐ45 + chuẩn hoá bản tin + bỏ mặc định người
 Đang làm dở: — (server thử 8085/3085 + flutter run đã tắt; worktree `websites/wt-trang-thai-lam-viec` còn giữ, nhánh = origin/gop_db 3df61cc05 client / 4af858422 api)
 Bước tiếp theo: (1) build app store từ develop 0009bb1; (2) A07 — app Thông tin nhóm › Thành viên: tên + nhãn trạng thái cùng Flexible bị cắt; (3) GĐ46 My Files; cấp quyền rice.dang_ky_com_nhanh_agent.create ở /admin/roles nếu BGĐ dùng (phiên cơm nhanh).
 Blocked:
+
+### Check — 08/12/2026: đã check-out phòng họp nhưng nhãn vẫn "Đang họp đến 17:00"
+- [x] Điều tra (chỉ đọc code, chưa sửa). Kết luận:
+  - Nhãn "Đang họp" (`WorkStatusService::meetingRows`) chỉ đọc bảng `meetings` theo giờ đăng ký `start_date ≤ now < end_date`, loại Nháp/Huỷ; người trong `meeting_employees` nội bộ, không báo vắng. KHÔNG đọc phiếu đặt phòng.
+  - Check-out (`MeetingRoomBookingService::checkout`) chỉ ghi `meeting_room_bookings.checkout_at` + status Hoàn thành, không đụng `meetings` ⇒ không ảnh hưởng nhãn.
+  - Meeting chuyển Hoàn thành (3) cũng KHÔNG tắt nhãn — `MEETING_EXCLUDED_STATUSES` chỉ có Đang tạo + Huỷ.
+  - Đệm Redis theo khung 5 phút ⇒ dù sửa luật, nhãn có thể trễ ≤ 5 phút.
+- [x] User chốt sửa cả 2 hướng (08/12):
+  - [x] BE `WorkStatusService::meetingRows`: bỏ meeting Hoàn thành (thêm `Meeting::HOAN_THANH` vào `MEETING_EXCLUDED_STATUSES`)
+  - [x] BE `meetingRows`: bỏ meeting có phiếu phòng (`meeting_room_bookings.meeting_id`, unique) Hoàn thành + `checkout_at ≤ now`
+  - [x] Test `WorkStatusServiceTest`: 2 case mới + chạy lại cả file
+
+### Checkpoint — 08/12/2026
+Vừa hoàn thành: nhãn "Đang họp" tắt khi meeting Hoàn thành hoặc phòng họp đã check-out (`WorkStatusService.php` — hằng MEETING_EXCLUDED_STATUSES + whereNotExists meeting_room_bookings). Test: WorkStatusServiceTest 19/19 (+2 case), ChatWorkStatusTest 13/13. Không migration, không đụng FE/app (nhãn do BE dựng).
+Đang làm dở: —
+Bước tiếp theo: user kiểm trên trình duyệt (lưu ý đệm Redis khung 5 phút ⇒ nhãn có thể trễ ≤ 5 phút sau check-out); commit/push khi user yêu cầu.
+Blocked:
+
+### Xoá đệm Redis nhãn "Đang họp" ngay khi họp xong (08/12/2026 — user đồng ý sửa hook dùng chung)
+- [x] `WorkStatusService::forget()` + `forgetMeeting()` — xoá khoá `chat:ws:{id}:{bucket hiện tại}` của thành phần nội bộ, chạy sau commit (`DB::afterCommit`)
+- [x] `Meeting::boot` saved: status vừa đổi sang Hoàn thành / Huỷ ⇒ forgetMeeting
+- [x] `MeetingRoomBookingService::checkout` + `autoCompleteExpired` ⇒ forgetMeeting nếu phiếu gắn meeting
+- [x] Test: forget xoá đúng khoá, chỉ chạy sau commit; chạy lại WorkStatusServiceTest + ChatWorkStatusTest + test phòng họp
+
+### Checkpoint — 08/12/2026 (xoá đệm)
+Vừa hoàn thành: `WorkStatusService::forget/forgetMeeting` (xoá khoá khung 5 phút hiện tại của thành phần nội bộ, sau commit); gắn vào `Meeting::boot` saved (status → Hoàn thành/Huỷ), `MeetingRoomBookingService::checkout` + `autoCompleteExpired`. Test WorkStatusServiceTest 22/22 (+3: forget sau commit, hook meeting, check-out; đã thử bỏ dòng xoá ⇒ đỏ), ChatWorkStatusTest 13/13.
+Đang làm dở: chạy hồi quy test meeting/phòng họp (tests/Feature/MeetingCompleteKeepsRoomTest, MeetingRoomBooking*, ServiceDemand/MeetingHookTest, MeetingOnlineRoomSyncTest, WorkspaceMeetingTest, PhongHopToolsTest).
+Bước tiếp theo: user kiểm trên trình duyệt; commit khi user yêu cầu.
+Blocked:
+Hồi quy (08/12): đạt — MeetingRoomBookingStateTest 14/14, MeetingCompleteKeepsRoomTest 3/3, MeetingOnlineRoomSyncTest 20/20, WorkspaceMeetingTest 8/8. Đỏ SẴN (code gốc cũng đỏ, không do sửa): ServiceDemand/MeetingHookTest (DB local thiếu meeting "giới thiệu SP" có KH), MeetingRoomBookingRaceTest (fixture chèn cột meeting_rooms.code đã bỏ), PhongHopToolsTest 1 ca (NV 13 thiếu quyền duyệt). Bỏ dở: MeetingRoomBookingServiceRequestTest (>5 phút, không chạm check-out/Hoàn thành).
+- [x] Commit + push (08/12, user yêu cầu): hrm-api 80b7cef9d → gop_db (merge 70124189f, test 22/22 sau merge) → develop (merge 0fcf07e93, chỉ mang commit này). Không có thay đổi FE.
+- [x] Commit + push (08/12, user yêu cầu): hrm-api 80b7cef9d → gop_db (merge 70124189f, test 22/22 sau merge) → develop (merge 0fcf07e93, chỉ mang commit này). Không có thay đổi FE.
+- [x] Check prod 08/12 (sau deploy): Ngô Thị Lý (employees 224) nhãn "Đang họp đến 17:00" do meeting gắn phiếu DPH-2026-00122 "Trao đổi KPI Công ty 2027" (P. họp số 2 tầng 3, 14:00, tạo từ Meeting, đã Hoàn thành lúc 15:23); không phiếu phòng nào khác của chị đến 17:00. 16:19:54 còn nhãn (đệm khung 16:15–16:20 tính bằng code cũ trước deploy), 16:20:50 hết nhãn ⇒ code mới chạy đúng trên prod.

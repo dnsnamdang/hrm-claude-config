@@ -173,3 +173,19 @@ Blocked:
 ## Kiểm tra mục 12 tài liệu khách (Google Doc "NỘI DUNG CHỊ LÝ NOTE") — 07/12/2026, chỉ điều tra
 - [x] Mục 12 (danh sách đánh số num4 — dòng "⇨ Hiện tại vừa phải vào check in…" là gạch đầu dòng, không tính số): "Khi attached file vào nhiệm vụ, muốn ấn xem đúng file chưa mà ko mở được" + ảnh popup **Thêm mới nhiệm vụ** (Giao việc), chip file Word "Menu phòng họp và Meeting… 1 MB" chỉ có icon xoá, không có icon mắt.
   Kết luận: ĐÃ ĐƯỢC SỬA bởi commit `f298bbd04` (25/11/2026, Manh Cuong — "xem trước PDF/Office ở tệp đính kèm + bình luận"), sau thời điểm khách chụp (task hạn 20/11). Hiện `TaskForm.vue` (khối Tệp đính kèm): bấm tên / icon mắt → ảnh mở trình xem ảnh, pdf/doc/docx/xls/xlsx/ppt/pptx mở `FilePreviewModal` (utils/attachmentOpen.js); file upload S3 ngay lúc chọn (`uploadTaskFiles`) nên có URL công khai cho Office Viewer. Cần xác nhận bản đã deploy lên server khách đang dùng.
+
+## Kiểm tra: đặt phòng họp qua đêm tối đa bao nhiêu ngày — 08/12/2026, chỉ điều tra
+- [x] Kết luận: trần **72 giờ** (tính theo phút, không theo số ngày lịch) — `MeetingRoomBookingService::validateRoomTimeRules()` (`diffInMinutes > 72*60` → 422 `end_at` "Phiếu đặt qua đêm không được vượt quá 72 giờ"). Chỉ áp khi Bắt đầu/Kết thúc khác ngày; trong ngày thì kiểm giờ mở cửa. Không có cấu hình, số cứng. Áp cho Tạo/Sửa phiếu, gán cuộc họp (sync), Gia hạn (tính từ start_at gốc → giờ mới). Kẽ hở: "Gia hạn sang phòng khác" chỉ kiểm đoạn old_end→new_end nên tổng có thể vượt 72 giờ. FE `BookingFormModal.vue` chỉ ghi chú, không chặn trước.
+- [x] Hỏi thêm: Meeting có chặn 72 giờ không → CHỈ khi cuộc họp có giữ phòng (`MeetingRoomBookingSyncService::syncFromMeeting()` gọi `validateBookingRules()` khi tạo / đổi phòng-giờ; lỗi đẩy về form Meeting). Meeting không chọn phòng / Online / nháp thiếu giờ: không có trần thời lượng (`MeetingCreateApiRequest` chỉ `end_date after:start_date`, Update `after_or_equal:start_date`).
+
+## Đợt 7 (08/12/2026) — bỏ trần 72 giờ của phiếu đặt phòng qua đêm (user yêu cầu)
+- [x] BE `MeetingRoomBookingService::validateRoomTimeRules()`: bỏ nhánh chặn > 72 giờ; qua đêm chỉ còn bỏ kiểm giờ mở cửa. Sửa docblock liên quan (Gia hạn / Gia hạn sang phòng).
+- [x] FE `BookingFormModal.vue`: bỏ câu "tối đa 72 giờ" ở hint; `approvedBookingsBetween()` bỏ giới hạn 5 ngày (dựa vào trần cũ) → quét tới ngày Kết thúc (chặn an toàn 370 ngày).
+- [x] Verify: php -l, smoke BE phiếu > 72 giờ lưu được (rollback), compile FE.
+  Kết quả: php -l OK; smoke gọi `validateRoomTimeRules()` (không ghi DB): qua đêm 120 giờ OK, 73 giờ OK, phiếu trong ngày ngoài giờ mở cửa vẫn 422 đúng. Compile FE 0 lỗi. Chưa test trình duyệt.
+
+### Checkpoint — 08/12/2026 (Đợt 7)
+Vừa hoàn thành: bỏ trần 72 giờ phiếu đặt phòng qua đêm (BE + FE). ĐÃ PUSH 08/12 — gop_db: api 9ac995b07 · client 3e706a014; develop (cherry-pick): api 1589c3971 · client c122ac88d. Chưa build prod.
+Đang làm dở: —
+Bước tiếp theo: user thử trên trình duyệt (đặt phòng > 3 ngày, Gia hạn, Meeting có phòng dài ngày).
+Blocked:
