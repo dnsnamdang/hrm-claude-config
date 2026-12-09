@@ -5,6 +5,9 @@
 
 ## Đang làm
 
+- **Fix: Popup "Chọn hàng hóa từ danh mục" ở Phiếu xử lý cung ứng bị đơ khi lọc / tick** — @khoipv — Bắt đầu 09/12/2026 — Pool 3.589 dòng bị Vue observe sâu → mỗi tick ~100 ms+, lọc ~180 ms. Sửa FE: `Object.freeze` pool ở `supply_handlings/add.vue` (+ `swapPool` ĐMH / HĐ mua) như `supply_proposals/add.vue` đã làm. Đã push `thanhan-dev` (Client `11070375`). Còn: deploy client dev, test tay.
+  - Plan: [.plans/fix-popup-chon-hang-phieu-xu-ly-do/plan.md](fix-popup-chon-hang-phieu-xu-ly-do/plan.md)
+
 - **Check: Import hàng hóa — có 1 dòng lỗi thì cả file dừng?** — @khoipv — Bắt đầu 08/12/2026 — Đúng: `ProductImport` kiểm tra hết file, 1 dòng lỗi → không lưu dòng nào; FE vẫn báo "Import thành công!" (0 bản ghi). User chốt: dòng lỗi bỏ qua, dòng đúng vẫn import + popup chọn "Chỉ import hàng mới" / "Import mới + cập nhật hàng đã có". Code BE + FE xong, E2E local đạt 2/2. Đã push `master` (API `97d2868b`, Client `cac16e63`). Còn: deploy API + client cùng lúc (không migration), thử file RUMEX thật.
   - Plan: [.plans/check-import-hang-hoa/plan.md](check-import-hang-hoa/plan.md)
 

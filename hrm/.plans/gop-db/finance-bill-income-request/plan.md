@@ -2090,3 +2090,50 @@ Vừa hoàn thành: Fix #12022
 Đang làm dở: không
 Bước tiếp theo: user kiểm trên trình duyệt (Sửa phiếu nháp → Lưu và gửi → xem Lịch sử)
 Blocked:
+
+## Check #12560 — Popup KH ít hơn ERP (3.329 vs 13.188) + HĐ Etek Green 6 vs 8 (2026-12-09, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12560 — CHỈ điều tra, chưa sửa code (chờ user chốt)
+- [x] P1 popup KH: ERP `BillIncomeRequestDetail.chooseCustomer()` gọi `searchCustomer?type=all` → mọi KH đang hoạt động, không lọc quyền. HRM `BillIncomeRequestForm.vue:382` gọi `ChooseErpCustomerModal` KHÔNG có `scope-all` → KH cá nhân qua lớp quyền + ownership (KH cá nhân "tự do" bị ẩn) → thiếu ~10k. 4 màn Finance khác (Điều chỉnh công nợ, Báo có, Đề nghị chi phí giao hàng, Bảo hành hãng) đã bật `scope-all`. Đề xuất: thêm `scope-all` (1 dòng FE)
+- [x] P2 popup HĐ: ERP `searchAllContract` type `create_bill_income` = `firm_contracts` + `wr_service_contracts` (2 nguồn này chỉ HĐ do người đăng nhập tạo) + `opening_contracts` (không lọc). HRM `searchSellContracts` usage `bill_income_request` = `hrm_contracts` THAY `firm_contracts` (user chốt 2026-08-13) + wr + opening. Local KH 34: opening 6 (khớp con số 6 của HRM), firm_contracts 32 HĐ → 2 HĐ ERP dư gần như chắc là HĐ hãng do tài khoản tester tạo, HRM cố ý không lấy. Chưa kiểm được trên DB dev
+- [x] User chốt 2026-12-09: P1 bật scope-all; P2 GIỮ NGUYÊN (không thêm `firm_contracts`, theo quyết định 2026-08-13)
+- [x] P1: `BillIncomeRequestForm.vue` — `<ChooseErpCustomerModal scope-all ...>`
+- [x] Rà soát toàn hệ thống (2026-12-09, chỉ điều tra): 21 chỗ dùng `ChooseErpCustomerModal` + popup riêng + dropdown lọc KH, so với ERP
+  - LỆCH như #12560: `bill-payment-requests/BillPaymentRequestForm.vue:326` (ERP `bill_payment_requests` formJs:226 + BillPaymentRequestDetail:401 đều `type=all`) — chưa có `scope-all`
+  - Nghi lệch: `prepick-transfer-requests/PrepickTransferRequestForm.vue:548` ô KH nhận — ERP `prepick_transfer2` dùng select2 `.select2-customers` → `searchCustomerByKeywords` (mọi KH, không lọc quyền)
+  - Lệch nhẹ: dropdown lọc KH ~30 màn danh sách (`assign/customers/search`) lọc KH cá nhân theo quyền; ERP `searchCustomerByKeywords` không lọc
+  - Lệch chiều ngược (HRM hiện NHIỀU hơn): delivery-cost-asking-requests, firm-warranty-requests bật `scope-all` nhưng ERP dùng popup chuẩn (tổ chức + cá nhân theo SĐT)
+  - Khớp: customer-care (4 màn), order/inland-order/opening-contracts, product-export/prepick/transfer-requests dùng popup chuẩn ERP `partials/modals/searchCustomer` ≈ HRM mặc định; addition-accounting, bill-adjust-dept, bill-income-report đã đúng `type=all`; nhóm Assign là màn HRM gốc
+- [x] User chốt 2026-12-09: "sửa hết"
+- [x] S1. `BillPaymentRequestForm.vue` — thêm `scope-all` (ERP `type=all`)
+- [x] S2. `PrepickTransferRequestForm.vue` — thêm `scope-all` (ERP select2 mọi KH)
+- [x] S3. Ô lọc KH ở màn port ERP (finance / sale / customer-care / sale-by-product-report) gọi `assign/customers/search` thêm `scope_all=1` (ERP `searchCustomerByKeywords` không lọc quyền). Nhóm `pages/assign` (màn HRM gốc) giữ nguyên
+- [x] S4. Bỏ `scope-all` ở DeliveryCostAskingRequestForm + FirmWarrantyRequestForm cho khớp popup chuẩn ERP (tổ chức tất cả + cá nhân theo SĐT); thay comment #12302
+- [x] S5. Verify: compile template + parse script các file đã sửa; tinker gọi `assign/customers/search?scope_all=1`
+  - S3: 41 ô lọc ở 41 file (finance 13, sale 16, customer-care 14, SaleByProductReportScreen) — `company_id` (#12495) vẫn lọc độc lập với scope_all
+  - S5: 46 file compile template + parse script OK. Tinker user 587: popup 11.699 -> 41.634 KH (= toàn bộ KH đang hoạt động); ô lọc gõ "nguyen" 4.894 -> 18.471
+  - Chưa mở trình duyệt
+
+### Checkpoint — 2026-12-09
+Vừa hoàn thành: #12560 — P1 Đề nghị thu tiền + rà soát toàn hệ thống S1-S5 (nhánh gop_db, chưa commit)
+Đang làm dở: không
+Bước tiếp theo: user soát trên trình duyệt; commit khi user yêu cầu
+Blocked:
+- [x] G1. Push `gop_db` (2026-12-09): client `318070ff4` (46 file). hrm-api không đổi
+
+## Fix #12562 — Danh sách lọc/sort, Chi tiết, In "Bằng chữ" (2026-12-09, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12562
+- [x] L1. Danh sách: bật lại ô lọc Người nộp (`payer`, ô chữ; BE vốn đã lọc LIKE). Cột bảng vẫn không có
+- [x] L2. Danh sách: sort cột Khách hàng/NCC (`objectName`) + Tổng tiền đề nghị (`totalIncomeMoney`) — BE `BillIncomeRequest::applySort()` thêm `applyObjectNameSort()` / `applyTotalIncomeSort()` (derived table, khuôn `BillPaymentRequest`)
+- [x] D1. Chi tiết (readonly): ẩn ô Mã phiếu, 3 ô còn lại `col-md-4`. Màn Sửa giữ
+- [x] D2. Chi tiết: "Ghi chú duyệt" (`note`) lên khối Thông tin chung (như ERP formShow:99), ẩn khối Ghi chú cuối. Thêm/Sửa giữ
+- [x] D3. Chi tiết: Số đơn hàng/HĐ là link tab mới qua `utils/contract-link.js` (khuôn Phiếu thu #12467); BE detail resource thêm `contract_type` (chỉ HĐ HRM)
+- [x] P1. Bản in: dòng "Bằng chữ: ..." (nghiêng) dưới bảng, đọc tổng quy đổi VND — gắn vào khối CHI_TIET trong `BillIncomeRequestPrintService`, không sửa `report_templates`
+- [x] D4. (user báo Screenshot_36: bố cục lệch 3-2-1-1 hàng) Chi tiết sắp lại: hàng 1 Loại thu · Loại tiền · Tỷ giá · Người tạo · Phòng ban (Loại thu · Loại tiền · Tỷ giá `col-xl-2`, Người tạo · Phòng ban `col-xl-3`; lần đầu dùng `col-xl` tự giãn làm Lý do thu bị kéo lên hàng 1 — Screenshot_37, thêm `w-100` ép xuống dòng); hàng 2 Lý do thu + Ghi chú duyệt mỗi ô nửa hàng. Thêm/Sửa không đổi
+- [x] D5. User chốt: màn Chi tiết mọi ô 3 ô/hàng (`col-md-4`): Loại thu · Loại tiền · Tỷ giá / Người tạo · Phòng ban · Lý do thu / Ghi chú duyệt
+- [x] V1. Verify tinker (Super admin id 13, 34 phiếu): sort KH asc/desc + tiền asc/desc đúng thứ tự (0,07-0,09s, `bill_incomes_count` vẫn có); lọc payer 3 phiếu, kèm sort vẫn 3; phiếu 2441 `contract_type`=1; bản in "Bằng chữ: Một tỷ hai trăm bảy mươi sáu triệu… đồng" khớp tổng. FE compile template + parse script OK. Chưa mở trình duyệt
+
+### Checkpoint — 2026-12-09
+Vừa hoàn thành: #12562 (L1, L2, D1-D3, P1)
+Đang làm dở: không
+Bước tiếp theo: user soát trên trình duyệt; commit khi user yêu cầu
+Blocked:

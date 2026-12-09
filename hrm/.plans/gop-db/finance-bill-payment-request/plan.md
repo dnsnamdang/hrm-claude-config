@@ -5499,3 +5499,138 @@ Vừa hoàn thành: Fix #12479 (3 mục)
 Đang làm dở: —
 Bước tiếp theo: đã push develop 04/12 (api d8d3084d7, client 0cb8525fc), đã trả lời Redmine; còn kiểm trình duyệt + chạy migration trên dev
 Blocked:
+
+## Check 09/12/2026 — Phiếu đề nghị chi chờ duyệt: ai nhận thông báo? (chỉ điều tra, không sửa code)
+
+- [x] Đọc `BillPaymentRequestNotifyService` + `ChecksEmployeePermission::employeeInfoIdsHavingPermission()` (nhánh develop)
+
+Kết luận: thông báo chuông `[DNTT-Chi] Chờ duyệt` gửi cho người giữ quyền của CẤP đang chờ, qua Vai trò của CÔNG TY GHI TRÊN PHIẾU
+(quyền gán thẳng không tính, phiếu không có company_id → không ai nhận):
+st2 Chờ TP duyệt → `finance.de_nghi_thanh_toan_truong_phong.approve` · st3 → `..._ke_toan_cong_no.approve` · st4 → `..._ke_toan_truong.approve` ·
+st5 → `..._ban_giam_doc.approve` · st6 Chờ tạo phiếu chi → `finance.ke_toan_thanh_toan.manage`.
+Lệch phát hiện: cấp TP gửi cho MỌI người có quyền TP trong công ty, không lọc phòng; còn Trung tâm phê duyệt chỉ cho TP quản lý phòng của phiếu → TP phòng khác nhận thông báo nhưng không duyệt được. Chưa sửa, chờ user quyết.
+
+## Fix #12563 — Chi tiết link HĐ, bố cục Thông tin chung, cột +, popup HĐ mua lần đầu rỗng (2026-12-09, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12563
+- [x] C1. Chi tiết: Số HĐ là link tab mới qua `utils/contract-link.js` (BuyContract2/InlandBuyContract*/BuyService/BuyDebtBeginning/FirmContract → ERP; Opening/WrService/phiếu kho → màn HRM). BE `BillPaymentRequestDetailResource` thêm `contract_type` (chỉ HĐ HRM)
+- [x] C2. Chi tiết: ẩn Mã phiếu + Trạng thái (tiêu đề có mã + badge). Màn Sửa giữ Mã phiếu (tiêu đề Sửa không có mã)
+- [x] C3. `BillPaymentRequestDetailTable.vue`: cột +/xoá `sticky-action` (header, dòng, tfoot) + CSS khuôn Đề nghị thu tiền
+- [x] C4. Nguyên nhân: `openContractModal()` đổi `activeDetailIndex` rồi `$bvModal.show` ngay — `@show` của popup chạy trước khi prop `object-id` cập nhật → lần đầu lọc theo đối tượng rỗng (`loadData` trả []). Sửa: mở popup trong `$nextTick`. Màn Đề nghị thu tiền cùng lỗi → sửa luôn
+- [x] C5. Ô NCC/KH `col-md-3`; Lý do chi lấp phần còn lại của hàng (`reasonColClass`, còn < 6 cột thì xuống hàng full). Thêm/Chi tiết CK: Phòng ban 3 · NCC 3 · Lý do 6
+- [x] C6. (user: "check kỹ HĐ nào đã có bên HRM thì gán đúng") Đối chiếu 10 loại morph với màn HRM: chỉ `BuyDebtContractBeginning` có màn HRM (`/purchase/buy-debt-contract-beginnings/{id}`, port 02/12, cùng bảng) mà helper còn trỏ ERP → user chốt sửa helper chung `utils/contract-link.js` (chuyển sang HRM_ROUTES). Kiểm 951 dòng chi tiết: 0 id thiếu, 0 lệch mã. BuyContract2 / InlandBuyContract / InlandBuyContractNew / BuyServiceContract / FirmContract chưa có màn HRM → giữ ERP; Opening / WrService / phiếu kho / HĐ HRM đã đúng
+- [x] V1. php -l + tinker phiếu 4196 trả contract_type (BuyContract2 → null, link ERP); FE compile template + parse script 3 file OK. Chưa mở trình duyệt (C4 chưa tái hiện được bằng trình duyệt)
+
+### Checkpoint — 2026-12-09
+Vừa hoàn thành: #12563 (C1-C5)
+Đang làm dở: không
+Bước tiếp theo: user soát trên trình duyệt; commit khi user yêu cầu
+Blocked:
+
+## Fix #12572 — Popup HĐ loại chi "Chi trả khách hàng": phân trang, sort, chặn "không còn nợ phải trả" (2026-12-09, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12572 (ảnh 2-3 đính kèm chép từ #12571, không thuộc issue này)
+- [x] R1. Phân trang popup không bấm được — `ContractSearchModal` (dùng chung 8 màn) truyền `pagination` computed (object thường, không reactive): `V2BaseDataTable` ghi trang mới vào object đó rồi chờ watcher → không bao giờ bắn `page-change`. User chốt sửa ở popup chung: `pagination.currentPage/pageSize` thành getter/setter trỏ về data popup
+- [x] R2. Sort "Giá trị hợp đồng" (BE `totalValue`, mọi màn dùng popup) + "Số tiền còn nợ" (BE `debt`, chỉ màn Đề nghị thanh toán loại 1/2 — prop `debt-sortable`; `orderByPayableDebt()` derived table `account_details` cùng công thức `getPaymentMoney()`, giới hạn `contractable_id` trong popup: loại 1 8,3s → 1,3s)
+- [x] R3. `payableDebt()` theo ĐÚNG ERP (user chốt "làm đúng logic ERP"): HĐ bán (FirmContract / OpeningContract / WrServiceContract + HĐ HRM) chỉ chọn khi TK 1311 Có − Nợ > 0, KHÔNG lọc KH (JS ERP không gửi customer_id); mọi nguồn khác (HĐ mua, HĐ mua đầu kỳ, phiếu kho…) LUÔN chọn được. Bỏ ngoại lệ "chưa có bút toán vẫn chọn" (commit 333985fea). HĐ HRM chưa có bút toán → bị chặn như ERP (user chốt)
+- [x] V1. HTTP kernel (admin 13, KH Etek Green 34, 366 HĐ): trang 2/3 trả đúng; sort Giá trị HĐ asc/desc đúng; 366/366 HĐ (InlandBuyContractNew 310, BuyDebtBeginning 49, InlandBuyContract 7) can_refund=true (trước: phần lớn false). HĐ bán: Có−Nợ>0 (#24556) true · không bút toán (#24941) false · Nợ>Có (#24893) false · HĐ HRM false. Popup Đề nghị thu tiền sort totalValue OK. FE compile 2 file OK. Chưa mở trình duyệt; KH "Nguyễn Test" không có ở DB local
+- [x] R3b. User đổi ý (2026-12-09): GIỮ logic `can_refund` của dnsnamdang (commit 333985fea — `payment_money` > 0 HOẶC HĐ chưa có bút toán của KH thì chọn được). Hoàn nguyên `payableDebt()` về đúng bản commit, bỏ `refundCheckedTypes()` / `receivableBalance()`. R1, R2 giữ. Kiểm lại: HĐ hãng Có−Nợ>0 true · không bút toán true · Nợ>Có false
+- Ghi chú: test `BillPaymentFlowGuardTest::popup_loai_2_...` (HĐ hãng Nợ>Có → false) vẫn đúng với luật mới
+
+### Checkpoint — 2026-12-09
+Vừa hoàn thành: #12572 (R1, R2; R3 hoàn nguyên theo user — giữ logic dnsnamdang)
+Đang làm dở: không
+Bước tiếp theo: user soát trình duyệt (phân trang popup ở các màn, sort 2 cột, chọn HĐ loại chi 2); commit khi user yêu cầu
+Blocked:
+
+## Check #12575 — Lỗi inline khi đổi Loại chi, bảng chuyến xe (cuộn + link), màn Sửa 405 (2026-12-09, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12575 — CHỈ điều tra, chưa sửa code (chờ user chốt). Ảnh 1-4 chép từ #12572
+- [x] K1. Lỗi inline không mất khi đổi Loại chi: `askResetForm()` (BillPaymentRequestForm.vue ~1044) — form chưa có dữ liệu thì `return` sớm, KHÔNG xoá `formErrors`; nhánh có dữ liệu chỉ `clearAllDetailErrors()` (lỗi dòng chi tiết). Lỗi cấp phiếu (NCC/KH, lý do chi, file đính kèm, Đến ngày…) treo lại. Đề xuất: đổi Loại chi / Hình thức thanh toán thì xoá hết `formErrors` (bộ trường bắt buộc đổi theo loại)
+- [x] K2. Bảng chi tiết loại 12: ERP bọc `table-responsive basic-table` (custom.css: `max-height: calc(100vh - 100px); overflow: scroll`) → cuộn dọc; HRM `table-auto-height` chỉ huỷ min-height, không giới hạn cao → 121 dòng kéo dài cả trang. Đề xuất: giới hạn chiều cao + dính tiêu đề bảng khi cuộn
+- [x] K3. Link số chuyến xe: ERP `BillPaymentRequest.php:552` `link_delivery_trip` → `deliveryTrip.show` / `otherDeliveryTrip.show` (tab mới). HRM có sẵn `/transport/delivery-trips/{id}` và `/transport/other-delivery-trips/{id}`; dòng chi tiết đã có `delivery_trip_id` / `other_delivery_trip_id`. Đề xuất: ô Số chuyến xe thành link `v2-cell-link` tab mới
+- [x] K4. 405 khi Sửa phiếu 5266 (dev: loại 12, TM, 121 dòng chi tiết): FE gửi multipart `POST /{id}` + `_method=PUT` ĐẶT CUỐI form. 121 dòng × 11-16 trường ≈ 1.300-1.900 biến > `max_input_vars` = 1000 (PHP mặc định, local cũng 1000) → PHP cắt các biến cuối, mất `_method` → thành POST thường lên route chỉ có PUT → 405. Hệ quả kèm: màn TẠO cùng số dòng không 405 nhưng các dòng cuối bị PHP cắt IM LẶNG (mất dữ liệu). Chưa tái hiện được trên dev (không xem được php.ini / log dev)
+  - Đề xuất: gửi `details` dạng 1 chuỗi JSON (1 biến) thay vì `details[i][key]`, BE `json_decode` trước validate — hết giới hạn số biến cho cả Tạo/Sửa. Chỉ đưa `_method` lên đầu thì hết 405 nhưng vẫn mất dòng
+- [x] User chốt 2026-12-09: "sửa hết"
+- [x] F1. Đổi Loại chi / Hình thức thanh toán → xoá hết `formErrors`
+- [x] F2. Bảng chi tiết giới hạn chiều cao, cuộn dọc, tiêu đề dính
+- [x] F3. Số chuyến xe là link tab mới (chuyến xe / chuyến xe khác)
+- [x] F4. Gửi `details` dạng 1 chuỗi JSON; BE giải mã ở `prepareForValidation()` (Store + Update)
+- [x] V2. Verify
+  - V2: compile 2 file FE 0 lỗi; BE qua HTTP kernel (transaction + rollback): Tạo 3 dòng JSON → 200, lưu 3; Sửa `_method=PUT` 4 dòng → 200, còn 4; `details=[]` + gửi duyệt → 422 `details`. Chưa mở trình duyệt (cuộn/tiêu đề dính/link chuyến)
+
+### Checkpoint — 2026-12-09
+Vừa hoàn thành: #12575 F1-F4 (xoá lỗi inline khi đổi loại chi/hình thức, cuộn dọc + tiêu đề dính, link số chuyến xe, details JSON chống max_input_vars/405)
+Đang làm dở:
+Bước tiếp theo: user kiểm trên trình duyệt; commit khi user yêu cầu
+Blocked:
+
+## Fix #12565 — Ngân hàng NCC lệch ERP, link HĐ + ẩn mã/trạng thái, nút Từ chối ở danh sách (2026-12-09, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12565 (chép từ #12563)
+- [x] K1. (chỉ check) Cùng NCC `29TPHPTH-1` (id 34) mà ERP ra MB 0531188050005, HRM ra tài khoản khác: ERP loại chi NCC gọi `addInfoSupplier()` → `getDataSupplier` đọc **cột cũ trên `customers`** (`account_number/bank_name/bank_branch/bank_province_id`, sửa ở form NCC ERP `supplierForm.blade.php`); HRM `partyBanks()` ưu tiên `customer_has_bank_accounts` (đúng ra là luật `addInfoCustomer()` của loại chi Khách hàng), cột cũ chỉ là dự phòng. Local: cột cũ = MB/Long Biên, bảng TK = 1 dòng khác. ERP không sai — HRM chọn nguồn khác ERP (từ 2026-08-22, ca `43TPHPAN-58`). Chưa sửa, chờ user chốt
+- [x] C1. Link Số HĐ mua + ẩn Mã phiếu/Trạng thái ở Thông tin chung: đã làm ở #12563 (commit fcefbc803 / d89f4eb5d), dev chưa lên bản
+- [x] C2. Danh sách: nút "Từ chối" ở cột hành động khi phiếu "Chờ tạo phiếu chi" (st 6) + `is_can_cancel` (BE `canCancel()` = quyền Kế toán thanh toán, đúng ERP) → mở `RejectModal`, xong tải lại
+- [x] C3. `RejectModal` st 6: bỏ ô "Ghi chú của Trưởng phòng" (đang rơi về mặc định st 2 → bắt nhập + GHI ĐÈ ghi chú TP); ERP st 6 chỉ có ô lý do không duyệt (nullable)
+- [x] V1. Compile template + parse script `index.vue`, `RejectModal.vue` 0 lỗi. BE không đổi (st 6 đã qua `canCancel()` + `ChangeStatusRequest` không bắt ô nào ở st 6 + `reject()` → 10). Không chạy `reject()` thật vì bắn thông báo cho người thật. Chưa mở trình duyệt
+
+### Checkpoint — 2026-12-09
+Vừa hoàn thành: #12565 C2-C3 (nút Từ chối ở danh sách cho st 6, popup bỏ ô ghi chú TP ở st 6); K1 chỉ điều tra
+Đang làm dở:
+Bước tiếp theo: user chốt K1 (loại chi NCC lấy ngân hàng theo cột cũ như ERP hay giữ bảng tài khoản); user soát trình duyệt; commit khi user yêu cầu
+Blocked:
+
+- [x] C4. (ĐÃ HOÀN TÁC 2026-12-09 — user: "back về như cũ", sau khi biết ERP chỉ đọc cột cũ, mặc định 2 bên vẫn khác; `partyBanks()` về đúng bản commit, K1 để nguyên hiện trạng) User chốt K1 (2026-12-09, "cách 1"): 1 nguồn chính là `customer_has_bank_accounts` (đứng đầu, chọn sẵn); `partyBanks()` GỘP tài khoản 4 cột cũ trên `customers` vào cuối `accounts` (id = -1) khi số TK chưa có trong bảng → dropdown "Tài khoản ngân hàng" có đủ để chọn. Bảng TK rỗng → giữ đường cũ (FE dùng `info`); nhánh dự phòng `supplier_banks` không đổi. FE không sửa (dropdown + so `Number(id)` + khớp số TK khi Sửa đã có sẵn)
+- [x] V2. php -l OK; tinker: NCC 34 → 2 TK (3 bảng TK, -1 MB 0531188050005 Long Biên); NCC trùng số (65) → 1 TK, không nhân đôi; NCC chỉ cột cũ (60) → accounts rỗng, info như cũ. Local 22 KH/NCC sẽ có thêm TK cột cũ trong dropdown. Chưa mở trình duyệt
+
+### Checkpoint — 2026-12-09
+Vừa hoàn thành: #12565 — C4 đã HOÀN TÁC theo user (giữ nguyên nguồn ngân hàng như cũ); còn C2-C3 (nút Từ chối danh sách st 6)
+Đang làm dở:
+Bước tiếp theo: user soát trình duyệt nút Từ chối ở danh sách st 6; commit khi user yêu cầu
+Blocked:
+
+## Fix #12566 — Ngoại tệ: cột VND cho các cột duyệt + cột Số tiền chi ở bảng chi tiết (2026-12-09, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12566 (ảnh đính kèm chép từ #12565, không thuộc issue này)
+ERP `formShow.blade.php` :440-468 / :545-620: `is_foreign` (loại tiền ≠ VND) thì 5 nhóm cột (Đề nghị chi, TP duyệt, KT công nợ duyệt, KT trưởng/BGĐ, Số tiền chi) đều `colspan=2` [ngoại tệ | VND]; VND cấp duyệt = số cấp đó × tỷ giá phiếu làm tròn 0 (JS `BillPaymentRequestDetail` getter `*_exchange`), Số tiền chi VND = `money_approve_exchange` của phiếu chi; dòng Tổng cộng cũng có cặp
+- [x] D1. `BillPaymentRequestDetailTable.vue`: 4 cột duyệt khi `!isVnd` → tiêu đề `colspan=2` + hàng con [ngoại tệ | VND]; ô VND tính sống theo tỷ giá (cấp đang duyệt gõ là đổi ngay); Số tiền chi VND đọc `money_approve_exchange` (BE trả sẵn), thiếu thì nhân tỷ giá; Tổng cộng thêm cặp; `emptyColspan` cộng thêm
+- [x] V1. Compile template + parse script 0 lỗi. Đối chiếu công thức với phiếu ngoại tệ local 4198 (tỷ giá 1,98): TP 56.546 → VND 111.961 (lưu DB 111.961,08, ERP hiển thị làm tròn 0). BE không đổi. Chưa mở trình duyệt
+
+### Checkpoint — 2026-12-09
+Vừa hoàn thành: #12566 D1 (cặp cột ngoại tệ | VND cho 4 cột duyệt + Tổng cộng)
+Đang làm dở:
+Bước tiếp theo: user soát trình duyệt phiếu ngoại tệ (dev 5262) + phiếu VND (không đổi); commit khi user yêu cầu
+Blocked:
+
+## Fix #12568 — Lịch sử: dòng file đính kèm không bấm mở được (2026-12-09, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12568 (ảnh đính kèm chép từ #12565)
+Nguyên nhân: `BillPaymentRequestService::attachmentRows()` cắt URL còn tên tệp (`__name`/`Tệp` = basename) → log chỉ có tên, `SystemInfoValue.vue` chỉ biến `http(s)://…` thành link (bẫy skill entity-history §3b). Các màn khác (`DeliveryRequestWriteService`, `BillAdjustDeptHistoryService`, `BillProductivitySettlementQuarterHistoryService`) giữ nguyên URL
+- [x] H1. `attachmentRows()` theo khuôn chung `['__key' => $url, '__name' => $url]` (khoá `__key` không đổi → không sinh dòng "gỡ/thêm" giả ở lần sửa kế tiếp)
+- [x] V1. php -l OK; tinker (transaction + rollback): `logUpdate` thêm 1 file → `getLogs` trả `added_rows[0].name` = URL đầy đủ (khuôn y hệt các màn khác, `SystemInfoSection` → `SystemInfoValue` hiện tên tệp + bấm mở). Log CŨ đã ghi tên tệp không mở được (không sửa dữ liệu log). Chưa mở trình duyệt
+
+### Checkpoint — 2026-12-09
+Vừa hoàn thành: #12568 H1 (lịch sử giữ nguyên URL file đính kèm)
+Đang làm dở:
+Bước tiếp theo: user thêm file vào phiếu rồi mở Lịch sử kiểm bấm mở được; commit khi user yêu cầu
+Blocked:
+
+## Fix #12569 — Bản in: số thập phân bị làm tròn, giãn khoảng cách 2 cột thông tin (2026-12-09, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12569 (ảnh 2-3 chép từ #12565)
+- [x] P1. `BillPaymentRequestPrintService`: ô tiền dùng `formatCurrency($x)` (0 số lẻ) → số lẻ mất. ERP `getPrintData()` :898-1117 dùng `formatCurrency($x, 2)` cho cột nguyên tệ / phiếu VND, cột quy đổi `*_exchange` mới làm tròn 0. Sửa `cellValue()` + `totalValue()` theo đúng luật đó
+- [x] P2. Khối Thông tin chung 2 cột (mẫu 210/405/406: `td width:428px | td width:348px`) không có khoảng đệm → chèn lúc render (KHÔNG sửa `report_templates` dùng chung ERP) `padding-left … !important` inline cho ô cột phải (CSS chung `.no-border td` ép padding !important — skill print-page 8b)
+- [x] V1. php -l OK; tinker render phiếu 4179 (mẫu thật): Đề nghị chi 2,531,604.45 (trước: 2,531,604), cột quy đổi VND 715,887,106 (làm tròn như ERP); 8 ô cột phải có `padding-left: 40px !important`. Chưa nhìn popup trình duyệt (skill 8b: phải nhìn popup mới chắc padding ăn)
+
+### Checkpoint — 2026-12-09
+Vừa hoàn thành: #12569 P1-P2 (bản in giữ số lẻ, giãn 2 cột thông tin)
+Đang làm dở:
+Bước tiếp theo: user mở popup In phiếu 5262 xem số lẻ + khoảng cách 40px có vừa không; commit khi user yêu cầu
+Blocked:
+
+## Fix #12607 — Danh sách bỏ sort + icon cột Trạng thái; form thêm nút × xoá nhanh (2026-12-09, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12607
+- [x] L1. `index.vue`: bỏ `sortable` cột Trạng thái; bỏ icon trong badge (xoá `statusPillIcon()`)
+- [x] F1. Form: bỏ `:allowClear="false"` ở Loại chi / Hình thức TT / Loại tiền (skill select-and-input-state 1b); xoá Loại chi / Hình thức vẫn qua `askResetForm()`
+- [x] F2. `BankInfoSection`: bỏ `:allowClear="false"` ở Ngân hàng / Phí / Tài khoản ngân hàng; bấm × ngân hàng chính / trung gian dọn 6 ô tự điền; `onPartyAccountChange(null)` dọn ô ngân hàng
+- [x] F3. Hàm chung (user đồng ý 09/12): thêm prop `clearable` mặc định TẮT cho `V2BaseTextarea` (bọc wrapper chỉ khi bật) + `V2BaseCurrencyInput` (× emit null). Bật ở Lý do chi, Tỷ giá, Số tiền đề nghị chi, ô tiền cấp duyệt, Ghi chú dòng (`V2BaseInput clearable`)
+- [x] V1. vue-template-compiler + babel parse 6 file OK. Chưa mở trình duyệt
+
+### Checkpoint — 2026-12-09
+Vừa hoàn thành: #12607 L1, F1-F3
+Đang làm dở:
+Bước tiếp theo: user mở /finance/bill-payment-requests + /create soát × và cột Trạng thái; commit khi user yêu cầu
+Blocked:

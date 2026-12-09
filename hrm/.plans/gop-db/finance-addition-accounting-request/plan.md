@@ -1660,3 +1660,9 @@ Vừa hoàn thành: Fix #12481
 Đang làm dở: —
 Bước tiếp theo: đã push develop 04/12 (api d8d3084d7, client 0cb8525fc), đã trả lời Redmine; còn kiểm trình duyệt + chạy migration trên dev
 Blocked:
+
+## Seeder Phiếu xử lý hàng thiếu test cho loại 5 (2026-12-09)
+- [x] Viết `Modules/Finance/Database/Seeders/ShortageImportTestDataSeeder.php`: tạo 2 phiếu `TEST_XLNKT-00001/00002`
+      (status 5, accounting 1) + dòng hàng + dòng kế hoạch — phiếu 1 có 1 NCC (1.260.000), phiếu 2 có NCC + hãng BH
+      (1.152.000, form hiện select NCC). Chạy lại an toàn (dọn theo tiền tố mã). Đơn giá < 1 triệu vì `price` DOUBLE(12,6).
+- [x] Chạy thử local 2 lần + gọi `discrepancyImports()` / `discrepancyImportData()` ra đúng 2 phiếu + số tiền.

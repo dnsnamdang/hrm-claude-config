@@ -54,6 +54,14 @@ Spec chi tiết: `docs/superpowers/specs/gop-db/2026-09-07-contract-list-page-st
 - [x] 3.5 Đối chiếu điều kiện hiện nút giữa danh sách và màn chi tiết (skill mục 7.2) — khớp nhau
 - [ ] 3.6 User tự mở trình duyệt kiểm tra (theo memory: không tự test Playwright)
 
+## Phase 4 — Cột mã hiện đủ, bỏ `...` (09/12/2026, @khoipv)
+
+- [x] 4.1 Cột Mã hợp đồng / Mã đơn hàng, Mã báo giá, Hợp đồng nguyên tắc: thêm `cellClass: 'text-wrap'`
+      → mã dài xuống dòng hiện đủ thay vì bị bảng fixed-layout cắt `...` (`pages/assign/contracts/index.vue`)
+- [x] 4.1b User đổi ý: mã hiện đủ trên **1 dòng** → bỏ `text-wrap`, bề rộng 3 cột mã tự tính theo mã dài
+      nhất trang đang xem (method `fitTextWidth`, đo canvas 12px), giữ mức tối thiểu cũ 170/150/210/190px
+- [ ] 4.2 User mở trình duyệt kiểm `/assign/contracts`
+
 ## Ngoài phạm vi
 
 - Hành động **"Lịch sử"** — module Assign chưa có `LogsCatalogHistory` (hợp đồng có bảng
