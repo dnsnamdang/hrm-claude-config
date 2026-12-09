@@ -23,8 +23,12 @@ chọn Vị trí (popup) → Lô (popup, vị trí 1 lô thì tự điền), ch�
 - `components/warehouse-export/PxkProductTable.vue`: 2 ô chọn, cột xoá, dòng "Thêm vị trí".
 - `pages/finance/warehouse-exports/create.vue`, `_id/edit.vue`: dựng `slots` + `details`.
 
-## Chưa làm (hỏi user)
-- `pages/finance/warehouse-exports/_id/re-export.vue` (xuất lại) và `pages/finance/warehouse-reimports/create.vue` (nhập lại) cũng liệt kê vị trí.
+## Đợt 2 (user "có" 08/12): màn Xuất lại
+- Tách bộ hàm chọn vị trí/lô ra `utils/mixins/pxkSlotPickerMixin.js` (PxkProductTable + re-export.vue dùng chung; đổi tên `canAdd`/`addDetail` → `canAddSlot`/`addSlotDetail`).
+- `re-export.vue`: `slots` + `initialDetails`, 2 ô chọn + nút xoá + "Thêm vị trí", thiếu vị trí/lô → "Bắt buộc phải nhập" + chặn gửi; payload bỏ dòng chưa chọn lô.
+  BE `reExportData` không trả `lot_number` → nhãn lô "Lô nhập #id" (`lotLabel`), giống cách màn này hiện cũ.
+- Màn Nhập lại (`warehouse-reimports/create.vue`) KHÔNG sửa: chỉ hiện vị trí/lô của PXK gốc (không phải mọi vị trí còn tồn), payload chỉ `warehouse_export_id` + note, BE tự trả về đúng vị trí đã xuất → không có gì để chọn.
+- [x] compile template 2 file sạch; chạy thử mixin bằng node đúng. [x] ✓push develop hrm-client 43c3dd97d (08/12). [ ] Playwright. CHƯA gop_db.
 
 ## STATUS
 - [x] Code 4 file, compile template sạch (worktree không có eslint)
@@ -39,3 +43,4 @@ Vừa hoàn thành: code 4 file FE trong worktree `HRM/.worktrees/hrm-client-pxk
 Đang làm dở: chưa kiểm được Playwright. Nuxt thứ 2 (cổng 3001) làm máy quá tải nên đã tắt.
 Bước tiếp theo: khi dùng được cổng 3000, mở màn Lập PXK với PDNXK-30759 (4 vị trí) và 30371, kiểm cả màn Sửa → hỏi user commit/push và có sửa luôn màn xuất lại / nhập lại không.
 Blocked:
+- [x] ✓push gop_db hrm-client e23a6184e (cherry-pick 5c675a962 + 43c3dd97d, 08/12).

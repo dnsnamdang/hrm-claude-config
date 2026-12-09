@@ -1,3 +1,5 @@
+> **KẾT LUẬN BÊN DƯỚI SAI (đính chính 08/12/2026).** YC lắp đặt chỉ cần ĐNXK đã gửi, không cần xuất kho. Đây là lỗi HRM: ĐNXK loại 14 lập trên HRM không ghi nhóm HĐ và không cộng `warehouse_exported_qty`. Bản đúng: `HRM/.plans/gop-db/dnxk-loai14-thieu-tab-hd-hang/`.
+
 # Plan — YCXH "Đã đề nghị" chưa lập được "YC lắp đặt" (đúng thiết kế: cần đã xuất kho)
 
 Bug-fixer. Chẩn đoán xong trên nhánh gop_db + prod `hrm_erp_gop`. Gốc: `design.md`.

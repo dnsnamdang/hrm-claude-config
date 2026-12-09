@@ -25,6 +25,26 @@ Definition ĐNXK còn đòi mã Kế toán kho dù route Lập PXK đã bỏ ⇒
 ## Chuyển cổng Toyota Sông Lam từ `tpe` sang `gop_db` — ĐÃ CHẠY PROD (2026-12-09, @cuong61n) → [plan](toyota-len-gop-db/plan.md)
 API `b66e2d461` / client `4a9987c25`, dừng cổng ~7 phút; nâng DB + quyền + menu khớp diễn tập; dò 43 màn web thật 0 lỗi. Backup `hrm_toyota_tpe_bk_20261208`. Lệnh + skill dùng lại cho công ty khác: `gopdb-nang-cap-cong-ty`. Còn: theo dõi sáng 09/12.
 
+## Hủy duyệt HĐ khi chưa phát sinh chứng từ — mọi loại HĐ, theo ERP — ĐANG LÀM, CHƯA commit (3 file hrm-api; test cũ `test_cancel_or_close_root_blocked_when_effective_annex` đang đỏ) (2026-12-09, @nguyentrancu97) → [plan](huy-duyet-hop-dong-theo-erp/plan.md)
+
+## Bộ nút hành động màn danh sách HĐ theo loại (HĐ bán + HĐ dịch vụ WR) — ĐÃ PUSH gop_db (api `497c154b8` + `1e33b83aa`, client `e99195b45`), CHƯA deploy (2026-12-09, @nguyentrancu97) → [plan](../contract-list-actions/plan.md)
+
+## Ô chọn mẫu in HĐ bán chỉ hiện tên (bỏ mã) — ĐÃ PUSH gop_db (client `b5f319d74`), CHƯA deploy (2026-12-09, @nguyentrancu97) → [plan](mau-in-hd-chi-hien-ten/plan.md)
+
+## YCXBHM: ô lọc "Mã hợp đồng" tìm cả HĐ HRM — ĐÃ PUSH gop_db (api `805d1afa6`), CHƯA deploy (2026-12-09, @nguyentrancu97) → [plan](ycxbhm-loc-ma-hd-hrm/plan.md)
+
+## HĐ tab Đính kèm hiện cả file nộp ở các bước luồng (KH ký / bảo lãnh / ngày mốc) — ĐÃ PUSH gop_db (client `515f0fec3`), CHƯA deploy (2026-12-09, @nguyentrancu97) → [plan](hd-tab-dinh-kem-file-luong/plan.md)
+
+## Mã khách hàng "Mã - Tên" ở luồng xuất hàng + xuất bán hàng mượn — ĐÃ PUSH gop_db (api `27fccaab0`, client `5b1c77d87`), CHƯA deploy (2026-12-09, @nguyentrancu97) → [plan](ma-khach-hang-luong-xuat/plan.md)
+
+## Luồng xuất hàng (PXK, PXH): Thông tin chung / Vận chuyển / Bốc xếp chia tab như ERP — ĐÃ BỎ (user chốt 09/12): trùng việc dnsnamdang đã push gop_db 09/12 (client 83cf2bec5, 6a581e6bc; api 456f0fc24, 4259d4a9b) (2026-12-09, @nguyentrancu97) → [plan](xuat-hang-tab-nhu-erp/plan.md)
+
+## YCXH: thêm loại 22 chọn HĐ HRM để xuất khuyến mại ở màn tạo — ĐÃ PUSH gop_db (api `9491e9709`, client `35c77b6d9`), CHƯA deploy (2026-12-08, @nguyentrancu97) → [plan](ycxh-xuat-km-hd-hrm/plan.md)
+
+## PXH: ẩn dòng có SL thực xuất = 0 trên PXK — ĐÃ PUSH gop_db (api `cdad1d54a`), chưa kiểm trình duyệt, CHƯA deploy (2026-12-08, @nguyentrancu97) → [plan](pxh-an-dong-thuc-xuat-0/plan.md)
+
+## ĐNXK loại 14 lập trên HRM thiếu nhóm HĐ hãng → không lập được YC lắp đặt (PYCXH-49685), đã push + bù dữ liệu prod, CHƯA deploy (2026-12-08, @nguyentrancu97) → [plan](dnxk-loai14-thieu-tab-hd-hang/plan.md)
+
 ## Mẫu in báo giá không hiện Đại diện kinh doanh — ĐÃ DEPLOY PROD tpe 70c1e4051 (2026-12-08, @cuong61n) → [plan](mau-in-bao-gia-thieu-nvkd/plan.md)
 
 In từ nút In ở danh sách / tổng hợp / tab dự án lấy NVKD từ dự án trong store, báo giá không gắn dự án (186/250 từ 27/10) ra rỗng; đề xuất dùng `sales_rep_name` của BE trong `QuotationPrintPreview.vue`.
@@ -740,6 +760,10 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
 
 ## Đang làm
 
+- human / **Khoá danh mục Công ty ERP → điều hướng HRM /human/company** → @dangquang.tom → .plans/gop-db/khoa-danh-muc-cong-ty-erp/
+  Trạng thái: ĐÃ PUSH gop_db 09/12 (api 5559e0a10 · client 1d0327bab · ERP d80e166307). Không migration. Chưa kiểm trình duyệt ERP.
+- sale / **Chuyển nốt cấu hình màn Sửa công ty + Quy chế công ty ERP sang HRM Quy chế - Cấu hình, ẩn ô không dùng** → @dangquang.tom → .plans/gop-db/chuyen-not-cau-hinh-cong-ty-erp/
+  Trạng thái: ĐÃ PUSH gop_db 09/12 (api 3edf9731d · client 1e872cc3b · ERP 17e11458e6). Không migration, không quyền mới. Chưa kiểm trình duyệt màn Sửa công ty ERP (không đăng nhập được ERP local).
 - hạ tầng / **Chuyển cổng Toyota Sông Lam từ `tpe` sang `gop_db`** → @cuong61n → .plans/gop-db/toyota-len-gop-db/
   Trạng thái: KHẢO SÁT XONG 07/12 (chỉ đọc server + DB). Bước tiếp: diễn tập dựng DB trên local rồi mới chạy PROD.
 - popup-chung / **#12503 Đồng bộ popup Không duyệt / Hủy duyệt theo khuôn Chuyến xe khác (toàn bộ màn port ERP)** → @khoipv → .plans/gop-db/12503-popup-khong-duyet/plan.md
@@ -4515,3 +4539,7 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
   Bước tiếp: user test 17 màn edit/detail. Giai đoạn 2 = `chuyen-code-phan-he`.
   Chi tiết + gotcha: plan.md | Spec: docs/superpowers/specs/gop-db/2026-07-30-tach-phan-he-erp-hrm-design.md | Tóm tắt: .plans/gop-db/tach-phan-he-erp-hrm/design.md
 - 06/12/2026 Họp trực tuyến: ĐÃ PUSH thêm GĐ5a bảng trắng + ghi âm chỉ lưu/gửi chuyển chữ tay (api d9cc71458 · client a5e417a51 · app d8a21a87). Chưa merge. Đọc meeting-online/plan.md mục Checkpoint 06/12.
+
+- 09/12/2026 HĐ In biên bản giao nhận - bàn giao từ danh sách (giống ERP) → @nguyentrancu97 → .plans/gop-db/hd-in-bien-ban-giao-nhan-tu-danh-sach/plan.md — ✓push gop_db 09/12 (api 813b8a86c, client 5600d63f7)
+  Trạng thái: xong, đã push gop_db.
+- 09/12/2026 HĐ Hủy duyệt khi chưa phát sinh chứng từ — mọi loại HĐ, theo ERP → @nguyentrancu97 → .plans/gop-db/huy-duyet-hop-dong-theo-erp/plan.md — đang làm (BE dở, CHƯA commit — xem checkpoint 09/12)

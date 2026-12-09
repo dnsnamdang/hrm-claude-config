@@ -8,7 +8,7 @@
 
 - [Mở lại luồng lập phụ lục hợp đồng trên ERP](mo-lai-luong-phu-luc-erp/plan.md) — @nguyentrancu97 2026-12-08. gop_db-only. Mở cả luồng, gồm phụ lục bảo hành; báo giá / lập HĐ mới vẫn chặn. ✓push gop_db `01bde8feb0`. Chờ user deploy prod.
 
-- [YCXH "Đã đề nghị" chưa lập được YC lắp đặt (PYCXH-49685)](ycxh-yc-lap-dat-can-xuat-kho/plan.md) — @nguyentrancu97 2026-12-08. Chẩn đoán xong, KHÔNG phải bug: chỉ lập được cho hàng đã xuất kho. Không sửa code; chờ thủ kho xuất PDNXK-44027.
+- [YCXH "Đã đề nghị" chưa lập được YC lắp đặt (PYCXH-49685)](ycxh-yc-lap-dat-can-xuat-kho/plan.md) — @nguyentrancu97 2026-12-08. Kết luận cũ SAI; là lỗi HRM (ĐNXK loại 14 thiếu nhóm HĐ hãng), theo dõi ở `HRM/.plans/gop-db/dnxk-loai14-thieu-tab-hd-hang/`.
 
 - ⏸ [Hạch toán NV kiêm nhiệm khác công ty (phòng ban kiêm nhiệm theo cty hạch toán)](hach-toan-nhan-vien-kiem-nhiem/plan.md) — @nguyentrancu97 2026-12-07. PENDING chờ anh Cường xong HRM issue #166 (công ty cho kiêm nhiệm). Đã khảo sát, chưa code; khi mở lại hỏi user 4 điểm trong plan. Tham khảo ô "Phòng ban NV" đã làm ở PKT 12463.
 
