@@ -19,6 +19,13 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
+## Chuyển 5 danh mục Vận chuyển – Bốc xếp ERP → HRM — ĐÃ ĐẨY nhánh `feat/chuyen-danh-muc-van-chuyen` (api d6bf9f17e, client 359c6c48c) → ĐÃ MERGE + PUSH gop_db (api e178af10e, client 787690c94) (2026-12-09, @junfoke) → [design](chuyen-danh-muc-van-chuyen/design.md) · [plan](chuyen-danh-muc-van-chuyen/plan.md)
+Gồm Điểm đầu, Tuyến đường, Công thức VC, Công thức VC khác, Giá bốc xếp; 5 cặp mã `master_data.*.view/.manage` mới (khuôn 2c); 4 đợt, ERP KHÔNG sửa/chặn; lên prod cả gói khi user bảo. Spec `docs/superpowers/specs/gop-db/2026-12-09-chuyen-danh-muc-van-chuyen-design.md`.
+⚠️ GOTCHA: lưu Công thức VC không được đụng dòng chi phí theo tuyến (2.632/2.639 dòng mồ côi nhưng hợp đồng VC ERP vẫn đọc, tra không lọc công thức ⇒ giữ cả id).
+
+## Phiếu + lô / tồn theo CÔNG TY ĐANG THAO TÁC ở ~12 màn chuyển đổi (huỷ giữ, gia hạn / điều chuyển giữ, nhập thẳng, PNK, điều chuyển, chuyến xe…) — ĐÃ PUSH gop_db `4d34edfcf` + develop `9984f8888` (2026-12-09, @junfoke) → [plan](ho-tro-van-hanh/plan.md)
+Kèm sửa Phiếu điều chuyển hàng sửa rồi hạch toán theo dòng cũ (gop_db `dbe1daefe`, develop `9339dc42a`). Chỉ đúng từ phiếu mới.
+
 ## #237 (ISS-202612-0135) Trung tâm phê duyệt không hiện ĐNXK chờ duyệt cho thủ kho — ĐÃ DEPLOY PROD gop_db `f94578b5f` (2026-12-09, @cuong61n) → [plan](hrm-issue-237-ttpd-thieu-dnxk-cho-thu-kho/plan.md)
 Definition ĐNXK còn đòi mã Kế toán kho dù route Lập PXK đã bỏ ⇒ sửa: mọi thủ kho của kho, mọi công ty; backfill + verify prod 0 chênh lệch.
 

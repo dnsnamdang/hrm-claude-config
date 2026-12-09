@@ -148,3 +148,8 @@ Blocked:
 
 ## Ngày 08/12/2026 (@junfoke)
 - [x] 08/12/2026 — Xử lý yêu cầu: nút "+" thêm nhanh địa chỉ giao hàng trên màn Báo giá (giống ERP) — popup dùng chung `components/assign-components/customer/DeliveryPlaceQuickAddModal.vue`, API `POST assign/customers/{id}/delivery-places` (`CustomerDeliveryPlaceService::create`, `StoreDeliveryPlaceRequest`); khác ERP: chặn KH đang khoá, chỉ nhận tỉnh/xã đang hoạt động. Push `gop_db` (api `cb46ba2c8`, client `0f916c784`) + cherry-pick `develop` (api `4779066b7`, client `c56cb6b47`).
+
+## Ngày 09/12/2026 (@junfoke)
+- [x] 09/12/2026 — Bản in báo giá: dòng TỔNG CỘNG bảng hàng lấy tổng bảng "Nhóm chi phí" (gồm cả Chi phí vận chuyển) ⇒ lệch đúng phí VC + VAT phí VC (BG-2026-01411 thừa 200k). Thêm `tableRowTotals` trong `QuotationPrintPreview.vue` chỉ cộng dòng in trong bảng; bảng Nhóm chi phí + biến điều khoản vẫn tính cả VC. Kiểm Playwright BG-2026-00366. Push `gop_db` client `cc7eb165d`.
+- [x] 09/12/2026 — Báo giá Trúng thầu không xem được "File xác nhận của khách hàng" lúc chốt (chỉ tab Báo giá trong Dự án TKT có) ⇒ `DetailQuotationResource` trả file chốt khi đang Trúng thầu, tab Files thêm bảng chỉ xem / tải, số đếm cộng cả file chốt, ẩn bảng file thường khi trống. Kiểm BG-2026-00317. Push `gop_db` api `fddbd6b05`, client `1848c7a2e`.
+- [x] 09/12/2026 — Popup Chọn hàng hoá: mở "Tìm kiếm nâng cao" mất phân trang ⇒ sửa `ProductPickerPanel.vue`, push `gop_db` client `be7546fb3`.

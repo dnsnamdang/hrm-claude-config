@@ -87,3 +87,6 @@ popup chọn HĐ / nhập seri / tuỳ chọn in), menu `sale-hub.js` 2 mục �
 Bước tiếp theo: user mở trình duyệt bấm thật (chưa kiểm UI); lấy dump prod hoặc `rbac:convert` local để thử danh sách `type=all` / meta / xuất
 (local thiếu `permissions.code` → 500 như mọi màn dùng mã quyền); user quyết có vá ERP đọc biên bản gắn HĐ HRM không.
 Blocked: DB local chưa chuyển phân quyền mới.
+
+## Ngày 09/12/2026 (@junfoke)
+- [x] 09/12/2026 — Mẫu in BBGN (BBBG-05A/06A/07A, BBGNHHVT): khối "BÊN GIAO" bị kẻ viền do CSS in chung ép viền mọi ô ⇒ ô mẫu khai `border-style:none` in không viền, chữ cùng cỡ khối Bên nhận; biến `{{DDBB}}` (chỗ ký ĐẠI DIỆN BÊN GIAO, kiểm 8 mẫu prod) bị gán địa chỉ KH ⇒ để trống ở cả 3 luồng in (HĐ, YCXH, màn BBGN), sửa mô tả biến. Push `gop_db` client `0db9302a9`, api `6b2cc31aa`. Chưa sửa: BBGNHHVT in từ YCXH mất bảng hàng hoá (`{{CHI_TIET_HANG_HOA}}`).

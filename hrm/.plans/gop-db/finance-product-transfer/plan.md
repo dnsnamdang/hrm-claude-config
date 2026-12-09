@@ -365,3 +365,7 @@ màn *Phiếu yêu cầu chuyển hàng* vào mục *Phiếu điều chuyển h�
 - Task 0.3 chờ user duyệt sửa skill `erp-to-hrm-screen` (tài sản chung, repo `hrm-claude-config`).
 - §5 design: 4 câu trả lời cho skill `entity-history` đang là **đề xuất của em**, chờ user xác nhận
   (nhất là: track những trường nào, và có cần ghi log khi xoá phiếu không).
+
+## Ngày 09/12/2026 (@junfoke)
+- [x] 09/12/2026 — Lỗi tự phát hiện khi rà màn chuyển đổi: phiếu "Đang tạo" sửa SL (1 → 3) rồi "Lưu và hạch toán" thì tồn chỉ trừ 1, dòng mới không có giá vốn, log tồn trỏ dòng đã xoá. Nguyên nhân: `snapshot()` lịch sử nạp `products` cũ, `syncDetails` xoá / tạo dòng mới, `ProductTransferAccountingService::post()` dùng `loadMissing` nên chạy trên dòng cũ ⇒ luôn đọc lại dòng hàng từ DB. Test `ProductTransferEditPostTest` (đỏ trên code cũ, xanh code mới). Push `gop_db` `dbe1daefe` + `9ade48deb`, cherry-pick `develop` `9339dc42a` + `67f8dcfa5`. Đã gửi SQL đếm log sai trên prod.
+- [x] 09/12/2026 — Phiếu điều chuyển hàng + YC điều chuyển: phiếu mới ghi theo công ty đang thao tác (đợt sửa công ty gốc ~12 màn, gop_db `4d34edfcf`, develop `9984f8888`).

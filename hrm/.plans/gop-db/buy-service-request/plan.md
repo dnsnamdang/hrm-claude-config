@@ -305,3 +305,8 @@ kiểm đó, và tôi đã bám nhầm vế thứ hai. Đã sửa để khớp E
   dòng). **KHÔNG phải lỗi dữ liệu thật**, trên dev/prod đủ. Không remap gì cả; khi nghiệm thu cột
   Nhà cung cấp phải test trên cổng dev, đừng kết luận theo local.
 - **Blocked:** không.
+
+## Ngày 09/12/2026 (@junfoke)
+- [x] 09/12/2026 — Lỗi #12595: cột Người duyệt giá thêm mã phòng; placeholder đủ các ô; chọn / nhập xong thì lỗi bắt buộc mất ngay; cỡ chữ bảng 12px; giá 2 số lẻ; tiền VAT làm tròn số nguyên, Tổng thanh toán = Thành tiền + VAT như ERP (khớp DB); sửa kèm ô VAT giới hạn 2 số lẻ cho khớp số lưu.
+- [x] 09/12/2026 — Lỗi #12596: tag "Không duyệt" lên tiêu đề màn Sửa; popup TP duyệt / KS duyệt / Từ chối / Huỷ còn 500px; Huỷ bắt buộc lý do (FE + API) và ghi vào lịch sử; yêu cầu duyệt lại giá thì bản in để trống chữ ký BKS (xét trạng thái thật, ERP cũng sai chỗ này). Thử từng mục trên giao diện (cổng tạm 3200/8200, phiếu test 151, 152). Push `gop_db` client `147bf9e8b`, api `5e39fe90c`. Chưa làm: bản in còn làm tròn số tiền về số nguyên.
+- [x] 09/12/2026 — YC mua dịch vụ: phiếu mới ghi theo công ty đang thao tác (đợt sửa công ty gốc, gop_db `4d34edfcf`).

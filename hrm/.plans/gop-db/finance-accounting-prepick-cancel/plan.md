@@ -1098,3 +1098,6 @@ Bước tiếp theo (user): review diff 2 worktree → commit; bấm tay trên d
   (Task 5 bước 6 kế toán khác công ty + bước 8 modal Lịch sử giữ hàng ERP); xoá 5 bảng bak_*_20260928.
 Blocked: không.
 ```
+
+## Ngày 09/12/2026 (@junfoke)
+- [x] 09/12/2026 — Kiểm nhận xét "huỷ giữ lấy công ty gốc": đúng, lỗi có từ lúc port (15/08, 29/09) do đọc sai `info->company_id` của ERP (thật ra là công ty đang chọn trong phiên); mục "rủi ro ERP" trong design.md là hiểu sai. Đã được sửa ở `d4d972e84` (dnsnamdang 08/12); mình sửa thêm tiêu đề bản in danh sách theo công ty đang thao tác (gop_db `4d17a6308`, develop `73c139bdf`).
