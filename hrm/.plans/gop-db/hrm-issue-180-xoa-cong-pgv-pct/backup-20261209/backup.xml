@@ -1,0 +1,156 @@
+<?xml version="1.0"?>
+
+<resultset statement="select * from shift_detail_employee_dates where employee_info_id=1413 and date='2026-12-01'" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="id">18931192</field>
+	<field name="shift_detail_id">12</field>
+	<field name="employee_info_id">1413</field>
+	<field name="working_shift_id">3</field>
+	<field name="date">2026-12-01</field>
+	<field name="created_at" xsi:nil="true" />
+	<field name="updated_at" xsi:nil="true" />
+  </row>
+</resultset>
+<?xml version="1.0"?>
+
+<resultset statement="select * from timesheet_summaries where employee_info_id=1413 and day='2026-12-01'" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="id">780222</field>
+	<field name="employee_info_id">1413</field>
+	<field name="day">2026-12-01</field>
+	<field name="labour_hour">8.0</field>
+	<field name="labour_day">1.00</field>
+	<field name="overtime_hour">0.0</field>
+	<field name="punishment_hour">0.0</field>
+	<field name="punishment_day">0.000</field>
+	<field name="minutes_late">0.0</field>
+	<field name="minutes_early">0.0</field>
+	<field name="minutes_recess_early">0.0</field>
+	<field name="minutes_recess_late">0.0</field>
+	<field name="created_at">2026-11-30 23:00:20</field>
+	<field name="updated_at">2026-12-08 22:41:22</field>
+	<field name="type_day">1</field>
+	<field name="salary_ratio">100</field>
+	<field name="overtime_minutes">0.0</field>
+	<field name="work_day_business_trip">0.0</field>
+	<field name="work_day_timekeeper_to_go">0.0</field>
+	<field name="work_day_thai_san">0.0</field>
+	<field name="work_day_ket_hon">0.0</field>
+	<field name="work_day_om">0.0</field>
+	<field name="work_day_khong_ly_do">0.0</field>
+	<field name="work_day_khong_luong">0.0</field>
+	<field name="work_day_khac">0.0</field>
+	<field name="work_day_che_do">0.0</field>
+	<field name="work_day_phep">0.0</field>
+	<field name="punishment_rule">0.000</field>
+	<field name="hour_after_converting">0.0</field>
+	<field name="is_truncated_day" xsi:nil="true" />
+	<field name="is_late">0</field>
+	<field name="is_early">0</field>
+	<field name="has_technical_business_trip">0</field>
+	<field name="data_attendance">[]</field>
+	<field name="work_day_huong_bhxh">0.00</field>
+	<field name="ca_dem">0</field>
+  </row>
+</resultset>
+<?xml version="1.0"?>
+
+<resultset statement="select d.* from timesheet_details d join timesheet_summaries s on s.id=d.timesheet_summary_id where s.employee_info_id=1413 and s.day='2026-12-01'" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="id">677478</field>
+	<field name="working_shift_id">3</field>
+	<field name="shift_detail_id">12</field>
+	<field name="timesheet_summary_id">780222</field>
+	<field name="labour_hour">8.0</field>
+	<field name="labour_day">1.00</field>
+	<field name="overtime_hour">0.0</field>
+	<field name="punishment_hour">0.0</field>
+	<field name="punishment_day">0.000</field>
+	<field name="checkin">07:43:19</field>
+	<field name="checkin_accept">08:00:00</field>
+	<field name="checkout_accept">17:00:00</field>
+	<field name="checkout">17:19:33</field>
+	<field name="minutes_late">0.0</field>
+	<field name="minutes_early">0.0</field>
+	<field name="created_at">2026-11-30 23:00:20</field>
+	<field name="updated_at">2026-12-08 22:41:22</field>
+	<field name="places">[{&quot;lat&quot;:20.9524126,&quot;lng&quot;:105.81786,&quot;type&quot;:&quot;workshift&quot;,&quot;place&quot;:&quot;189 Phan Tr\u1ecdng Tu\u1ec7, Thanh Li\u1ec7t, Thanh Tr\u00ec, H\u00e0 N\u1ed9i&quot;,&quot;id&quot;:3},{&quot;lat&quot;:&quot;20.907220&quot;,&quot;lng&quot;:&quot;105.852608&quot;,&quot;type&quot;:&quot;workshift&quot;,&quot;place&quot;:&quot;WV43+V2Q Thanh Tr\u00ec, H\u00e0 N\u1ed9i&quot;,&quot;id&quot;:3},{&quot;lat&quot;:&quot;20.90850487275391&quot;,&quot;lng&quot;:&quot;105.85283230827993&quot;,&quot;type&quot;:&quot;workshift&quot;,&quot;place&quot;:&quot;WV53+849, Li\u00ean Ninh, Thanh Tr\u00ec, H\u00e0 N\u1ed9i, Vi\u1ec7t Nam&quot;,&quot;id&quot;:3}]</field>
+	<field name="checkin_out_center" xsi:nil="true" />
+	<field name="recess_checkout" xsi:nil="true" />
+	<field name="recess_checkin" xsi:nil="true" />
+	<field name="recess_checkout_accept" xsi:nil="true" />
+	<field name="recess_checkin_accept" xsi:nil="true" />
+	<field name="minutes_recess_early">0.0</field>
+	<field name="minutes_recess_late">0.0</field>
+	<field name="punishment_rule">0.00</field>
+  </row>
+</resultset>
+<?xml version="1.0"?>
+
+<resultset statement="select * from job_assignment_notes where id=33391" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="id">33391</field>
+	<field name="total_minutes">0.3</field>
+	<field name="note" xsi:nil="true" />
+	<field name="status">2</field>
+	<field name="work_type">1</field>
+	<field name="company_id">1</field>
+	<field name="department_id">51</field>
+	<field name="created_by">987</field>
+	<field name="part_id">11</field>
+	<field name="updated_by">987</field>
+	<field name="created_at">2026-11-28 13:35:49</field>
+	<field name="updated_at">2026-11-28 13:36:06</field>
+	<field name="checkin">1</field>
+	<field name="checkout">1</field>
+	<field name="code">PGV-33391</field>
+	<field name="reason_of_approver" xsi:nil="true" />
+  </row>
+</resultset>
+<?xml version="1.0"?>
+
+<resultset statement="select * from job_assignment_note_details where job_assignment_note_id=33391" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="id">33518</field>
+	<field name="job_type">1</field>
+	<field name="object_id">1</field>
+	<field name="object_value">CÔNG TY CỔ PHẦN AUTO CAPITAL</field>
+	<field name="place">162 Phạm Văn Đồng, Đông Ngạc, Hà Nội</field>
+	<field name="place_lat">21.072052</field>
+	<field name="place_lng">105.785145</field>
+	<field name="job_description">kiểm tra công trình</field>
+	<field name="intend_start_at">2026-11-28 14:35:00</field>
+	<field name="intend_end_at">2026-11-28 14:50:00</field>
+	<field name="job_assignment_note_id">33391</field>
+	<field name="work_type">1</field>
+	<field name="company_id">1</field>
+	<field name="department_id">51</field>
+	<field name="created_by">987</field>
+	<field name="part_id">11</field>
+	<field name="updated_by">987</field>
+	<field name="created_at">2026-11-28 13:35:49</field>
+	<field name="updated_at">2026-11-28 13:35:49</field>
+	<field name="customer_id">21046</field>
+	<field name="from_place" xsi:nil="true" />
+  </row>
+</resultset>
+<?xml version="1.0"?>
+
+<resultset statement="select * from job_assignment_employees where job_assignment_note_id=33391" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="id">33625</field>
+	<field name="employee_id">1408</field>
+	<field name="job_assignment_note_id">33391</field>
+	<field name="company_id">1</field>
+	<field name="department_id">51</field>
+	<field name="created_by">987</field>
+	<field name="part_id">11</field>
+	<field name="updated_by">987</field>
+	<field name="created_at">2026-11-28 13:35:49</field>
+	<field name="updated_at">2026-11-28 13:35:49</field>
+	<field name="result" xsi:nil="true" />
+  </row>
+</resultset>
+<?xml version="1.0"?>
+
+<resultset statement="select * from timesheet_detail_job_assignments where job_assignment_note_id=33391" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"></resultset>

@@ -1,0 +1,41 @@
+# Báo giá: cho sửa Tỷ giá + tính lại số tiền quy đổi VNĐ (HRM issue #198 · ISS-202612-0096) — @cuong61n
+
+Nguồn: tin nhắn Nguyễn Thị Thu Huyền 09:54 08/12/2026 ("bình thường logic vẫn sửa được [tỷ giá], trên báo giá không cho sửa — sửa lại cho sửa tỷ giá và tính lại các số tiền quy đổi sang VNĐ khi sửa tỷ giá"). Nhánh `gop_db` (worktree `gop_db-api` / `gop_db-client`, client :3002, API :8003).
+
+## Phase 1 — Điều tra
+
+- [x] 09/12 Đọc issue 198 trên DB prod `hrm_erp_gop` (chỉ đọc): không có đính kèm / bình luận.
+  - Hiện trạng: màn Thêm/Sửa báo giá chỉ HIỂN THỊ dòng "Tỷ giá: 1 <tiền> = x VND" (chữ, không sửa được). Tỷ giá chốt từ `currencies.exchange_rate` lúc tạo, lưu `quotations.exchange_rate`; `update()` chỉ ghi lại khi cột đang rỗng ⇒ không bao giờ đổi được.
+  - Số tiền quy VNĐ (`~VND` ở footer, `total_sale_vnd` → cấp duyệt) đều tính động = tổng ngoại tệ × `quotations.exchange_rate` ⇒ sửa tỷ giá là tự tính lại, không phải lưu cột VNĐ nào.
+
+## Phase 2 — Sửa
+
+- [x] 09/12 BE: `QuotationStoreRequest` / `QuotationUpdateRequest` nhận `exchange_rate` (`numeric|gt:0`, message lang file). `QuotationService::resolveQuotationExchangeRate()` mới: không chọn tiền / VNĐ → 1 (chuẩn hoá mã `VNĐ` Đ→D), user nhập > 0 → lấy số đó, còn lại → tỷ giá danh mục. Dùng ở `create()`, `update()` (gửi `exchange_rate` là ghi; không gửi giữ luật cũ; nhánh đổi dự án chỉ nhận tỷ giá FE khi tiền tệ chốt trùng tiền FE gửi). Lịch sử thêm trường "Tỷ giá".
+- [x] 09/12 BE: `erp-reprice` nhận `exchange_rate` ⇒ đơn giá hàng ERP (= giá VNĐ ERP ÷ tỷ giá) quy đổi theo tỷ giá của báo giá, khớp `enforceErpProductPrice()` lúc lưu.
+- [x] 09/12 FE `pages/assign/quotations/_id/edit.vue`: dòng "Tỷ giá: 1 <tiền> = [ô] VND" thành `V2BaseCurrencyInput` (4 số lẻ) khi được sửa + tiền ≠ VNĐ (xem thì vẫn là chữ); `exchangeRate` đọc `form.exchange_rate` ⇒ `~VND` footer + cấp duyệt tính lại ngay; sửa tỷ giá → 500ms sau tính lại đơn giá hàng ERP; đổi loại tiền ⇒ ô về tỷ giá danh mục của tiền mới; ô trống/≤0 báo đỏ dưới ô, chặn cả Lưu nháp; gửi `exchange_rate` khi lưu + khi tính lại giá ERP.
+- [x] 09/12 Kiểm (local `local_hrm_erp`, tinker, rollback): resolver 7 ca (VNĐ+25000→1, USD+25000→25000, USD trống/0/chữ→26520 danh mục, JPY 170.5); `repriceErpItems` SP 3897 USD: danh mục 12,858.22 → tỷ giá 13,260 ra 25,716.44, VNĐ bỏ qua tỷ giá; `update()` BG-2026-00219: đổi USD + 20,000 → `total_sale_vnd` = 115,744,000 × 20,000, sửa 25,000 → tính lại đúng, không gửi tỷ giá giữ 25,000, VNĐ + 25,000 → 1; lịch sử ghi `Tỷ giá 1 → 20,000`. FE: compile template + script không lỗi, :3002 trả 200. Chưa test bằng trình duyệt (chờ user quyết).
+- [x] 09/12 Test trình duyệt (Playwright, client :3002 + API :8003, TK namdangit, BG-2026-00219 đổi tạm sang USD trong DB local rồi đã trả nguyên trạng + xoá dòng lịch sử test):
+  - Ô Tỷ giá hiện 26,520; sửa 13,260 → ~VND đổi ngay (115,749,192 → 57,874,596), ~2s sau đơn giá bán ERP tự tính lại (75.26 → 150.53).
+  - Xoá trống + Lưu nháp → viền đỏ + "Bắt buộc phải nhập", không gửi API. Nhập 25,000 + Lưu nháp → PUT gửi `exchange_rate: 25000`, 200, về danh sách; DB lưu 25,000, đơn giá ERP BE quy lại (1,996,000 / 25,000 = 79.84); lịch sử "Tỷ giá 26,520 → 25,000". Mở lại: hiện 25,000, không còn popup lệch giá.
+  - Màn chi tiết hiện chữ "1 USD = 25,000 VND"; màn tạo mới: VNĐ ẩn ô, chọn USD → 26,520, EUR → 30,792.68, về VNĐ → ẩn.
+  - BE rule: 0 / -5 → "Phải lớn hơn 0.", "abc" → "Không hợp lệ".
+- [x] 09/12 Lỗi tìm ra khi test + đã sửa: sửa tỷ giá thì GIÁ NHẬP hàng ERP không đổi theo (erp-reprice chỉ trả giá bán) ⇒ LN nhảy 80.71% → 125.88%, cấp duyệt xem trước sai tới khi lưu. Sửa FE `rescaleErpCostPrices()`: giá nhập hàng ERP quy theo tỷ giá cũ/mới, mỗi dòng nhớ mốc gốc để không cộng dồn sai số (xoá trống rồi gõ lại không lấy nhầm tỷ giá danh mục làm mốc). Test lại: 25,000 → 20,000 giá nhập 50.9 → 63.63, LN 80.71% → 80.69%; về 25,000 trả đúng 50.9 / 79.84.
+- [x] 09/12 Ngày "(26/10/2026)" + icon dòng Tỷ giá dùng `.text-muted` (= ĐỎ trong hrm-client) đứng cạnh dòng lỗi dễ nhầm ⇒ đổi xám `#6b7280`.
+- [x] 09/12 Rà câu hỏi user "báo giá toàn hàng ERP sửa tỷ giá không đổi tổng VNĐ có sai không": không sai — luật sẵn có, BE `enforceErpProductPrice` mỗi lần lưu đặt giá ERP = giá VNĐ ERP ÷ tỷ giá; LN giữ nguyên. Lộ lỗi CÓ SẴN: dòng ERP giảm giá theo % không tính lại số tiền giảm khi giá ERP đổi (cả FE `repriceErpRows` lẫn BE) — đã báo user, CHƯA sửa. Câu hỏi nghiệp vụ cho chị Huyền: giá USD hàng ERP đổi theo tỷ giá hay giữ cố định.
+- [x] 09/12 Commit + push `gop_db` (user cho phép): API `b0f28b026` (merge `4c700a8ad`), client `6ccbc49d0` (merge `608c126a8`). Client không đụng `WrInformationRequestForm.vue` đang sửa dở của phiên khác.
+- [x] 09/12 Deploy prod bản v1: prod đang có lần build khác (11:09, kéo trước khi push) ⇒ chờ xong rồi chạy lại `~/build_tpe.sh` (bản v1 sau được thay bằng Phase 3).
+
+## Phase 3 — Làm giống ERP + sửa lỗi giảm giá % (user 09/12: "lỗi phải sửa; tỷ giá ERP làm thế nào thì làm giống")
+
+- [x] 09/12 Tra ERP (TanPhatDev): báo giá bán (quotations / project_quotations / firm quotations) KHÔNG có tiền tệ / tỷ giá. Chỗ duy nhất sửa tỷ giá là màn Tính giá `orders/price_calculates`: ô "Tỉ giá" gõ tay, giá ngoại tệ GIỮ NGUYÊN, VNĐ = ngoại tệ × tỷ giá tính động (`PriceCalculateProduct.supplier_price_exchange`). ⇒ Sửa tỷ giá chỉ đổi số VNĐ, không đổi giá ngoại tệ (kể cả hàng ERP).
+- [x] 09/12 Prod: 3 báo giá ngoại tệ (2 AUD, 1 USD); `currencies.exchange_rate` tự cập nhật hằng ngày 03:01 ⇒ không quy giá ERP theo tỷ giá danh mục được (giá USD trôi theo ngày) ⇒ tách cột.
+- [x] 09/12 BE: migration cột `quotations.erp_exchange_rate` (tỷ giá đã dùng quy giá VNĐ của ERP sang tiền báo giá; chốt khi tạo / sao chép / đổi tiền tệ; backfill = exchange_rate). Mọi chỗ quy giá ERP đọc cột này; `exchange_rate` (user sửa) chỉ còn dùng quy VNĐ.
+- [x] 09/12 FE: bỏ phần tự tính lại giá bán/giá nhập ERP khi sửa tỷ giá; quy giá ERP (thêm hàng, đổi ĐVT, erp-reprice) theo `erp_exchange_rate`.
+- [x] 09/12 Lỗi giảm giá %: giá ERP đổi (đổi bảng giá, đồng ý giá mới, BE lúc lưu) thì dòng GG theo % tính lại số tiền giảm, GG theo tiền tính lại % — FE `repriceErpRows` + BE `enforceErpProductPrice` (công thức Rule 6 của sao chép).
+- [x] 09/12 Kèm: đổi loại tiền mà không gửi tỷ giá ⇒ BE về tỷ giá danh mục của tiền mới (trước giữ số của tiền cũ); popup "Đơn giá hàng hoá đã thay đổi" hiện đúng mã tiền báo giá (trước cứng "VNĐ").
+- [x] 09/12 Test BE (tinker, rollback, BG-2026-00219 đổi tạm USD): sửa tỷ giá 20,000 ⇒ giá 75.26 / giá nhập 47.98 giữ nguyên, `erp_exchange_rate` giữ 26,520, VNĐ 113,752,236 → 85,786,000; lưu lại vẫn 75.26; giá ERP đổi (erp rate 13,260) ⇒ 150.53, GG 10% 7.53 → 15.05; GG tiền 10 ⇒ % = 13.2873; đổi EUR ⇒ 30,792.68 / 30,792.68; báo giá cũ chưa có cột sửa 21,000 ⇒ erp rate chốt 26,000. phpunit 4 file báo giá 10/10 OK. Migration local chạy OK.
+- [x] 09/12 Test trình duyệt (:3002): sửa tỷ giá 20,000 ⇒ dòng 1 vẫn 47.98 / 75.26 / 10% / 7.53, ~VND 85,786,000, KHÔNG gọi erp-reprice; giá lưu 70 (GG 7) ⇒ popup "70 → 75.26", Đồng ý ⇒ 75.26 / GG 7.53; Lưu nháp ⇒ DB rate 20,000 / erp 26,520 / 75.26 / 7.53, lịch sử ghi Tỷ giá + Giá bán + GG (đ). Dữ liệu test đã trả nguyên trạng, xoá lịch sử test.
+- [x] 09/12 Rà app TPE_APP: không có báo giá / tỷ giá ⇒ không sửa.
+- [x] 09/12 Commit + push gop_db: API `0ce7ddc55` (merge `de7494d59`), client `3d65e91e6` (merge `420f2e34c`).
+- [x] 09/12 Deploy prod v2: lần chờ build đầu rớt SSH (255) ⇒ v1 không lên prod; vòng chờ sau kẹt vì 2 tiến trình chờ bỏ dở của phiên khác (02/12, 07/12) có chữ `build_tpe.sh` (không đụng) ⇒ gọi thẳng `build_tpe.sh` (có khoá chống trùng). Prod lên API `de7494d59` / client `420f2e34c`; migration `erp_exchange_rate` chạy OK (372ms); 667 báo giá backfill đủ, 0 null, 0 lệch; 3 báo giá ngoại tệ (2 AUD 17,457.59, 1 USD 26,230) giữ nguyên tỷ giá; FE build xong, web 200, log không có lỗi cột mới.
+- Còn chờ user chốt: (1) cảnh báo khi tỷ giá lệch nhiều danh mục (đề xuất cảnh báo, không chặn); (2) hàng ERP thêm sau khi sửa tỷ giá vẫn quy theo tỷ giá chốt (đề xuất giữ); (3) lỗi cũ tự duyệt #10797 so ngưỡng 1,000 theo tiền báo giá chứ không quy VNĐ ⇒ báo giá ngoại tệ gần như không tự duyệt; (4) xác nhận mục đích với chị Huyền: tỷ giá sửa tay = tỷ giá chốt với khách để quy VNĐ, giá USD giữ nguyên.

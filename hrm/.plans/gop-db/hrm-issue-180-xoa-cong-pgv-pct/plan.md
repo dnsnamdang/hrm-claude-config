@@ -1,0 +1,25 @@
+# Issue #180 (ISS-202612-0078) — xoá công, xoá phiếu giao việc, sửa phiếu công tác, giải đáp chấm vào/ra — @cuong61n
+
+- [x] 09/12 Tra cứu 4 yêu cầu trên PROD (hrm_erp_gop), chỉ đọc; tự kiểm lại số liệu agent đưa về bằng truy vấn trực tiếp
+  - Bẫy: `timesheets.employee_info_id` lưu mã chấm công (ssn), không phải `employee_infos.id`
+  - (1) Dương Văn Thắng (1413, ssn 12510564) ngày 01/12: 2 lượt chấm 8215016 (07:43 máy Lắp đặt Liên Ninh) + 8218124 (17:19 app). Hai cách về 0 công: xoá ca ngày đó qua màn Phân ca tổng hợp (không tính vắng) HOẶC xoá 2 lượt chấm rồi tính lại (thành 1 ngày vắng KLĐ) → cần hỏi chị Huyền muốn kiểu nào
+  - (2) PGV 33391 (Hà Mạnh Cường 1408, ngày 28/11, đã duyệt, tích chấm vào/ra 14:35–14:50) làm ngày 28/11 thiếu chấm ra → công 0.5 + KLĐ 0.5 (summary 690544). Không có lối xoá trên giao diện (chỉ xoá được khi Đang tạo). Xoá: employees 33625, details 33518, phiếu 33391, rồi `calc:employee_timesheet 1408 2026-11-28 2026-11-28`
+  - (3) PCT 11351: chỉ 1 NV Vũ Văn Bản (1975), đến 05/12 17:30. Ngày 05/12 Bản không chấm, đã có tra soát 47686 (nghỉ phép) duyệt 09/12 07:02 → 05/12 hiện 1.0 công (phép). Sửa: `business_trip_employees.to_time_actual` 449470 = 2026-12-04 17:30 (như duyệt "Kết thúc sớm") + tính lại 04–05/12
+  - (4) Ô "Chấm vào/Chấm ra" trên phiếu công tác chỉ có hiệu lực khi phiếu nhập giờ bắt đầu/kết thúc ca, và chỉ quyết định tính đi muộn/về sớm — KHÔNG miễn chấm công. Ngày không có lượt chấm = vắng KLĐ (trừ lễ, NV miễn chấm, ngày xuất phát có tích "Đủ công ngày xuất phát")
+  - Phát hiện thêm (chưa sửa): route `timesheet/job-assignment` khai `' middleware'` có dấu cách ⇒ không có `auth:api`; điều kiện ngày cuối công tác `TimesheetSummaryService.php:436-440` không bao giờ đúng; service xoá PGV không xoá bảng con
+- [x] 09/12 Sửa dữ liệu PROD (user chốt: Thắng → "xoá ca"). Sao lưu trước: `backup-20261209/backup.xml` + `backup2.xml` (mọi dòng bị xoá/sửa + công trước khi tính lại)
+  - (1) Thắng 01/12: gọi đúng `ShiftDetailEmployeeDateController::destroy` qua `tinker --execute` → xoá ca 18931192, tổng hợp 780222, chi tiết 677478; lịch sử phân ca id 1775 ghi được nhưng `company_id` NULL (chạy không đăng nhập) → gán tay = 1 để hiện ở màn lịch sử, `changed_by` để trống (thao tác hệ thống). 2 lượt chấm 8215016/8218124 giữ nguyên, không còn được tính
+  - (2) PGV 33391: xoá employees 33625, details 33518, phiếu 33391 (không có dòng ở timesheet_detail_job_assignments / Trung tâm phê duyệt) → `calc:employee_timesheet 1408 2026-11-28` → summary 690544: công 0.5→1.0, vắng KLĐ 0.5→0, phép 0.5
+  - (3) PCT 11351: `business_trip_employees.to_time_actual` 449470 = 2026-12-04 17:30 (đúng cột thao tác "Kết thúc sớm" ghi) → `calc:employee_timesheet 1975 2026-12-04 2026-12-05` → 04/12 1.0, 05/12 1.0 (phép 1.0), KLĐ 0 — không đổi như dự kiến
+  - Bẫy: `php artisan tinker <file>` qua ssh treo chờ nhập (không chạy file) → dùng `tinker --execute="$(cat file)" < /dev/null`
+  - Trạng thái: xong, chờ chị Huyền kiểm trên bảng công
+- [x] 09/12 User: "phải chỉnh phiếu cũng hiện 04/12" → PROD `business_trip_assigns.to_time` 11351: 05/12 17:30 → 04/12 17:30 (giá trị cũ trong backup2.xml); tiêu đề ở Trung tâm phê duyệt (`approval_inbox_items` 8961) đổi "02/12/2026 - 05/12/2026" → "02/12/2026 - 04/12/2026"; tính lại công 1975 ngày 04–05/12: không đổi (1.0 / 1.0 phép, KLĐ 0)
+- [x] 09/12 User: "xoá phiếu giao việc chỉ xoá bảng chính → sửa lỗi này luôn" — hrm-api gop_db (worktrees/gop_db-api), `JobAssignmentNoteService::delete()`
+  - Nghiệp vụ: xoá phiếu giao việc Đang tạo thì xoá luôn chi tiết, nhân viên thực hiện, liên kết công — không để dữ liệu mồ côi
+  - Kỹ thuật: bọc transaction + `lockForUpdate`, vẫn chỉ xoá khi status = Đang tạo, trả 0/1 như cũ (controller giữ nguyên 404 khi 0)
+  - Kiểm (tinker DB local, rollback): phiếu Đang tạo → xoá 4/4 bảng; phiếu Đã duyệt → trả 0, giữ nguyên 4 bảng; id không tồn tại → 0. `php -l` sạch
+  - Trạng thái: commit 48d386bf1 trên gop_db (hrm-api), push + deploy PROD 09/12
+- [x] 09/12 User "sửa đi": điều kiện ngày cuối công tác `TimesheetSummaryService.php` (2 chỗ, phiếu kỹ thuật + phiếu thường) — hrm-api gop_db, commit 48d386bf1, deploy PROD 09/12
+  - Nghiệp vụ: ngày cuối phiếu, phiếu kết thúc sớm hơn giờ ra ca thì giờ ra bắt buộc = giờ kết thúc phiếu (về theo phiếu không bị tính về sớm / thiếu chấm ra). Phiếu kết thúc TRƯỚC giờ vào ca (00:00, 06:30…) thì giữ giờ ra của ca
+  - Kỹ thuật: `A > B && B > A` (luôn sai) → `checkout_accept > to_time && (!checkin_accept || to_time > checkin_accept)`
+  - Kiểm: lọc PROD phiếu đã duyệt kết thúc 01/11–09/12 trước 17:00 → 15 NV-ngày; chạy `calcTimesheetEmployee` trên PROD bằng tinker trong transaction rồi rollback (bản code mới nạp dưới tên class khác), so cũ ↔ mới: giờ ra bắt buộc đổi đúng theo phiếu (16:00, 12:00, 09:00…), công 15/15 không đổi. Lần đầu (chưa có chặn giờ vào ca) NV 1662 ngày 30/11 (phiếu kết thúc 00:00) mất 1 công → thêm chặn, chạy lại hết. Đã xác nhận updated_at các dòng không đổi (rollback sạch)

@@ -1,0 +1,184 @@
+<?xml version="1.0"?>
+
+<resultset statement="select * from business_trip_assigns where id=11351" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="id">11351</field>
+	<field name="place">Công Ty Cổ Phần Thiên Hà Kameda, 30 QL5, thôn Bến, Thượng Hồng, Hưng Yên</field>
+	<field name="place_lat">20.9141662</field>
+	<field name="place_lng">106.1116702</field>
+	<field name="customer_id" xsi:nil="true" />
+	<field name="company_id">11</field>
+	<field name="department_id">170</field>
+	<field name="created_by">1540</field>
+	<field name="part_id">110</field>
+	<field name="updated_by">1698</field>
+	<field name="created_at">2026-12-01 21:27:35</field>
+	<field name="updated_at">2026-12-02 08:43:21</field>
+	<field name="contract_employee" xsi:nil="true" />
+	<field name="contract_timekeeper_to_go" xsi:nil="true" />
+	<field name="description">Lắp đặt hệ dán thùng</field>
+	<field name="from_time">2026-12-02 09:00:00</field>
+	<field name="to_time">2026-12-05 17:30:00</field>
+	<field name="time_to_go">2026-12-02 08:30:00</field>
+	<field name="timekeeping_begin_day">10:30:00</field>
+	<field name="timekeeping_place">Công Ty Cổ Phần Thiên Hà Kameda, 30 QL5, thôn Bến, Thượng Hồng, Hưng Yên</field>
+	<field name="timekeeping_lat">20.9141662</field>
+	<field name="timekeeping_lng">106.1116702</field>
+	<field name="full_timekeeper">0</field>
+	<field name="has_timekeeper_to_go">0</field>
+	<field name="route" xsi:nil="true" />
+	<field name="vehicle" xsi:nil="true" />
+	<field name="travel_time" xsi:nil="true" />
+	<field name="timekeeper_to_go" xsi:nil="true" />
+	<field name="note" xsi:nil="true" />
+	<field name="status">2</field>
+	<field name="contract_code" xsi:nil="true" />
+	<field name="customer_name">Nhà máy Kameda</field>
+	<field name="from_place" xsi:nil="true" />
+	<field name="reason_of_approver" xsi:nil="true" />
+	<field name="fixed_position">0</field>
+	<field name="places">[]</field>
+	<field name="erp_id" xsi:nil="true" />
+  </row>
+</resultset>
+<?xml version="1.0"?>
+
+<resultset statement="select * from business_trip_employees where id=449470" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="id">449470</field>
+	<field name="employee_id">1975</field>
+	<field name="business_trip_assign_id">11351</field>
+	<field name="company_id">11</field>
+	<field name="department_id" xsi:nil="true" />
+	<field name="created_by">1540</field>
+	<field name="part_id" xsi:nil="true" />
+	<field name="updated_by" xsi:nil="true" />
+	<field name="created_at">2026-12-01 21:27:35</field>
+	<field name="updated_at">2026-12-01 21:27:35</field>
+	<field name="to_time_actual" xsi:nil="true" />
+	<field name="result" xsi:nil="true" />
+  </row>
+</resultset>
+<?xml version="1.0"?>
+
+<resultset statement="select * from timesheet_summaries where employee_info_id=1408 and day='2026-11-28'" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="id">690544</field>
+	<field name="employee_info_id">1408</field>
+	<field name="day">2026-11-28</field>
+	<field name="labour_hour">4.0</field>
+	<field name="labour_day">0.50</field>
+	<field name="overtime_hour">0.0</field>
+	<field name="punishment_hour">0.0</field>
+	<field name="punishment_day">0.000</field>
+	<field name="minutes_late">0.0</field>
+	<field name="minutes_early">0.0</field>
+	<field name="minutes_recess_early">0.0</field>
+	<field name="minutes_recess_late">0.0</field>
+	<field name="created_at">2026-11-27 23:00:15</field>
+	<field name="updated_at">2026-12-08 22:33:28</field>
+	<field name="type_day">1</field>
+	<field name="salary_ratio">100</field>
+	<field name="overtime_minutes">0.0</field>
+	<field name="work_day_business_trip">0.0</field>
+	<field name="work_day_timekeeper_to_go">0.0</field>
+	<field name="work_day_thai_san">0.0</field>
+	<field name="work_day_ket_hon">0.0</field>
+	<field name="work_day_om">0.0</field>
+	<field name="work_day_khong_ly_do">0.5</field>
+	<field name="work_day_khong_luong">0.0</field>
+	<field name="work_day_khac">0.0</field>
+	<field name="work_day_che_do">0.0</field>
+	<field name="work_day_phep">0.5</field>
+	<field name="punishment_rule">0.000</field>
+	<field name="hour_after_converting">0.0</field>
+	<field name="is_truncated_day" xsi:nil="true" />
+	<field name="is_late">0</field>
+	<field name="is_early">0</field>
+	<field name="has_technical_business_trip">0</field>
+	<field name="data_attendance">[{&quot;id&quot;:15159,&quot;total_day&quot;:0.5,&quot;start_time&quot;:&quot;2026-11-28 14:31:00&quot;,&quot;end_time&quot;:&quot;2026-11-28 17:30:00&quot;}]</field>
+	<field name="work_day_huong_bhxh">0.00</field>
+	<field name="ca_dem">0</field>
+  </row>
+</resultset>
+<?xml version="1.0"?>
+
+<resultset statement="select * from timesheet_summaries where employee_info_id=1975 and day between '2026-12-04' and '2026-12-05'" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <row>
+	<field name="id">784527</field>
+	<field name="employee_info_id">1975</field>
+	<field name="day">2026-12-04</field>
+	<field name="labour_hour">8.0</field>
+	<field name="labour_day">1.00</field>
+	<field name="overtime_hour">0.0</field>
+	<field name="punishment_hour">0.0</field>
+	<field name="punishment_day">0.000</field>
+	<field name="minutes_late">0.0</field>
+	<field name="minutes_early">0.0</field>
+	<field name="minutes_recess_early">0.0</field>
+	<field name="minutes_recess_late">0.0</field>
+	<field name="created_at">2026-12-03 23:00:21</field>
+	<field name="updated_at">2026-12-08 22:54:49</field>
+	<field name="type_day">1</field>
+	<field name="salary_ratio">100</field>
+	<field name="overtime_minutes">0.0</field>
+	<field name="work_day_business_trip">0.0</field>
+	<field name="work_day_timekeeper_to_go">0.0</field>
+	<field name="work_day_thai_san">0.0</field>
+	<field name="work_day_ket_hon">0.0</field>
+	<field name="work_day_om">0.0</field>
+	<field name="work_day_khong_ly_do">0.0</field>
+	<field name="work_day_khong_luong">0.0</field>
+	<field name="work_day_khac">0.0</field>
+	<field name="work_day_che_do">0.0</field>
+	<field name="work_day_phep">0.0</field>
+	<field name="punishment_rule">0.000</field>
+	<field name="hour_after_converting">0.0</field>
+	<field name="is_truncated_day" xsi:nil="true" />
+	<field name="is_late">0</field>
+	<field name="is_early">0</field>
+	<field name="has_technical_business_trip">0</field>
+	<field name="data_attendance">[]</field>
+	<field name="work_day_huong_bhxh">0.00</field>
+	<field name="ca_dem">0</field>
+  </row>
+
+  <row>
+	<field name="id">785936</field>
+	<field name="employee_info_id">1975</field>
+	<field name="day">2026-12-05</field>
+	<field name="labour_hour">8.0</field>
+	<field name="labour_day">1.00</field>
+	<field name="overtime_hour">0.0</field>
+	<field name="punishment_hour">0.0</field>
+	<field name="punishment_day">0.000</field>
+	<field name="minutes_late">0.0</field>
+	<field name="minutes_early">0.0</field>
+	<field name="minutes_recess_early">0.0</field>
+	<field name="minutes_recess_late">0.0</field>
+	<field name="created_at">2026-12-04 23:00:19</field>
+	<field name="updated_at">2026-12-09 07:02:10</field>
+	<field name="type_day">1</field>
+	<field name="salary_ratio">100</field>
+	<field name="overtime_minutes">0.0</field>
+	<field name="work_day_business_trip">0.0</field>
+	<field name="work_day_timekeeper_to_go">0.0</field>
+	<field name="work_day_thai_san">0.0</field>
+	<field name="work_day_ket_hon">0.0</field>
+	<field name="work_day_om">0.0</field>
+	<field name="work_day_khong_ly_do">0.0</field>
+	<field name="work_day_khong_luong">0.0</field>
+	<field name="work_day_khac">0.0</field>
+	<field name="work_day_che_do">0.0</field>
+	<field name="work_day_phep">1.0</field>
+	<field name="punishment_rule">0.000</field>
+	<field name="hour_after_converting">0.0</field>
+	<field name="is_truncated_day" xsi:nil="true" />
+	<field name="is_late">0</field>
+	<field name="is_early">0</field>
+	<field name="has_technical_business_trip">0</field>
+	<field name="data_attendance">[]</field>
+	<field name="work_day_huong_bhxh">0.00</field>
+	<field name="ca_dem">0</field>
+  </row>
+</resultset>

@@ -26,6 +26,12 @@ Gồm Điểm đầu, Tuyến đường, Công thức VC, Công thức VC khác,
 ## Phiếu + lô / tồn theo CÔNG TY ĐANG THAO TÁC ở ~12 màn chuyển đổi (huỷ giữ, gia hạn / điều chuyển giữ, nhập thẳng, PNK, điều chuyển, chuyến xe…) — ĐÃ PUSH gop_db `4d34edfcf` + develop `9984f8888` (2026-12-09, @junfoke) → [plan](ho-tro-van-hanh/plan.md)
 Kèm sửa Phiếu điều chuyển hàng sửa rồi hạch toán theo dòng cũ (gop_db `dbe1daefe`, develop `9339dc42a`). Chỉ đúng từ phiếu mới.
 
+## #226 (ISS-202612-0124) Mẫu in báo giá: SĐT + Email kinh doanh dưới chữ ký như ERP — ĐÃ DEPLOY PROD gop_db client `f01749db7` (2026-12-09, @cuong61n) → [plan](hrm-issue-226-mau-in-bao-gia-sdt/plan.md)
+
+## #235 (ISS-202612-0133) Chiết khấu gói bảo dưỡng không lấy theo quy chế — ĐÃ DEPLOY PROD gop_db client `55d9ca235`, e2e 7/7 (2026-12-09, @cuong61n) → [plan](hrm-issue-235-chiet-khau-thiet-bi-bao-duong/plan.md)
+
+## #198 (ISS-202612-0096) Báo giá: cho sửa Tỷ giá (chỉ đổi số quy VNĐ như ERP) + GG % theo giá ERP mới — ĐÃ DEPLOY PROD gop_db API `de7494d59` / client `420f2e34c` (2026-12-09, @cuong61n) → [plan](hrm-issue-198-sua-ty-gia-bao-gia/plan.md)
+
 ## #237 (ISS-202612-0135) Trung tâm phê duyệt không hiện ĐNXK chờ duyệt cho thủ kho — ĐÃ DEPLOY PROD gop_db `f94578b5f` (2026-12-09, @cuong61n) → [plan](hrm-issue-237-ttpd-thieu-dnxk-cho-thu-kho/plan.md)
 Definition ĐNXK còn đòi mã Kế toán kho dù route Lập PXK đã bỏ ⇒ sửa: mọi thủ kho của kho, mọi công ty; backfill + verify prod 0 chênh lệch.
 
