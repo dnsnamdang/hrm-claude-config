@@ -118,12 +118,22 @@ api/client checkout `gop_db`, `composer install` (`build_tpe.sh` KHÔNG tự cà
 Khác hành vi đã gặp (báo user quyết, không tự sửa): gop_db bật lại chặn "Ngày bắt đầu phân ca không được là ngày quá khứ"
 (commit `5392c0a67e`) — code cũ Toyota tạm bỏ; sửa bảng phân ca cũ phải đổi ngày bắt đầu sang hôm nay.
 
-## 4. PROD (khi user duyệt giờ)
+## 4. PROD (khi user duyệt giờ) — script thật đã chạy cho Toyota: plan.md Phase 2
+0. **Trước giờ dừng**: đẩy code lên `gop_db`; FE checkout `gop_db` + `yarn install --frozen-lockfile` + build ra thư mục riêng
+   (`NUXT_BUILD_DIR=<client>/.nuxt-gop yarn run build`, ~7 phút) trong khi web cũ vẫn chạy ⇒ giờ dừng chỉ còn ~7 phút.
+   `/var/www/<cty>` và `shared/` thuộc root ⇒ file tạm để ở `~/<cty>-gopdb/`, build để trong thư mục client.
+   User DB của cổng chỉ có quyền trên DB của nó ⇒ backup/tạo DB sao lưu/đọc `hrm_erp_gop` dùng user `hrm_tpe`;
+   chạy artisan bằng `DB_USERNAME=hrm_tpe DB_PASSWORD=… php7.4 artisan …` (biến môi trường thắng `.env`, không sửa `.env` cổng;
+   kiểm trước bằng tinker in `config('database.connections.mysql.username')`). KHÔNG `set -e` cùng `| grep -v` (grep không ra dòng ⇒ thoát giữa chừng).
 1. Báo trước; `artisan down` cổng; dừng worker của cổng; xả `jobs`.
 2. Backup DB cũ (giữ nguyên để rollback) + thư mục code (commit đang chạy).
 3. Tạo DB mới `<db>_gop` trên hrm-db, nạp dump DB cũ; `.env` trỏ DB mới; checkout `gop_db`, `composer install`.
 4. `gopdb:nang-cap-cong-ty` → đọc CSV → quyền (2.4) → menu (2.5) → build FE → `route:cache`.
-5. Restart worker; `artisan up`; đăng nhập 2–3 tài khoản thật, dò màn + 1 luồng ghi.
+5. Restart worker; trả cron; `artisan up`; dò màn web thật (`do-man.py --token-file`, token tạo bằng tinker `auth('api')->login($u)` —
+   không đổi mật khẩu ai); xem `laravel.log`, `jobs`, `failed_jobs`; chạy 1 lệnh cron (`calc:timesheet`).
+   Lưu ý: TK trong `MenuSettingService::ALWAYS_FULL_ACCESS_EMAILS` (namdangit) luôn thấy đủ menu — đừng tưởng menu ẩn hỏng.
+   So `schedule:list` cũ ↔ mới: gop_db thêm ~28 lệnh định kỳ; lệnh đụng thiết bị thật (`timesheet:remove-left-from-machines`
+   xoá mã NV nghỉ việc trên máy khuôn mặt/máy cơm) phải `--dry-run` xem trước và báo user.
 **Rollback**: `.env` trỏ lại DB cũ, checkout commit cũ, `composer install`, build FE cũ, restart worker.
 Dữ liệu phát sinh trong lúc chạy gop_db sẽ không có ở DB cũ ⇒ quyết rollback càng sớm càng tốt.
 

@@ -19,6 +19,12 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
+## #237 (ISS-202612-0135) Trung tâm phê duyệt không hiện ĐNXK chờ duyệt cho thủ kho — ĐÃ DEPLOY PROD gop_db `f94578b5f` (2026-12-09, @cuong61n) → [plan](hrm-issue-237-ttpd-thieu-dnxk-cho-thu-kho/plan.md)
+Definition ĐNXK còn đòi mã Kế toán kho dù route Lập PXK đã bỏ ⇒ sửa: mọi thủ kho của kho, mọi công ty; backfill + verify prod 0 chênh lệch.
+
+## Chuyển cổng Toyota Sông Lam từ `tpe` sang `gop_db` — ĐÃ CHẠY PROD (2026-12-09, @cuong61n) → [plan](toyota-len-gop-db/plan.md)
+API `b66e2d461` / client `4a9987c25`, dừng cổng ~7 phút; nâng DB + quyền + menu khớp diễn tập; dò 43 màn web thật 0 lỗi. Backup `hrm_toyota_tpe_bk_20261208`. Lệnh + skill dùng lại cho công ty khác: `gopdb-nang-cap-cong-ty`. Còn: theo dõi sáng 09/12.
+
 ## Mẫu in báo giá không hiện Đại diện kinh doanh — ĐÃ DEPLOY PROD tpe 70c1e4051 (2026-12-08, @cuong61n) → [plan](mau-in-bao-gia-thieu-nvkd/plan.md)
 
 In từ nút In ở danh sách / tổng hợp / tab dự án lấy NVKD từ dự án trong store, báo giá không gắn dự án (186/250 từ 27/10) ra rỗng; đề xuất dùng `sales_rep_name` của BE trong `QuotationPrintPreview.vue`.

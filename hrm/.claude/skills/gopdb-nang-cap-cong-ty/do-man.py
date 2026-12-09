@@ -25,8 +25,9 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--fe', required=True)
 ap.add_argument('--api', required=True)
 ap.add_argument('--menu', required=True)
-ap.add_argument('--email', required=True)
-ap.add_argument('--password', required=True)
+ap.add_argument('--email')
+ap.add_argument('--password')
+ap.add_argument('--token-file', help='file chứa JWT sẵn (PROD: tạo bằng tinker, không đổi mật khẩu ai)')
 ap.add_argument('--out', required=True)
 ap.add_argument('--tu', type=int, default=0)
 ap.add_argument('--den', type=int, default=10 ** 6)
@@ -46,9 +47,12 @@ DOC_MENU = """() => {
   document.querySelectorAll('a[href^="/"]').forEach((e) => links.add(e.getAttribute('href').split('?')[0]))
   return [...links]
 }"""
-req = urllib.request.Request(a.api + '/api/v1/users/auth/login', data=json.dumps({'email': a.email, 'password': a.password}).encode(),
+if a.token_file:
+    token = open(a.token_file).read().strip()
+else:
+  req = urllib.request.Request(a.api + '/api/v1/users/auth/login', data=json.dumps({'email': a.email, 'password': a.password}).encode(),
                              headers={'Content-Type': 'application/json', 'Accept': 'application/json'})
-token = json.load(urllib.request.urlopen(req))['access_token']
+  token = json.load(urllib.request.urlopen(req))['access_token']
 
 ket_qua = []
 with sync_playwright() as p:
