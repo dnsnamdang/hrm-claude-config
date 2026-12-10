@@ -44,6 +44,10 @@ Gồm Điểm đầu, Tuyến đường, Công thức VC, Công thức VC khác,
 ## Phiếu + lô / tồn theo CÔNG TY ĐANG THAO TÁC ở ~12 màn chuyển đổi (huỷ giữ, gia hạn / điều chuyển giữ, nhập thẳng, PNK, điều chuyển, chuyến xe…) — ĐÃ PUSH gop_db `4d34edfcf` + develop `9984f8888` (2026-12-09, @junfoke) → [plan](ho-tro-van-hanh/plan.md)
 Kèm sửa Phiếu điều chuyển hàng sửa rồi hạch toán theo dòng cũ (gop_db `dbe1daefe`, develop `9339dc42a`). Chỉ đúng từ phiếu mới.
 
+## Import hồ sơ nhân sự số lượng lớn (200 người 28,9s → 3,6s; 1.000 người 20,8s dưới giới hạn prod) + sửa ngày thân nhân mất, `dd()`, lỗi lặp — CODE XONG + TEST XONG (đối chứng 15 tình huống, e2e 7/7), CHƯA COMMIT nhánh `fix/import-hsns-so-luong-lon` (2026-12-10, @cuong61n) → [plan](import-hsns-so-luong-lon/plan.md)
+
+## #297 (ISS-202612-0195) Danh mục KH: chọn NV phụ trách đại lý không thấy NV HP, SG (chỉ nạp 100 NV đầu ABC) → tìm server-side — ĐÃ DEPLOY PROD gop_db client `c97e0f261` / API `83bbb3899` (2026-12-10, @cuong61n) → [plan](issue-297-nv-phu-trach-dai-ly/plan.md)
+
 ## #226 (ISS-202612-0124) Mẫu in báo giá: SĐT + Email kinh doanh dưới chữ ký như ERP — ĐÃ DEPLOY PROD gop_db client `f01749db7` (2026-12-09, @cuong61n) → [plan](hrm-issue-226-mau-in-bao-gia-sdt/plan.md)
 
 ## #235 (ISS-202612-0133) Chiết khấu gói bảo dưỡng không lấy theo quy chế — ĐÃ DEPLOY PROD gop_db client `55d9ca235`, e2e 7/7 (2026-12-09, @cuong61n) → [plan](hrm-issue-235-chiet-khau-thiet-bi-bao-duong/plan.md)
@@ -791,6 +795,8 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
 
 ## Đang làm
 
+- chat / **#116 Tài nguyên hội thoại: Ảnh / Tệp bấm tới tin nhắn gốc** → @cuong61n → .plans/gop-db/issue-116-chat-tai-nguyen-toi-tin-nhan/
+  Trạng thái: ĐÃ SỬA FE 10/12 (`ChatSidePanel.vue`, worktree gop_db-client), đã kiểm Playwright :3002 + app iPhone 15 (app có sẵn), chưa commit.
 - human / **Khoá danh mục Công ty ERP → điều hướng HRM /human/company** → @dangquang.tom → .plans/gop-db/khoa-danh-muc-cong-ty-erp/
   Trạng thái: ĐÃ PUSH gop_db 09/12 (api 5559e0a10 · client 1d0327bab · ERP d80e166307). Không migration. Chưa kiểm trình duyệt ERP.
 - sale / **Chuyển nốt cấu hình màn Sửa công ty + Quy chế công ty ERP sang HRM Quy chế - Cấu hình, ẩn ô không dùng** → @dangquang.tom → .plans/gop-db/chuyen-not-cau-hinh-cong-ty-erp/

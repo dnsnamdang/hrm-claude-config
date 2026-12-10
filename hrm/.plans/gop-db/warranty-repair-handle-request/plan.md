@@ -384,3 +384,14 @@ Ngữ nghĩa ô lọc "Phòng ban" của 3 màn (dễ nhầm, ghi lại để kh
 - [x] Tên hàng hóa → link `/master-data/products/{id}` (tab mới); thiết bị tự gõ thì link ở dòng "Thiết bị tương đương"
 - [x] Compile template + babel 2 file OK. Chưa mở trình duyệt (popup lồng: picker hàng / dịch vụ trên popup xl)
 - [x] Chụp ảnh popup trên local (phiếu tạm id 5283 tạo cho DNS Admin, đã xoá theo id); sửa thêm: bảng trong popup dính rule global `.table-responsive { min-height: 50vh }` → cao trống nửa màn, đè min-height 0
+
+### Rà lại toàn màn so ERP từng chi tiết (luồng dịch vụ CSKH, 10/12/2026) — @cuong61n
+Nghiệp vụ: user yêu cầu màn PXL giống ERP tới từng ô/nút/điều kiện; tìm chỗ HRM chặt hơn hoặc khoá ô mà ERP cho sửa.
+- [x] 10/12 Đối chiếu ERP `WarrantyRepairHandleRequestsController` + `WarrantyRepairHandleStoreRequest` + `form.blade.php` + `formJS.blade.php` + model với BE/FE HRM (danh sách, lập/sửa, chi tiết, Không duyệt, Xoá, In, thông báo, Trung tâm phê duyệt)
+- [x] 10/12 Sửa BE `WarrantyRepairHandleRequestRequest`: kiểm trùng lỗi chỉ xét dòng CÓ serial như ERP (`isset($product['serial'])`, ERP request:59) — trước HRM chặn cả 2 dòng cùng hàng không serial; câu lỗi lấy nguyên văn ERP "Hàng hóa giống nhau nhưng đang bị trùng lỗi"; thêm `products.*.product_id nullable|exists` như ERP:39. Test API: 2 dòng không serial trùng lỗi → 200; có serial → 422 đúng câu
+- [x] 10/12 Sửa FE form: Số BBBGNT/BBXNCV + Nội dung yêu cầu cho sửa ở màn lập/sửa (ERP form.blade:141,148); Thương hiệu/Model để trống khi dòng có `product_no_sale_name` (ERP :122-123); chọn hàng hoá tương đương ghi đè hàng/thương hiệu/model như ERP `addProduct()` và KHÔNG ghi `product_no_sale_name`
+- [x] 10/12 Test API nhiều tài khoản (235 người xử lý phòng 50, 1084/224 xem tổng cty + CCTT, 461 cty khác, 826 role tạm xem cấp công ty, 31 role tạm xem cấp phòng, 65 role tạm chỉ CCTT, 105 không quyền): lập/gửi/không duyệt/sửa/xoá/tư vấn điện thoại — khớp ERP; `approval-inbox:verify` 0 chênh lệch
+- [x] 10/12 Playwright màn chi tiết PXL 4152 bằng TK 1084: nút Tạo phiếu CCTT · In · Không duyệt · Quay lại, không lỗi console (form đã nạp bản sửa)
+- [ ] Playwright màn LẬP (ô BBBGNT/Nội dung yêu cầu sửa được) — tạm dừng do máy quá tải, chạy lại sau
+- [ ] Chờ user quyết các điểm lệch ERP còn lại (báo cáo gửi coordinator)
+- [x] 10/12 Dữ liệu test local đã dọn: PXL 5771/5772 + dòng con + lịch sử + thông báo + mục TTPD 120063; trả phiếu YC 5679 về Chờ xử lý (từ mysqldump) + sync lại TTPD; xoá 3 role tạm

@@ -213,3 +213,8 @@ Vừa hoàn thành: Fix #12339 (mục 1 trả lời tester; mục 2–4 sửa). 
 Đang làm dở: —
 Bước tiếp theo: user kiểm trình duyệt → commit → trả lời tester mục 1
 Blocked:
+
+## Rà luồng dịch vụ so ERP (10/12/2026) — @cuong61n
+- [x] 10/12 Đối chiếu ERP `Customercare\HandoverAcceptanceRecordsController` + request + blade: phạm vi xem, popup HĐ, điền sẵn, SL/serial, file, quyền Sửa/Xoá. Test API u235/u826/u1084.
+- [x] 10/12 Sửa lỗi mất dữ liệu: Lưu nháp không có Ngày bàn giao ghi rỗng `firm_contracts.handover_date` (ERP luôn bắt ngày). `HandoverAcceptanceRecordStoreService.php:71-77` chỉ ghi khi có ngày. Test: HĐ 24893 giữ nguyên ngày; HĐ 24890 có ngày vẫn ghi. Dữ liệu test đã xoá, HĐ đã trả.
+- [ ] Chờ user quyết: SĐT chặt hơn ERP (93 HĐ / 189 biên bản có 2 số); ngày bàn giao ≥ ngày duyệt PXK; Sửa/Xoá đòi quyền Tạo; nháp không ngày thì ngày không bao giờ sang HĐ.

@@ -142,3 +142,12 @@ Vừa hoàn thành: ĐÃ PUSH `develop` (hrm-api tới `6b0b11b6e`, hrm-client t
 Đang làm dở: —
 Bước tiếp theo: deploy dev → QA kiểm lại.
 Blocked:
+
+## Rà luồng dịch vụ so ERP (10/12/2026) — @cuong61n
+- [x] 10/12 Đối chiếu ERP `Warehouse\HandoverRecordsController` + blade `warehouse/handover_records/*` + `HandoverRecordJs` với HRM: danh sách, lập
+      từ phiếu xuất kho (ô điền sẵn, gộp dòng hàng, SL), sửa, xoá, duyệt/từ chối, thông báo, Trung tâm phê duyệt, in.
+- [x] 10/12 Sửa: công ty dùng lọc / kiểm phiếu xuất kho = CÔNG TY ĐANG THAO TÁC (`CurrentCompany::id()`), không phải công ty gốc hồ sơ
+      (ERP `info->company_id` là accessor trả công ty đang chọn). Sửa biên bản / letterhead in theo công ty các phiếu xuất đã gắn
+      (`HandoverRecordService::recordCompanyId()`), nháp chưa có phiếu → công ty đang thao tác của người tạo.
+      Test API: NV 787 (gốc cty 1, đang ở cty 8) popup ra 933 phiếu cty 8 (trước ra cty 1), tạo/sửa được từ phiếu cty 8, chọn phiếu cty 1 → 422.
+- [ ] Chờ user quyết: danh sách Người duyệt (ERP chỉ NV có `warehouse.ban_giao_lap_dat.create`, HRM mọi NV).

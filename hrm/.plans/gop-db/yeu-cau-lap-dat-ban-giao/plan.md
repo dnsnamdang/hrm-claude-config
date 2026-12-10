@@ -96,3 +96,15 @@ Blocked:
       tag `TEST-YCLDBG`, dry-run mặc định, `ASSEMBLY_CONTRACT_TEST_CLEAN=1` dọn). Đã ghi thật local: id 59/60/61, KH 32188 (38THAXKY-26), DNS Admin lập.
       Kiểm qua service: popup ra E13-01 + E13-02 (E13-03 need_install=0 không ra); hàng lắp đặt E13-01 3 dòng còn 10, E13-02 2 dòng (còn 10 / 4), E13-03 0.
       Seeder ghi thẳng `exported_qty` vì luồng xuất kho chưa ghi cột này. Chưa commit.
+
+## Rà luồng LẮP ĐẶT so ERP (YCLĐBG + YC giao việc khác) — 10/12/2026 — @cuong61n
+Đối chiếu từng ô / nút / quyền / thông báo với ERP `Customercare\AssemblyRequestController`, `AssemblyRequest` model, `AssemblyRequestStoreRequest`, blade `assembly_requests/*`, `SearchContractService` (+ màn Giao việc khác). Worktree `lapdat-gopdb-api/client`, chưa commit.
+- [x] 10/12 Popup chọn HĐ YCLĐBG bỏ HĐ nguyên tắc (type 7) y ERP (`SearchContractService.php:339-341`, #11469): `AssignOtherContractSourceService::contracts()` thêm option `firm_types` (mặc định giữ 4 loại cho Giao việc khác), `AssemblyRequest::FIRM_TYPES = [1,4,8]`, `InstallableContractQtyService::contractAllowed` theo cùng hằng. Test API u777 KH 37750: YCLĐBG 60 HĐ (0 HĐNT), Giao việc khác 61 (có 1 HĐNT); contract-data HĐNT 1120 → 422
+- [x] 10/12 Phòng tiếp nhận ở màn Sửa chọn được phòng MỌI công ty y ERP (commit ERP c62ac47e77): bỏ closure chặn cùng công ty người tạo ở `AssemblyRequestRequest`, FE `departmentOptions` không lọc. Test: sửa nháp 1497 (người tạo cty 3) sang phòng 50 cty 1 → 200
+- [x] 10/12 Màn Sửa khoá ô Khách hàng y ERP (`edit.blade.php:41` mode=true) — cả YCLĐBG lẫn YC giao việc khác
+- [x] 10/12 Cột SL bảng thiết bị chỉ hiển thị (ERP `form.blade.php:288` không cho nhập) — bỏ ô nhập SL ở form Tạo/Sửa
+- [x] 10/12 Duyệt / Từ chối: người có quyền TP duyệt nhưng không quản lý phòng phiếu nhận 403 "không có quyền" thay vì 409 "Trạng thái đã bị thay đổi" (câu sai gây hiểu nhầm)
+- [x] 10/12 Test API nhiều TK (777 người lập, 1056 TP quản lý phòng 77, 1084 có mã duyệt khác phòng, 235 phòng tiếp nhận 50, 461 phòng 67, 31/105/224 không thấy): gửi duyệt → báo người ngồi phòng 77 có mã duyệt; duyệt → báo 7 người phòng 50 có mã tạo PGV; chuyển phòng; từ chối (thiếu lý do 422) → báo người lập, tiến độ → KHONG_DUYET; người lập thấy Sửa/Xoá. Compile template FE OK; Playwright không lên được màn (API local 1 worker quá tải) — CHỜ TEST TRÌNH DUYỆT
+- [x] 10/12 Dọn dữ liệu test local: xoá phiếu 1496, 1497 (qua API) + tiến độ, lịch sử, thông báo, mục Trung tâm phê duyệt của 2 phiếu (đã mysqldump trước); số đếm về đúng mốc ban đầu
+- [ ] Test trình duyệt màn Sửa (ô KH khoá, SL chỉ hiển thị, phòng tiếp nhận đủ công ty) — chưa làm được vì API local quá tải
+- [ ] Chờ user quyết các điểm lệch còn lại (xem báo cáo phiên 10/12)

@@ -2189,3 +2189,15 @@ Blocked:
 
 ## Ngày 10/12/2026 (@junfoke)
 - [x] 10/12/2026 — Fix QA #12637, #12638, #12640 (Báo giá dịch vụ): DS thêm lọc Số phiếu CCTT, Trạng thái bảo hành; sắp xếp Số phiếu CCTT, Tổng trước thuế, Tổng thanh toán, Hiệu lực đến, Ngày cập nhật; người duyệt kèm mã phòng. Form: popup phiếu CCTT rộng + link mở tab mới; thêm nhanh người liên hệ đủ trường ERP (CMT, email, sinh nhật, nhiều SĐT, tài khoản ngân hàng — nhập dở thì 4 ô bắt buộc); thêm đường / thôn có ô khoá Quốc gia / Tỉnh / Phường + ⓘ; link "Thêm số lượng" mọi dòng; thêm nhanh nguyên nhân dùng popup #12631 của đồng nghiệp (bỏ bản agent viết); ảnh hàng phóng to, nút "+ Thêm hàng hóa", câu "Hàng chưa tính giá bán" kèm mã + tên, hàng mới có ảnh, ô SL chặn chữ. Push `gop_db` api `6b74b8501`, client `e7068b99f`.
+
+## Rà 10/12: Phiếu cung cấp thông tin làm báo giá so với ERP (luồng dịch vụ CSKH) — @cuong61n
+
+Đối chiếu `TanPhatDev` `WarrantyRepairInformationRequestsController` + `warranty_repair_information_requests/*.blade.php` + `WrServiceQuotation` (model ERP). Sửa ở worktree `lapdat-gopdb-api` / `lapdat-gopdb-client`, chưa commit.
+- [x] 10/12 Ô sửa được mà ERP khoá ở form Lập/Sửa:
+  - Nghiệp vụ: serial dòng thiết bị (khối A + B-I) ERP chỉ in ra, HRM cho chọn/gõ; đơn giá bán VẬT TƯ ERP chỉ in (đổi qua chọn ĐVT), HRM cho gõ giá và không có ô ĐVT; đơn giá bán DỊCH VỤ khối A (Bảo hành) ERP chỉ in, HRM cho gõ; "Loại công việc" khối A ERP khoá khi phiếu đã sinh phiếu bảo hành.
+  - Kỹ thuật: `WrDeviceLinesTable.vue` thêm prop `lockSerial`, `lockServicePrice` (mặc định tắt, Báo giá không đổi); `WrInformationRequestForm.vue` truyền `lock-serial`, `lock-item-price`, `lock-service-price` (khối A), `lock-work-type` khi `status_warranty == 2`; thêm `hydrateDeviceItemUnits()` nạp ĐVT kèm giá cho vật tư nạp sẵn.
+- [x] 10/12 Cột Giá vốn: ERP ẩn ở màn xem (`ng-if="!show"`) → HRM ẩn ở màn xem (`:show-cost="canViewCostPrice && !readonly"`).
+- [x] 10/12 Nhãn/dấu *: "Số phiếu xử lý" (*), "Ngày nhận phiếu xử lý", Khách hàng/Người liên hệ/Địa chỉ sửa chữa có * ở màn lập/sửa như ERP.
+- [x] 10/12 Danh sách: hiện mặc định 3 cột ERP có (Số phiếu xử lý, Người yêu cầu, Ngày nhận yêu cầu).
+- [x] 10/12 Mẫu điều khoản báo giá lọc theo công ty đang thao tác + lùi về công ty mẹ (ERP `QuotationTerm::getForSelect`); Resource trả `quotation_term_name` để phiếu cũ dùng mẫu công ty khác vẫn hiện tên.
+- [ ] Chờ user quyết các điểm khác ERP (xem báo cáo phiên 10/12): Giá vốn ở màn lập/sửa gate quyền, route sửa/xoá đòi quyền lập, khoá mẫu điều khoản ở màn sửa, chặn sinh trùng phiếu bảo hành.

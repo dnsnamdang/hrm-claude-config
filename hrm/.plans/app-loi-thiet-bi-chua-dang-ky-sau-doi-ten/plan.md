@@ -14,3 +14,9 @@ Phản ánh (Ngô Thị Lý / Đào Thị Thúy, 19/11 08:39): một số ngư�
 - [ ] Người bị lỗi: mở app → màn Đăng ký thiết bị (site tpe tự duyệt ngay)
 - [ ] Chốt `CFBundleName` cố định (tách khỏi `APP_DISPLAY_NAME`) ở bản build sau để đổi tên hiển thị không làm đổi mã thiết bị
 - [ ] Không đổi `APP_DISPLAY_NAME` / `CFBundleName` của app nào đang dùng thiết bị để chấm công mà chưa tính tới việc này
+
+## Tắt tự duyệt thiết bị chấm công trên PROD site tpe (10/12) — @cuong61n
+- [x] 10/12 Kiểm hiện trạng hrm.eteksofts.com (gop_db `f408f46de`): `DEVICE_AUTO_APPROVE=true` ⇒ mọi thiết bị gửi lên tự duyệt ngay; 7 ngày gần nhất 25 Đã duyệt / 3 Hết hạn / 0 Gửi duyệt
+- [x] 10/12 User yêu cầu quay về phải duyệt: sửa `/var/www/tpe/hrm-api/.env` `DEVICE_AUTO_APPROVE=false` (backup `.env.bak_device_auto_approve_<giờ>`); prod không cache config nên có hiệu lực ngay, tinker đọc lại `config('timesheet.device_auto_approve')` = false
+- Từ nay (luật cũ `DeviceService::store`): chỉ thiết bị ĐẦU TIÊN của mỗi người tự duyệt; từ thiết bị thứ 2 (đổi máy / cài lại app ra mã mới) nằm "Gửi duyệt", người giữ mã `timesheet.thiet_bi_cham_cong.approve` ở công ty của NV duyệt tại Chấm công › Phê duyệt › Thiết bị chấm công hoặc Trung tâm phê duyệt; chưa duyệt thì NV đó không chấm công được bằng máy mới
+- Trạng thái: đã áp dụng PROD 10/12 (sửa .env server, không có commit code)

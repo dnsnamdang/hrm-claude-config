@@ -88,5 +88,14 @@ User 09/12: dừng đẩy bản 9 (IPA đã lên ASC 16:45 nhưng chưa gán nh�
 - [x] 09/12 Gọi điện: tạo cuộc gọi, đăng ký thiết bị bundle com.toyota.songlam.app, chuông tới app, CallKit hiện "TOYOTA TVSQ" OK. Âm thanh KHÔNG test được trên simulator (simulator không mở được FaceTime UI ⇒ tự gửi CXEndCallAction, đúng với mọi app) ⇒ phải test iPhone thật
 - [x] 09/12 Bẫy local: QUEUE_CONNECTION=sync làm job hết giờ đổ chuông chạy ngay ⇒ cuộc gọi "nhỡ" tức thì; PROD dùng database + worker nên không dính
 - [ ] Họp trực tuyến (chưa test local)
-- [ ] Test gọi trên iPhone thật / TestFlight bản 10 (chờ user)
-- [ ] Commit app (AppDelegate, pbxproj, build_config override, test) — chưa push
+- [x] 09/12 User: "build đẩy bản mới lên … tôi test ở máy thật", "chplay chưa cần đẩy" ⇒ commit app `35c777d` (nhánh feat/toyota-tvsq, CHƯA push git): VoIP iOS cho com.toyota.songlam.app, build 1.0.5 (10) cả iOS + Android (Android chưa đẩy Play)
+- [x] 09/12 Build IPA TOYOTA TVSQ 1.0.5 (10) + upload App Store Connect OK (17:30); script ASC API tự chờ xử lý → gán nhóm toyota-songlam-group + gửi Beta Review
+- [x] 09/12 LiveKit .104 restart 17:23 (lúc 0 cuộc gọi/phòng đang mở) ⇒ nạp webhook toyotatvsq.com; wss call.eteksofts.com 200
+- [x] 09/12 Kiểm deploy build_toyota.sh: FE build xong, toyotatvsq.com/login 200
+- [x] 09/12 Tạo TK test cuong61n@gmail.com trên Toyota PROD (user yêu cầu): employee_infos 183 mã TEST.CUONG "Cường Test" phòng HĐQT, employees 541, company_employees type=1 (login cần dòng này, thiếu ⇒ 500 company_id of non-object). Đăng nhập API OK, chat/calls config OK. Không gán vai trò
+- [x] 09/12 TestFlight 1.0.5 (10): gán nhóm toyota-songlam-group + Beta Review APPROVED (ASC API)
+- [x] 09/12 User: "build bản apk luôn" ⇒ APK toyotasonglam 1.0.5 (10) 252MB, ký keystore chung (SHA-1 65:1B…F8), chép ~/Downloads/TOYOTA_TVSQ_1.0.5_10.apk; KHÔNG đẩy Play
+- [ ] Test gọi trên iPhone thật qua TestFlight bản 10 (user)
+- [ ] Push app 35c777d + cherry-pick tpe/develop (chờ user)
+- [x] 10/12 User: chuyển TK cuong61n@gmail.com (TEST.CUONG, info 183) từ HĐQT sang PHÒNG HÀNH CHÍNH (department_id 13, mã HC) trên Toyota PROD
+- [ ] Hết test: cân nhắc xoá/khoá TK TEST.CUONG trên Toyota PROD

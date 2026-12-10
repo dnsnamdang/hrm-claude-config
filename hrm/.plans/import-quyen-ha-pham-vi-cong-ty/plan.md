@@ -18,3 +18,9 @@ Vừa hoàn thành: Code xong + ✓push hrm-client develop `6cfc04cba` + gop_db 
 Đang làm dở: Kiểm trên màn (import file TPE vào vai trò TPSG) — tài khoản e2e local không có quyền màn vai trò.
 Bước tiếp theo: QA kiểm trên dev.
 Blocked: Không
+
+## 10/12/2026 — Trả lời câu hỏi "import 34 quyền vào vai trò 20 quyền có thành 54 không"
+- [x] 10/12 Đọc code (gop_db-main: `RoleManagementService::validatePermissionImport`, `permissions.vue` `applyImport()`/`payloadGrants()`):
+      import là CỘNG GỘP — quyền không có trong file giữ nguyên, dòng "Có" thêm/đổi phạm vi, dòng "Không" bỏ quyền,
+      kéo theo quyền phụ thuộc; chưa lưu tới khi bấm "Lưu phân quyền". 34 + 20 chỉ ra 54 khi không trùng mã, không có
+      dòng "Không" và không phát sinh quyền phụ thuộc. Chỉ đọc code, chưa chạy thử trên màn.

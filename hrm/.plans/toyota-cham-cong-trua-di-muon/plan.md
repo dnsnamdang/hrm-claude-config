@@ -58,3 +58,74 @@ Luật đã chốt: chỉ chạy với ca tích "Nghỉ – Chấm ra/Chấm và
   - TPE_APP: nhánh `tpe-cham-cong-trua-9776` commit 032bb79 (đã push GitHub, chưa merge, chưa build app).
   - Merge thẳng nhánh vào develop: conflict ~60 file, toàn code người khác trên gop_db mà develop chưa nhận (Trung tâm phê duyệt, Meeting AI, kho…) → huỷ merge, chỉ cherry-pick commit #9776 vào develop: api 7c7313bc1, client 5c22d5bc1 (không conflict, file trên develop giống hệt bản đã test, php -l sạch). Đã push develop.
 - [x] 07/12 Đã deploy dev (dev-hrm.eteksofts.com) bằng ~/build_tpe.sh: pull develop api 7c7313bc1 / client 5c22d5bc1, chạy 3 migration (000001–000003) OK, route:cache + catalog-sync OK, FE build xong (chỉ còn cảnh báo favicon.ico có sẵn), bản đang chạy có code mới. DB dev: 0 ca đang tích chấm trưa (migration đã bỏ tích hết) → muốn test Toyota trên dev phải vào Cấu hình ca tích chấm trưa.
+
+## Phản hồi chấm công 4 dấu — vấn đề ISS-202612-0204 (prod issue 306) (10/12) — @cuong61n
+
+- [x] 10/12 Đọc vấn đề 306 trên prod (chỉ đọc DB, chưa có bình luận/đính kèm), hạn 10/12 17:30, ưu tiên critical. Đối chiếu với code `TimesheetSummaryService` (l.686–718 tính công, l.531–557 lấy lượt vào/ra/giữa):
+  - a) Cấu hình theo công ty "công chẵn" (công ngày giữ chẵn, phần trừ đẩy sang cột "Công giảm trừ", popup từng ngày) / "công lẻ" (trừ thẳng vào công ngày): code hiện chỉ có kiểu công lẻ → việc MỚI.
+  - b) Ca tích yêu cầu chấm vào/ra mà để trống mức trừ: thiếu 1 đầu → 0 công. Code hiện: để trống mức trừ thì thiếu 1 đầu vẫn ĐỦ 1 công → phải sửa. TH1 (vào 11h ngoài khung, ra 17:30 hợp lệ → 0,5), TH2 (4h + 12h → 0), TH3 (11h + 14:30 → 0) code hiện đã ra đúng (TH1 nhờ lượt giữa ngày).
+  - c) "Ca không tích đi muộn về sớm" chấm ≥ 1 dấu = 1 công, không dấu = 0: chưa rõ là cờ nào (không yêu cầu chấm vào/ra hay không tính muộn/sớm) → cần hỏi.
+- [ ] Chờ user chốt câu hỏi rồi mới làm.
+- [x] 10/12 Đọc lại issue 306 theo đúng ngữ cảnh: đây là câu chị Huyền trả lời 3 câu hỏi a/b/c em gửi trước đó (lệch code ↔ file Toyota).
+  - a) Phần đi muộn/về sớm: thêm cấu hình theo công ty. "Công chẵn" giữ như code hiện tại (ngày giữ 1, trừ ở cột Công cộng giảm trừ) và thêm popup chi tiết từng ngày. "Công lẻ" trừ thẳng vào ô ngày (1 − 0,77 = 0,23).
+  - b) Ca tích chấm vào/ra mà không cài mức trừ: thiếu 1 đầu, không có lượt giữa → 0 công (dòng 11/13 hiện code cho 1). TH1/TH2/TH3 code hiện đã khớp. Dòng 10 (VP HN, mức trừ 1, có lượt giữa) Huyền chưa nói rõ → hỏi.
+  - c) Ca khoán (không tích vào/ra): không quẹt → 0 công. Code đã khớp, 67 ngày ETEK giữ 0. Chưa khớp: ca 5.LINHHOAT/8.KD-LINHHOAT (prod etek + tpe) có nghỉ trưa, nên 1 dấu duy nhất rơi vào giờ nghỉ trưa bị ra 0,5 thay vì 1. Mới đọc code, chưa chạy thử.
+- [x] 10/12 Dòng 10 (ca VP HÀ NỘI): đọc cấu hình trên prod, chỉ đọc. Ca có ở tpe id 96 và etek id 13: khung chấm vào 04:00–12:00, khung chấm ra 13:00–23:59, nghỉ trưa 12:00–13:00, thiếu vào/ra đều trừ 1.
+  - Lượt 11:56 nằm trong khung chấm vào nên là lượt VÀO hợp lệ (muộn 206'), không phải "chỉ có lượt giữa". Lượt 12:27 là lượt giữa. Không có lượt ra.
+  - Chạy thử local với đúng cấu hình đó: công 0.50, vào 11:56, giữa 12:27, muộn 206'. Đã trả lại dữ liệu.
+  - User hiểu "chỉ có lượt giữa thì 0 công": code đã làm vậy (test ngày 07/12, ra 0.00). Dòng 10 là trường hợp khác (có vào + có giữa + thiếu ra) → hỏi Huyền: 0,5 theo kiểu TH1 hay 0 theo mức trừ 1.
+- [x] 10/12 User đã hỏi lại chị Huyền, các câu sau đã chốt:
+  - a1: Công chẵn chỉ xét đi muộn / về sớm. Thiếu chấm vào/ra vẫn trừ thẳng vào công ngày như hiện tại (mức 0,5 vẫn là công chẵn).
+  - a2: Công lẻ thì đi muộn / về sớm trừ thẳng vào ô ngày, thiếu chấm vẫn như cũ.
+  - a3: Công ty đang chạy mặc định công chẵn, đúng cách tính hiện tại.
+  - b4: Ca tích yêu cầu chấm, không cài mức trừ, thiếu 1 đầu, không có lượt giữa → 0 công. Code đang ra 1 → PHẢI SỬA.
+  - c6: Ca khoán có 1 lượt duy nhất rơi vào giờ nghỉ trưa → đủ 1 công. Code đang ra 0,5 → PHẢI SỬA.
+  - b5 (ca có cài mức trừ, có 1 đầu + lượt giữa): user chưa thấy liên quan gì tới TH1 → đã giải thích, chờ chốt.
+- [x] 10/12 Huyền chốt về TH1 cho ca có tích yêu cầu chấm nhưng không cài mức trừ:
+  - Thiếu 1 đầu và không có lượt nào trong giờ ca (ngoài khung hợp lệ) → 0 công.
+  - Thiếu 1 đầu nhưng có thêm 1 lượt trong giờ ca → 0,5 công (TH1, code hiện đã đúng).
+  - Còn chờ chốt: ca CÓ cài mức trừ mà có lượt trong giờ ca (dòng 10, VP HN) → 0,5 hay trừ theo mức; và có tính phút đi muộn vào Công cộng giảm trừ khi ngày đó ra 0 công không.
+- [x] 10/12 Huyền chốt: ca CÓ cài mức trừ thiếu chấm vào/ra thì luôn trừ theo mức cài, kể cả khi có lượt trong giờ ca → dòng 10 (VP HN) = 1 − 1 = 0 công.
+  Luật b đầy đủ (ca tích yêu cầu chấm vào/ra, thiếu 1 đầu):
+  - Đầu bị thiếu có cài mức trừ → trừ theo mức cài.
+  - Không cài mức trừ, có lượt trong giờ ca → 0,5.
+  - Không cài mức trừ, không có lượt trong giờ ca → 0.
+  Còn chờ: phút đi muộn ngày 0 / 0,5 công; công thức công lẻ; phút được phép / bảng phạt; nội dung popup Công cộng giảm trừ.
+- [x] 10/12 Huyền chốt câu 2 (công lẻ = 1 − phút muộn/sớm ÷ 480 trừ thẳng ô ngày) và câu 4 (popup: ngày · vào–ra · phút muộn · phút sớm · công trừ · tổng). Câu 3 user để em đề xuất → đề xuất:
+  - Công chẵn và công lẻ dùng chung đúng 1 số phút muộn/sớm như hiện tại. Số phút này đã trừ phút cho phép của ca và đơn không trừ lương, đã gồm cả phút trưa #9776.
+  - Chỉ khác chỗ ghi: chẵn ghi vào Công cộng giảm trừ cuối tháng, lẻ trừ vào ô ngày (không âm) và cột Công cộng giảm trừ tháng = 0.
+  - Bảng phạt giữ nguyên cột riêng như hiện tại, không đổi theo chẵn/lẻ.
+  - Chờ user duyệt đề xuất + câu 1 (phút muộn ngày 0 công).
+- [x] 10/12 Chốt xong mọi câu của issue 306:
+  - Câu 3: user duyệt đề xuất. Chẵn/lẻ dùng chung số phút hiện tại, chỉ đổi chỗ ghi; bảng phạt giữ cột riêng.
+  - Câu 1: ngày đã 0 công thì không tính phút đi muộn / về sớm nữa (không cộng vào Công cộng giảm trừ, không phạt).
+
+## Issue 306 — luật mới chấm công (10/12) — @cuong61n
+
+### BE (TimesheetSummaryService / TimesheetMonthSummaryService)
+- [x] 10/12 b: ca tích yêu cầu chấm, thiếu 1 đầu → đầu bị thiếu có cài mức trừ thì trừ theo mức (bỏ ưu tiên lượt giữa); không cài mức trừ thì có lượt trong giờ ca → 0,5, không có → 0
+- [x] 10/12 c: ca không tích chấm vào/ra, có ≥ 1 lượt → đủ công (kể cả lượt rơi vào giờ nghỉ trưa); không lượt → 0
+- [x] 10/12 (đã có sẵn từ 2023 — chỉ thêm bỏ cờ is_late/is_early) Ngày công = 0 → bỏ phút muộn/sớm của ngày (không vào Công cộng giảm trừ, không phạt)
+- [x] 10/12 a: cấu hình theo công ty "Công chẵn / Công lẻ" (mặc định chẵn). Lẻ: ô ngày = công − phút muộn+sớm ÷ 480 (≥ 0), Công cộng giảm trừ tháng = 0. Bảng phạt giữ nguyên
+- [x] 10/12 API popup Công cộng giảm trừ theo NV × tháng: ngày · vào–ra · phút muộn · phút sớm · công trừ · tổng
+### FE
+- [x] 10/12 Ô cấu hình Công chẵn / Công lẻ ở Quy định chung (components/setting/general/General.vue)
+- [x] 10/12 Popup khi bấm số ở cột Công cộng giảm trừ (components/timesheet/DeductDaysModal.vue, khuôn V2BaseModal)
+### Test
+- [ ] Chạy thử dòng 10, 11, 13, TH1–TH3, ca khoán 0/1 lượt, ví dụ 370 phút chẵn/lẻ, ngày 0 công có đi muộn; e2e popup
+- [x] 10/12 Merge origin/gop_db vào nhánh gop_db-cham-cong-trua-9776 ở cả 2 repo, không conflict. #9776 đã nằm trên gop_db qua develop (7c7313bc1).
+- [x] 10/12 Đã chạy thử local 16 trường hợp b/c (scratchpad t9776/issue306.php): 16/16 đúng — dòng 10 ra 0, dòng 11/13 ra 0, TH1 0,5 (cài trừ 1 thì 0), TH2/TH3 0, ca khoán 1 lượt (kể cả giờ trưa) ra 1, không lượt ra 0. Đã trả lại dữ liệu.
+- [x] 10/12 Đã chạy thử công lẻ: 08:50–16:40 (muộn 80 + sớm 20) chẵn = 1 công, lẻ = 0,79 (trừ 0,208). Bảng tháng: chẵn Công cộng giảm trừ 0,05, lẻ 0. API deduct-days: cùng công ty trả từng ngày, khác công ty 403.
+- [x] 10/12 Đã sửa lại câu đã báo user: ngày 0 công thì code ĐÃ bỏ phút muộn từ 2023, không bị trừ thêm 0,43 như đã nói.
+- api: bbda691af (b/c), 79dba9d30 (a + popup API). Migration 2026_12_10_000001 (Timesheet module).
+- [x] 10/12 Bỏ phần sửa cờ is_late/is_early ngày 0 công (user: code cũ đúng rồi, không sửa). Prod: phút muộn ngày 0 công đều = 0 (TPE 2.946 / ETEK 1.134 / Toyota 351 ngày), cờ thì vẫn còn (TPE 91, ETEK 30) và chỉ Dashboard dùng → giữ nguyên. api a58bccdd5.
+- [x] 10/12 FE: client e5b6cb03e (merge gop_db) + commit ô Công chẵn/lẻ + popup DeductDaysModal.
+- [x] 10/12 E2E Playwright `e2e/tests/cham-trua-9776/issue306.spec.ts` (config `playwright.i306.config.ts`, FE :3031 / API :8031): 6/6 qua.
+  - Gồm: 16 trường hợp b/c; Quy định chung chọn lẻ/chẵn, lưu, tải lại giữ giá trị; công chẵn (ngày 1 công, tháng 0,21, popup 07/10 80/20/0,21, tổng khớp cột, đóng/mở lại); công lẻ (ngày 0,79, tháng 0, không có link); phân quyền (422 giá trị sai, 403 khác công ty / id lạ, 403 NV thường đổi cài đặt, 401 chưa đăng nhập).
+  - Cảnh báo Vue `permissions` trùng ở màn bảng công tháng có sẵn trên gop_db, không thuộc task. Dữ liệu test đã dọn.
+- [ ] Chờ user: push nhánh + merge gop_db + deploy prod trước 21:00 (migrate 2026_12_10_000001)
+- [x] 10/12 Sửa thiếu 1 đầu ngày có phiếu công tác: yêu cầu chấm vào/ra lấy theo PHIẾU (đã ghi đè từ ca), không theo ca — api 7c7cebf6f. Kiểm thật (trip306.php, 5 ca + 2 ca đối chứng): phiếu chỉ bắt vào 1 lượt = 1 công (như cũ); phiếu bắt vào+ra chỉ 1 lượt = 0 (cũ 1 — theo luật ý b, đã báo user); phiếu đi chiều 13:30 + ca có chấm trưa, không chấm trưa vẫn 1 công (cả ngày có phiếu bỏ chấm trưa).
+- [x] 10/12 E2E: chạy chung 2 bộ (cham-trua.spec #9776 + issue306.spec) trên :3031/:8031 → 15/15 qua. Sửa bộ #9776 cho chạy được: cổng API qua biến API_PORT, file đăng nhập qua AUTH_FILE, ô lọc chọn bảng công (#12465 đổi sang V2BasePickerFilter), ngày tra soát = hôm qua (luật BE ≤ 72 giờ sau ca).
+- [x] 10/12 Bảng chấm công chi tiết (tính LIVE ở FE từ phút) chưa biết công lẻ → trừ 2 lần (công ngày đã trừ + cột 11). Sửa: BE trả thêm di_muon/ve_som/di_muon_ve_som `_tinh_cong` (bỏ ngày có late_early_deduct_day > 0), FE dùng cho cột (9)(10)(11)(13)(14), cột phút vẫn hiện đủ. Kiểm thật (detail306.php): công lẻ ngày 0,79 → cột (11)=0; công chẵn ngày 1 → (11)=0,21. api + client commit 10/12.
+- [x] 10/12 Popup "Chi tiết công cộng giảm trừ" cho Bảng chấm công chi tiết (user yêu cầu): API GET timesheet/timesheet_summaries/deduct-days?employee_info_id&start_date&end_date (quyền bang_cham_cong_chi_tiet.view theo phạm vi, ai cũng xem của mình; 422 thiếu/sai ngày; 403 ngoài phạm vi). Tách deductDayRows dùng chung với popup bảng tháng, bỏ ngày công tác kỹ thuật + ngày đã trừ thẳng (công lẻ). FE: ô cột (11) > 0 thành link, vị trí cột lấy lúc dựng dòng (số cột VĐM thay đổi theo cấu hình). api 99e99ca7f, client d64e26a4d. E2E issue306 thêm bài 3b + kiểm quyền API mới → 7/7 qua.
+- [x] 10/12 User báo bấm cột (11) ra popup "Công truy thu/truy lĩnh": lỗi CÓ SẴN — openDetail đếm cứng vị trí cột (4 + số ngày + 22), số cột VĐM nay là 7 nên lệch 1 (bấm (11) ra truy thu, bấm cột truy thu thật không ra gì). Sửa: vị trí cột Công đi đường / Bù trừ công (12) lấy lúc dựng dòng. E2E 3b thêm: cột (12) mở popup truy thu, (11)=0 không mở popup nào → issue306 7/7 qua.
