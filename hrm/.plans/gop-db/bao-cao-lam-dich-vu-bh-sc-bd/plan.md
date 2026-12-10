@@ -62,3 +62,6 @@ Vừa hoàn thành: #12350 (mục 1 sửa `WrsDocModal.vue`; mục 2 đo dev = k
 Đang làm dở: —
 Bước tiếp theo: commit chung #12341 / #12326 → trả lời tester mục 2
 Blocked:
+
+## Ngày 10/12/2026 (@junfoke)
+- [x] 10/12/2026 — Fix QA phân quyền: dòng "Xem BC … theo nhân viên" thiếu Tổng công ty / Công ty — do 4 tên quyền cũ (4 mức phạm vi của cùng 1 BC) bị tách nhầm thành 2 mã. Gộp về 1 mã đủ 4 mức (bỏ mã `…_theo_nhan_vien`), cả BC này lẫn BC Số lượt SC-BD cho 1 KH: Catalog `sale.php`, 2 service + route HRM, menu `sale-hub.js`, ERP 8 hàm `ReportController`, migration `2026_12_10_000002_merge_warranty_repair_report_employee_permissions` chuyển lượt gán của vai trò (local 25 lượt), test 5/5. Kiểm màn Phân quyền local (1 dòng, đủ 4 mức) rồi trả DB. Push `gop_db` api `6ef94abeb`, client `b3bbb2461`, ERP `ad31117dfe`. Deploy: `migrate` + `permission:catalog-sync`. Test ERP chưa chạy (thiếu DB `hrm_erp_rbac_test`).

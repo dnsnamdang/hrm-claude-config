@@ -44,3 +44,6 @@ Vừa hoàn thành: đồng bộ phân trang toàn hệ thống theo khuôn V2Ba
 Đang làm dở: —
 Bước tiếp theo: user mở trình duyệt kiểm các màn ở task cuối
 Blocked:
+
+## Ngày 10/12/2026 (@junfoke)
+- [x] 10/12/2026 — Fix QA #12588: popup dùng bảng / phân trang chung (~30 popup màn mới) chọn 100 dòng/trang thì bảng cuộn trong, dòng phân trang luôn dính đáy popup (client `281312c1a`). User báo dải hở lộ dòng bảng dưới thanh phân trang ⇒ do thân `V2BaseModal` đệm dưới 8px, thêm rule trong `default.scss` cho thanh dính sát mép. Kiểm popup "Chọn hợp đồng" BBBGNT 1.614 HĐ. Push `gop_db` client `737f94dee`. ~60 popup kiểu cũ (lương, nhân sự, đào tạo…) chưa áp.

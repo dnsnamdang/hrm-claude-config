@@ -74,3 +74,7 @@ Vừa hoàn thành: Phase 1 (7 việc BE) + Phase 2 (11 việc FE) + 3.1→3.5.
 Đang làm dở: không có.
 Bước tiếp theo: user mở trình duyệt kiểm tra `/assign/contracts` (task 3.6).
 Blocked: không.
+
+## Ngày 10/12/2026 (@junfoke)
+- [x] 10/12/2026 — DS hợp đồng bán mặc định chỉ hiện 7 cột (STT, Mã HĐ, Trạng thái, Mã báo giá, Khách hàng, Giá trị HĐ, Hành động), 9 cột còn lại ẩn mặc định; HĐNT / ĐHNT giữ nguyên. Push `gop_db` client `dc5d6836c`.
+- [x] 10/12/2026 — Popup Tuỳ chỉnh cột dùng chung có nút "Khôi phục mặc định" (mixin `columnCustomizationMixin` chuyển bộ cột mặc định qua provide/inject, màn không có bộ mặc định thì ẩn nút; màn không dùng mixin truyền prop `defaultColumnsProps`); HĐ bán đổi khoá cấu hình cột `contracts` → `contracts_v2` để mọi người về bộ cột mới. Kiểm local 16/16 → khôi phục về 7/16. Push `gop_db` client `7b86a418c`.

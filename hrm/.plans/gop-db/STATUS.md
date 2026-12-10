@@ -31,6 +31,12 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 
 ## YCXH chặn lưu khi kho không đủ tồn — mọi loại theo ERP (20/21 như 14, 22 như 15) — ĐÃ PUSH gop_db (api `7dab3f885`, client `5d54be3f9`), CHƯA deploy; e2e spec chưa commit (repo e2e không có remote) (2026-12-10, @nguyentrancu97) → [plan](ycxh-chan-luu-thieu-ton/plan.md)
 
+## Gộp mã quyền "theo nhân viên" vào mã chính 2 BC BH-SC-BD (đủ 4 mức) — ĐÃ PUSH gop_db api `6ef94abeb` / client `b3bbb2461` / ERP `ad31117dfe` (2026-12-10, @junfoke) → [plan](bao-cao-lam-dich-vu-bh-sc-bd/plan.md)
+Deploy: `php artisan migrate` (chuyển lượt gán vai trò) + `permission:catalog-sync`.
+
+## Địa chỉ công ty: HRM chọn Đường phố từ DM như ERP, ERP đọc thẳng `companies.address` — ĐÃ PUSH gop_db (2026-12-10, @junfoke) → [plan](ho-tro-van-hanh/plan.md)
+Đã sửa SQL prod địa chỉ HĐ SG 13 / HP 2 / Vinh 5. Còn công ty 5, 6, 7 chờ user.
+
 ## Chuyển 5 danh mục Vận chuyển – Bốc xếp ERP → HRM — ĐÃ ĐẨY nhánh `feat/chuyen-danh-muc-van-chuyen` (api d6bf9f17e, client 359c6c48c) → ĐÃ MERGE + PUSH gop_db (api e178af10e, client 787690c94) (2026-12-09, @junfoke) → [design](chuyen-danh-muc-van-chuyen/design.md) · [plan](chuyen-danh-muc-van-chuyen/plan.md)
 Gồm Điểm đầu, Tuyến đường, Công thức VC, Công thức VC khác, Giá bốc xếp; 5 cặp mã `master_data.*.view/.manage` mới (khuôn 2c); 4 đợt, ERP KHÔNG sửa/chặn; lên prod cả gói khi user bảo. Spec `docs/superpowers/specs/gop-db/2026-12-09-chuyen-danh-muc-van-chuyen-design.md`.
 ⚠️ GOTCHA: lưu Công thức VC không được đụng dòng chi phí theo tuyến (2.632/2.639 dòng mồ côi nhưng hợp đồng VC ERP vẫn đọc, tra không lọc công thức ⇒ giữ cả id).

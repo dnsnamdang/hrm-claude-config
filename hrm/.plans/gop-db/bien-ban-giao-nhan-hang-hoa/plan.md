@@ -90,3 +90,6 @@ Blocked: DB local chưa chuyển phân quyền mới.
 
 ## Ngày 09/12/2026 (@junfoke)
 - [x] 09/12/2026 — Mẫu in BBGN (BBBG-05A/06A/07A, BBGNHHVT): khối "BÊN GIAO" bị kẻ viền do CSS in chung ép viền mọi ô ⇒ ô mẫu khai `border-style:none` in không viền, chữ cùng cỡ khối Bên nhận; biến `{{DDBB}}` (chỗ ký ĐẠI DIỆN BÊN GIAO, kiểm 8 mẫu prod) bị gán địa chỉ KH ⇒ để trống ở cả 3 luồng in (HĐ, YCXH, màn BBGN), sửa mô tả biến. Push `gop_db` client `0db9302a9`, api `6b2cc31aa`. Chưa sửa: BBGNHHVT in từ YCXH mất bảng hàng hoá (`{{CHI_TIET_HANG_HOA}}`).
+
+## Ngày 10/12/2026 (@junfoke)
+- [x] 10/12/2026 — Xử lý lỗi mẫu in BBGN in từ hợp đồng thiếu hàng khuyến mại: thêm mục **II. HÀNG KHUYẾN MÃI** sau HÀNG HÓA như ERP (tên kèm mã / thương hiệu / xuất xứ / hãng, model, ĐVT, SL tặng; mẫu có giá thì đơn giá, thành tiền = 0; mẫu có serial để trống), áp 5 kiểu bảng hàng; HĐ không quà thì không hiện. Thử bằng HĐ dựng trong bộ nhớ (local không có HĐ). Push `gop_db` api `edc463702` (`ContractPrintService.php`). Chưa làm nhóm con "Hàng mua theo CTKM" và dòng TỔNG THANH TOÁN (user chưa yêu cầu).

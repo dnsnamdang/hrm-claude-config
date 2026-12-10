@@ -215,3 +215,6 @@ Blocked: —
 
 ## Ngày 17/11/2026 (@junfoke)
 - [x] 17/11/2026 — Fix phản hồi #12149 (Chi tiết chuyến xe chở hàng): nút Xuất Excel đổi sang viền xanh lá; đổi luôn ở màn Chuyến xe khác cho đồng bộ. Client `ecf4a74d1` (develop, đã push).
+
+## Ngày 10/12/2026 (@junfoke)
+- [x] 10/12/2026 — Rà logic so ERP + sửa: form duyệt chỉ cho chọn tuyến của các phiếu kho trên chuyến (+ tuyến đã lưu) như ERP `Road::getForSelect(road_ids)`; Kết thúc chuyến xe ngoài không lưu km định mức / km thực / km duyệt (ERP chỉ ghi khi xe công ty). Push `gop_db` api `e8acb275a`, client nằm trong `281312c1a`. Các lệch còn lại spec đã chốt (không lối `accounting`, Gửi hàng không tuyến / km, Công ty hỗ trợ theo cờ cồng kềnh phiếu xuất).

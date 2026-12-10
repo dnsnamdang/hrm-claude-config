@@ -1071,13 +1071,13 @@ dòng phải y như khi không sắp.
 
 ## 4. Thứ tự cột + cột ghim trái
 
-`[cột khoá: STT → Mã → Tên] → [các cột dữ liệu theo cấu hình user] → [Người tạo] → [Ngày tạo] → [Trạng thái] → [Hành động]`
+`[cột khoá: STT → Mã] → [Trạng thái] → [Tên] → [các cột dữ liệu theo cấu hình user] → [Người tạo] → [Ngày tạo] → [Hành động]`
 
 - **Cột Mã và cột Tên tách riêng** (xem mục 3), cả 2 đều `sortable: true`.
 - **2 cột đầu (STT + Mã) khai `sticky: true`** để ghim trái khi cuộn ngang — khuôn `pages/assign/prospective-projects/index.vue`. Cột STT phải có `width` + `minWidth` (`60px`) vì `getStickyColumnStyle` cộng dồn `width`/`minWidth` của các cột sticky đứng trước để tính `left`; thiếu thì cột thứ 2 đè lên cột thứ nhất.
 - Cột đứng NGAY SAU nhóm sticky thì **không** được khai `sticky` (phá offset `left` của nhóm).
 
-Cột **Trạng thái mặc định đứng ngay trước cột Hành động**. Nếu màn đã có modal Cấu hình cột và cần dời cột đã tồn tại sang vị trí mới → **đổi `key` của cột** (VD `status` → `customerStatus`) để `defaultTableColumns` coi là cột MỚI và chèn đúng chỗ; giữ key cũ thì cấu hình đã lưu của user sẽ ghim cột ở vị trí cũ.
+Cột **Trạng thái mặc định đứng NGAY SAU cột Mã** (màn không có cột Mã → ngay sau cột Tên) — chốt 10/12/2026 theo Redmine #12564, áp cho MỌI màn danh sách mọi phân hệ; **thay cho** quy ước cũ "Trạng thái đứng ngay trước Hành động". Khai cột `status` liền sau cột `code` trong `allColumns`, **KHÔNG đổi `key`**: user nào đã lưu cấu hình cột thì giữ thứ tự họ đã lưu (user tự kéo lại nếu muốn), chỉ user chưa lưu mới thấy thứ tự mới.
 
 ## 5. Popup "Cấu hình cột hiển thị"
 
@@ -1094,14 +1094,14 @@ Dùng mixin chung `utils/mixins/columnCustomizationMixin.js` (khai `columnScreen
 
 Màn danh sách mặc định **chỉ hiện 7 cột**:
 
-`STT` → `Mã` → `Tên` → `Người tạo` → `Ngày tạo` → `Trạng thái` → `Hành động`
+`STT` → `Mã` → `Trạng thái` → `Tên` → `Người tạo` → `Ngày tạo` → `Hành động`
 
 - Mọi cột nghiệp vụ khác (MST, SĐT, Email, Địa chỉ, Nhóm, Tỉnh/TP…) **vẫn khai đủ** trong `allColumns` để user bật ở modal "Cấu hình cột hiển thị", nhưng để `isVisible: false`.
 - **Ngoại lệ**: màn nào có trường **Khách hàng** hoặc **Loại phiếu** thì 2 cột đó cũng hiện mặc định (9 cột) — vì thiếu chúng thì dòng dữ liệu không đọc được là phiếu gì / của ai.
 - Bảng mặc định gọn giúp màn không phải cuộn ngang; ai cần thêm thì tự bật, cấu hình lưu theo user ở bảng key-value `user_column_settings` (theo `columnScreenKey` — màn mới không cần migration).
 - ⚠️ **Task ghi "bổ sung / hiển thị thêm trường X ở màn danh sách" = thêm cột vào popup Tuỳ chỉnh cột, KHÔNG phải bật hiện mặc định** (chốt 2026-10-05, Redmine #11573). Cách làm: khai cột mới trong `allColumns` với `isVisible: false`; cột đã có sẵn đang `isVisible: false` thì **giữ nguyên**, đừng gỡ cờ. Bộ lọc vẫn thêm ô lọc như thường, file xuất Excel thêm cột vào `exportFields` + `ExportColumnRegistry`. Chỉ bật hiện mặc định khi spec/user nói rõ "hiện mặc định". Sai đã gặp: #11573 bật luôn cột Khu vực/Quốc gia ra bảng của 3 màn địa lý → user bắt sửa lại.
 
-Cột `Người tạo` + `Ngày tạo` là **bắt buộc** ở mọi màn, đứng cuối nhóm cột dữ liệu (ngay trước Trạng thái → Hành động).
+Cột `Người tạo` + `Ngày tạo` là **bắt buộc** ở mọi màn, đứng cuối nhóm cột dữ liệu (ngay trước Hành động).
 
 ### ⚠️ CHỮ trên nhãn: luôn là "Người tạo" / "Ngày tạo" — CẤM "Người lập" / "Ngày lập"
 

@@ -235,3 +235,6 @@ Vừa hoàn thành: Toàn bộ YCXH loại 4 (Xuất trả nhà cung cấp) port
 Đang làm dở: (không) — tính năng loại 4 đóng.
 Bước tiếp theo: CHỜ user duyệt commit/push (chưa commit). Sau loại 4: loại 17 (XUAT_BD_SC / SC-BD) — KHÔNG bắt đầu khi user chưa yêu cầu.
 Blocked: (không)
+
+## Ngày 10/12/2026 (@junfoke)
+- [x] 10/12/2026 — Fix phản hồi QA #12524, #12525, #12526 (Xuất trả NCC) + #12527 / #12528 phần form (Điều chuyển nội bộ loại 6): popup chọn PYCNH theo khuôn chung (Ngày tạo, link mã); hiện ô "Vận chuyển (*)" mà BE bắt buộc (hết toast "Bắt buộc phải nhập" không rõ ô); "Đề nghị trả" bắt buộc > 0 báo đúng dòng; #12525 bổ sung ô HĐ / đơn hàng mua, cột Cần trả, Thương hiệu, Tồn, Đã nhập, Đã trả, Đơn giá, Thành tiền, Chi phí, dòng VAT / Tổng cộng; tiền lấy đơn giá + chi phí từ PYCNH nguồn (trước lấy nhầm giá bán lẻ), VAT dòng trống = 0, chi phí không làm tròn trước khi nhân (khớp ERP); vượt tồn báo đỏ, chặn cả Lưu nháp / Gửi duyệt (loại 4, 6); cột Hình ảnh. Gộp với commit chặn tồn mọi loại của @nguyentrancu97 (lấy bản của bạn ở FE). Push `gop_db` api `fda591d29`, client `4d1a95ebc`.

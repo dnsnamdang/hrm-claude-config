@@ -2186,3 +2186,6 @@ Vừa hoàn thành: 3 mục Redmine #12635 (FE: kẹp chi phí được bảo h�
 Đang làm dở: —
 Bước tiếp theo: user mở trình duyệt kiểm form Sửa CCTT (khối A + khối C); deploy ERP rồi bấm lại "Lưu và gửi duyệt" một phiếu chỉ có thiết bị bảo hành
 Blocked:
+
+## Ngày 10/12/2026 (@junfoke)
+- [x] 10/12/2026 — Fix QA #12637, #12638, #12640 (Báo giá dịch vụ): DS thêm lọc Số phiếu CCTT, Trạng thái bảo hành; sắp xếp Số phiếu CCTT, Tổng trước thuế, Tổng thanh toán, Hiệu lực đến, Ngày cập nhật; người duyệt kèm mã phòng. Form: popup phiếu CCTT rộng + link mở tab mới; thêm nhanh người liên hệ đủ trường ERP (CMT, email, sinh nhật, nhiều SĐT, tài khoản ngân hàng — nhập dở thì 4 ô bắt buộc); thêm đường / thôn có ô khoá Quốc gia / Tỉnh / Phường + ⓘ; link "Thêm số lượng" mọi dòng; thêm nhanh nguyên nhân dùng popup #12631 của đồng nghiệp (bỏ bản agent viết); ảnh hàng phóng to, nút "+ Thêm hàng hóa", câu "Hàng chưa tính giá bán" kèm mã + tên, hàng mới có ảnh, ô SL chặn chữ. Push `gop_db` api `6b74b8501`, client `e7068b99f`.

@@ -53,3 +53,6 @@ Blocked:
 
 ## Ngày 08/12/2026 — Fix phản hồi #12495 (@junfoke)
 - [x] 08/12/2026 — Fix phản hồi #12495: bộ lọc Công ty đứng trước Khách hàng và khoá được; DS Khách hàng chỉ hiện khách thuộc công ty đang chọn (= có báo giá của công ty đó, user chốt); đổi công ty mà khách đang chọn không thuộc thì tự xoá ô Khách hàng, không thông báo (user chốt), báo cáo tự tải lại. Ghi chú QA: ai đã lưu thứ tự bộ lọc riêng phải khôi phục mặc định. Chưa xem lại trên màn sau sửa cuối. Push `develop`: api `a0980675f`, client `cb5ef49bf`.
+
+## Ngày 10/12/2026 (@junfoke)
+- [x] 10/12/2026 — Gộp mã quyền "theo nhân viên" vào mã chính đủ 4 mức (cùng đợt với BC Làm dịch vụ BH-SC-BD — chi tiết ở `bao-cao-lam-dich-vu-bh-sc-bd`). Push `gop_db` api `6ef94abeb`, client `b3bbb2461`, ERP `ad31117dfe`.

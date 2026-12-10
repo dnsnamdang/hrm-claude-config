@@ -823,3 +823,6 @@ phiếu kế tiếp sẽ là 07367 trở đi.
 - [x] 2. YCXH loại 7: chip + nút ＋ "Phiếu yêu cầu chuyển hàng" tím #4f46e5 → xanh chủ đạo #1abc9c (`ProductExportRequestForm.vue`)
 - [x] 3. Popup chọn phiếu YC chuyển hàng theo khuôn popup chọn chứng từ của Đề nghị nhập hàng (`ExportRequestSearchModal`): modal xl cao theo nội dung + `V2BaseDataTable` + phân trang chuẩn; giữ tick nhiều, lọc Người tạo, sort/phân trang FE (`TransferRequestSearchModal.vue`)
 - [x] Verify: compile template + parse script 3 file (chưa mở trình duyệt)
+
+## Ngày 10/12/2026 (@junfoke)
+- [x] 10/12/2026 — Xử lý lỗi: danh sách hiện phiếu theo phạm vi xem mà mở chi tiết bị 403 ⇒ kiểm quyền xem chi tiết theo phạm vi như danh sách / ERP (`ce03b6832f`), phiếu nháp chỉ người lập. Test `ProductTransferRequestCanViewScopeTest` 4 phạm vi. Push `gop_db` api `bc297019d`.
