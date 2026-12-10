@@ -27,7 +27,7 @@
 - Route mới khai trong group `/assign/product-export-requests` (`Modules/Assign/Routes/api.php:695`), **TRƯỚC** `Route::get('/{id}')`.
 - FE: popup dùng `V2BaseModal` + `utils/pickerPagination.js`; xác nhận dùng `this.$confirm`; ghi dữ liệu user chọn sau `await` thì gán `this.unsavedLastActionAt = Date.now()` ngay trước khi ghi (skill unsaved-changes).
 - Số hiển thị: `toLocaleString('en-US')` (dấu phẩy ngăn nghìn).
-- Cảnh báo tồn < SL: chữ xám/vàng, KHÔNG đỏ, KHÔNG chặn lưu. Đỏ chỉ dành cho lỗi validate.
+- ~~Cảnh báo tồn < SL: chữ xám/vàng, KHÔNG đỏ, KHÔNG chặn lưu.~~ **ĐẢO 10/12/2026**: chặn lưu + lỗi đỏ như ERP → `../ycxh-chan-luu-thieu-ton/`
 - Task sửa FE phải kiểm bằng Playwright trước khi báo xong.
 - Chạy BE test: `cd HRM/hrm-api && php artisan test --filter=<Tên>`. Đăng nhập test: `$this->actingAs(TpEmployee::find(13), 'api')` (NV 13, công ty 1), kho id 1.
 - Chạy e2e: `cd HRM/e2e && PATH="$HOME/.nvm/versions/node/v20.20.1/bin:$PATH" npx playwright test tests/product-export-requests` — cần API :8000 + client :3000 (Nuxt đang chạy nền, ĐỪNG khởi động lại).

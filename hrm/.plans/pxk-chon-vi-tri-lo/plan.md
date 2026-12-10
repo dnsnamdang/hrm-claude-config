@@ -44,3 +44,23 @@ Vừa hoàn thành: code 4 file FE trong worktree `HRM/.worktrees/hrm-client-pxk
 Bước tiếp theo: khi dùng được cổng 3000, mở màn Lập PXK với PDNXK-30759 (4 vị trí) và 30371, kiểm cả màn Sửa → hỏi user commit/push và có sửa luôn màn xuất lại / nhập lại không.
 Blocked:
 - [x] ✓push gop_db hrm-client e23a6184e (cherry-pick 5c675a962 + 43c3dd97d, 08/12).
+
+## Đợt 3 (10/12/2026) — gõ SL < đề nghị không thêm dòng, không có "Thêm vị trí"
+User báo (PXK xuất mượn, hàng chỉ 1 vị trí/lô): gõ SL xuất 5 < đề nghị 10 không tự thêm dòng, không có nút thêm vị trí.
+Gốc: `pxkSlotPickerMixin` — `fillRemainder` chỉ thêm dòng khi còn vị trí/lô chưa dòng nào chọn; `canAddSlot` chỉ khi số dòng < số vị trí-lô.
+ERP: create.blade `d.qty` ng-blur `checkQty()` LUÔN đẩy dòng phần còn thiếu; form.blade (Sửa/Xuất lại) "+ Thêm" luôn hiện.
+Sửa: `fillRemainder(row, d, fromQty)` — gõ SL (màn Lập, autoSplit) luôn thêm dòng; gọi từ chooseLot giữ điều kiện còn ô trống.
+`canAddSlot` = không readonly + hàng có vị trí/lô. Áp chung mọi loại xuất (Lập/Sửa/Xuất lại cùng PxkProductTable).
+- [x] Playwright local PDNXK-31039 (loại 3): gõ 1/2 → thêm dòng SL 1; gõ lại 2 → dòng thừa mất; "Thêm vị trí" hiện với hàng 1 vị trí.
+
+## Đợt 4 (10/12/2026) — Phiếu đi lấy hàng: nút xoá từng phiếu
+- ERP `pick.blade.php` KHÔNG có nút xoá phiếu (phiếu rỗng chỉ mất khi tải lại vì groups dựng từ dòng hàng theo `index`).
+- HRM trước: chỉ xoá được phiếu CUỐI & RỖNG. Nay: mọi phiếu khi còn ≥ 2 phiếu; phiếu có dòng → popup xác nhận, dòng chuyển về Phiếu 1 (chưa ghi BE, In mới ghi — như kéo thả).
+- `index` ghi BE (pick-print) đổi từ vị trí `gi` sang mã cố định `group.index` (phiếu tải lên = index BE, thêm mới = max+1) ⇒ xoá phiếu giữa không làm lùi index/trùng phiếu đã In.
+- Playwright PXK-30278 (tạm created_by=13, đã trả 724): thêm 2 phiếu → index [0,1,2]; xoá phiếu giữa rỗng → [0,2]; xoá phiếu có 1 dòng → popup → dòng về Phiếu 1 (7 dòng), còn 1 phiếu ẩn nút xoá.
+
+### Checkpoint — 2026-12-10 (wrap up tự động)
+Vừa hoàn thành: đợt 3 và đợt 4 đã push gop_db — hrm-client `72242f0dc` (gõ SL nhỏ hơn đề nghị thì tự thêm dòng; "Thêm vị trí" luôn hiện) và `5e0d54e4a` (màn phiếu đi lấy hàng xoá được từng phiếu, index cố định).
+Đang làm dở: —
+Bước tiếp theo: kiểm trên trình duyệt màn Sửa và màn Xuất lại (mới kiểm màn Lập); chưa port sang develop; chờ deploy.
+Blocked: —

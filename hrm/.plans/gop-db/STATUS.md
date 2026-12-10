@@ -19,6 +19,18 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
+## Redmine 1012 (33 vé fix-bug-dao-tao-danh-gia) — ĐÃ PUSH gop_db (api `947ba3bae`, `3d19d054c`, `c3ee79128`; client `284d72db3`), Redmine chờ test; CHƯA deploy (cần migration `2026_12_10_000001` + catalog-sync) (2026-12-10, @nguyentrancu97) → [plan](../redmine-1012/plan.md)
+
+## Port Phiếu xác nhận bảo hành (TPE.PXNBH) — ĐÃ PUSH gop_db (api `3ab831112`, client `9e5ce8377`), CHƯA deploy/catalog-sync (2026-12-10, @nguyentrancu97) → [plan](phieu-xac-nhan-bao-hanh/plan.md)
+
+## PXK chọn vị trí/lô đợt 3–4: SL nhỏ hơn đề nghị tự thêm dòng + xoá từng phiếu đi lấy hàng — ĐÃ PUSH gop_db (client `72242f0dc`, `5e0d54e4a`), CHƯA kiểm màn Sửa/Xuất lại (2026-12-10, @nguyentrancu97) → [plan](../pxk-chon-vi-tri-lo/plan.md)
+
+## Phiếu YC ĐCCN NCC chọn được HĐ mua dịch vụ (ERP + HRM) — ĐÃ PUSH gop_db (ERP `bdb68bcb28`, api `710d5f25f`), CHƯA deploy (2026-12-10, @nguyentrancu97) → [plan](dcCN-ncc-hd-mua-dich-vu/plan.md)
+
+## PXK màn Sửa thêm nút "In dự kiến" theo ERP printExpect — ĐÃ PUSH gop_db (api `8566f0601`, client `d6ae98066`), ĐÃ DEPLOY prod (bản build 13:52) (2026-12-10, @nguyentrancu97) → [plan](pxk-in-du-kien/plan.md)
+
+## YCXH chặn lưu khi kho không đủ tồn — mọi loại theo ERP (20/21 như 14, 22 như 15) — ĐÃ PUSH gop_db (api `7dab3f885`, client `5d54be3f9`), CHƯA deploy; e2e spec chưa commit (repo e2e không có remote) (2026-12-10, @nguyentrancu97) → [plan](ycxh-chan-luu-thieu-ton/plan.md)
+
 ## Chuyển 5 danh mục Vận chuyển – Bốc xếp ERP → HRM — ĐÃ ĐẨY nhánh `feat/chuyen-danh-muc-van-chuyen` (api d6bf9f17e, client 359c6c48c) → ĐÃ MERGE + PUSH gop_db (api e178af10e, client 787690c94) (2026-12-09, @junfoke) → [design](chuyen-danh-muc-van-chuyen/design.md) · [plan](chuyen-danh-muc-van-chuyen/plan.md)
 Gồm Điểm đầu, Tuyến đường, Công thức VC, Công thức VC khác, Giá bốc xếp; 5 cặp mã `master_data.*.view/.manage` mới (khuôn 2c); 4 đợt, ERP KHÔNG sửa/chặn; lên prod cả gói khi user bảo. Spec `docs/superpowers/specs/gop-db/2026-12-09-chuyen-danh-muc-van-chuyen-design.md`.
 ⚠️ GOTCHA: lưu Công thức VC không được đụng dòng chi phí theo tuyến (2.632/2.639 dòng mồ côi nhưng hợp đồng VC ERP vẫn đọc, tra không lọc công thức ⇒ giữ cả id).
@@ -4555,4 +4567,4 @@ VD PYCXH-40338 293.126.007) ⇒ người xem phiếu (kho) xem mã nguồn là t
 
 - 09/12/2026 HĐ In biên bản giao nhận - bàn giao từ danh sách (giống ERP) → @nguyentrancu97 → .plans/gop-db/hd-in-bien-ban-giao-nhan-tu-danh-sach/plan.md — ✓push gop_db 09/12 (api 813b8a86c, client 5600d63f7)
   Trạng thái: xong, đã push gop_db.
-- 09/12/2026 HĐ Hủy duyệt khi chưa phát sinh chứng từ — mọi loại HĐ, theo ERP → @nguyentrancu97 → .plans/gop-db/huy-duyet-hop-dong-theo-erp/plan.md — đang làm (BE dở, CHƯA commit — xem checkpoint 09/12)
+- 09/12/2026 HĐ Hủy duyệt khi chưa phát sinh chứng từ — mọi loại HĐ, theo ERP → @nguyentrancu97 → .plans/gop-db/huy-duyet-hop-dong-theo-erp/plan.md — ✓push gop_db 09/12 (api 1ef52fb79, client a5a2815da)
