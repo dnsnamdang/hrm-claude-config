@@ -1141,3 +1141,46 @@ Blocked:
 - [x] User thấy icon vẫn nhỏ: kính lúp + nút × 13/14px → 15px, padding-right 28/46 → 30/50px; sửa số trong skill mục 2d
 - [x] User chốt cỡ icon 14px (kính lúp + ×), padding-right 28/48px
 - [x] Commit `8910ead19` + push hrm-client nhánh `develop` (40 file) theo yêu cầu user
+
+### #12606 (10/12/2026) — Thêm trạng thái cạnh mã phiếu trên tiêu đề màn chi tiết
+- [x] Màn chi tiết `_id/index.vue` dựng tiêu đề bằng helper chung `buildDetailPageTitle` (skill list-page 7.1): mã in đậm + `(Trạng thái)` tô màu `status_color` — BE đã trả `status_text`/`status_color` ở API chi tiết, không sửa BE
+- [x] Verify compile template
+
+### Check (10/12/2026) — Đồng nghiệp hỏi luồng + quyền thao tác chuỗi YC KT SC-BH → Phiếu xử lý → Phiếu CCTT → Phiếu bảo hành
+- [x] Đối chiếu code hiện tại (mã quyền GĐ3): YC tạo không cần quyền; Tạo phiếu xử lý / Từ chối / Chuyển phòng = `customer_care.yeu_cau_di_kiem_tra_sua_chua_bao_hanh.confirm` ("Xử lý yêu cầu sửa chữa") + đúng phòng tiếp nhận + YC Chờ xử lý; Tạo phiếu CCTT = `customer_care.phieu_cung_cap_thong_tin.create` + phiếu xử lý Chờ CCTT; Phiếu bảo hành tự sinh khi gửi CCTT có khối A (mã `phieu_bao_hanh.create` không nơi nào dùng); Báo giá = người lập YC, không cần quyền. Không sửa code.
+
+### #12611 (10/12/2026) — Màn danh sách: sort Ngày cập nhật, mã phòng người xử lý, ô tìm nhanh, placeholder
+- [x] Sort cột "Ngày cập nhật": BE thêm `updated_at` vào `SORT_FIELDS`, FE cột `updated_at` bật `sortable`
+- [x] Cột "Người xử lý" ra "Tên NV - Mã phòng" như Người tạo/Người cập nhật: ListResource dùng `employeeAuditLabel`, eager load `approver.info.department` (danh sách + xuất Excel)
+- [x] Ô tìm nhanh BỎ tìm theo người tạo (user chốt 10/12: lọc người tạo dùng dropdown "Người yêu cầu" sẵn có = `created_by`) — BE bỏ nhánh EXISTS, FE sửa placeholder "Tìm theo mã phiếu, tên khách hàng"
+- [x] Ô lọc "Tên thiết bị" thêm placeholder "Nhập tên thiết bị"
+- [x] Verify: php -l, compile template, smoke API sort/keyword
+
+### #12612 (10/12/2026) — Form Tạo/Sửa: thêm nhanh liên hệ/địa chỉ, mã phòng, thêm dòng thiết bị gõ tay, icon ×, căn ô
+- [x] Ô Người liên hệ + Địa chỉ sửa chữa: nút `V2BaseQuickAddButton` "Thêm nhanh" (khuôn AssemblyRequestForm) — dùng lại `AssignOtherContactQuickAddModal` + `DeliveryPlaceQuickAddModal`, thêm xong chọn luôn
+- [x] Dropdown Phòng tiếp nhận xử lý: BE `optionsData` trả nhãn "Mã - Tên phòng"
+- [x] Bảng I: nút "Thêm thiết bị" thêm dòng gõ tay như ERP `addNewProduct` (`type='new'`: ô Tên thiết bị + chọn Thương hiệu + gõ Serial); BE `optionsData` trả `brands` (ERP `Brand::getForSelect`), `syncProducts` bù `brand_name` theo `brand_id`
+- [x] Popup/khối Danh mục thiết bị: ô tìm chừa chỗ cho dấu × (chữ không chạy dưới icon)
+- [x] Căn thẳng ô Nội dung yêu cầu với ô Chọn tệp: `<label class="v2-file">` dính `margin-bottom:.5rem` của Bootstrap → bỏ margin trong bảng của màn (không sửa V2BaseFile chung)
+- [x] Verify: php -l, compile template, smoke optionsData
+
+### #12614 (10/12/2026) — Danh mục thiết bị KH, thêm nhanh KH, ô số lượng
+- [x] Điều tra "Etek Green HRM có thiết bị, ERP không": chạy thẳng ERP `CustomerManagerController::getListProductOfCustomer` trên gop_db → ERP CÓ ra (product 33535, PYCXH-21603), chỉ khác TÊN: ERP hiện `products.name` hiện tại, HRM hiện tên chụp trên phiếu xuất. User chốt 10/12: KHÔNG sửa code (hàm chung buildTanPhatRows), trả lời tester
+- [x] "Thêm số lượng" giống ERP (user chốt 10/12, đảo quyết định #11164): FE màn này GỘP dòng hàng đã xuất + Thiết bị cũ cùng `product_id` thành 1 dòng (SL cộng dồn, serial gộp) như ERP `getListProductOfCustomer`, link hiện ở mọi dòng; không sửa hàm chung `equipmentList`
+- [x] Ô Khách hàng: nút "Thêm nhanh khách hàng" (QuickAddCustomerModal, khuôn Meeting) — gate `assign/customers/my-permissions.create`, fail-closed; tạo xong chọn luôn
+- [x] Popup Thêm số lượng: ô chỉ nhận số (`@input.native` + `sanitizeNumberEvent`), tên trường in đậm chữ đen
+- [x] Popup Thêm mới trang thiết bị (Thiết bị cũ): ô Số lượng chỉ nhận số (cùng cách)
+- [x] Verify compile 3 file
+
+### #12615 (10/12/2026) — Bản in phiếu: tên người yêu cầu, giãn cột Tên thiết bị, cụm chức danh ký 1 dòng
+- [x] Mẫu ERP 277 không có chỗ tên dưới chức danh ký → chèn lúc BE render (khuôn #11918, KHÔNG sửa `report_templates` dùng chung ERP): dưới "NGƯỜI YÊU CẦU" thêm `.signature-space` + tên người lập phiếu
+- [x] Cụm chức danh ký: 4 cột 20% → 25%, chữ 12px (inline !important thắng ép 13px của reportPrintStyle) + nowrap
+- [x] Bảng thiết bị: giãn cột Tên thiết bị (300), thu các cột khác
+- [x] Dọn khoá `DIA_CHI` khai trùng 2 lần trong detailVariables
+- [x] Verify: php -l + render HTML qua printData
+
+### #12630 (10/12/2026) — ERP: phiếu 7095 "Lưu và gửi" báo lỗi không rõ, HRM lưu được (repo `erp`, nhánh gop_db, chưa commit)
+- [x] Điều tra: phiếu 7095 trên dev (đọc qua API dev-hrm) dữ liệu hợp lệ (brand 207, serial_id 26745 "abc", hàng 33535 có 2 serial); dựng lại trên ERP local (getForEdit → validate → update, rollback) lưu được → KHÔNG tái hiện được đúng exception; log ERP dev không đọc được (SSO từ chối token lấy qua API)
+- [x] Lỗi chắc chắn: `WarrantyRepairRequestsController::update` trả `responseErrors($e)` (cả đối tượng Exception → `{}`) → màn ERP báo lỗi rỗng. Sửa trả `$e->getMessage()` + `Log::error` (cả store)
+- [x] Gia cố `WarrantyRepairRequest::syncProduct` (ERP): có danh sách serial + add_serial=0 mà serial_id rỗng/không còn (serial chọn ở HRM không nằm trong ô chọn ERP → select2 xoá) → `$serial->id` của null nổ ErrorException; nay giữ serial đang gõ. `Brand::find` null → không nổ `->name`. Đã chứng minh code cũ nổ đúng kịch bản này, code mới lưu được
+- [ ] Deploy ERP dev rồi nhờ tester thử lại 1 phiếu: nếu vẫn lỗi, màn ERP sẽ hiện câu lỗi thật + có log `[WarrantyRepairRequest] update #id`

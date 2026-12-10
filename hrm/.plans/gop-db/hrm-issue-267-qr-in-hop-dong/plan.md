@@ -19,3 +19,15 @@ Bổ sung (anh NamDang, 14:58 09/12, ảnh chụp): QR đang chèn lên nội du
 - [x] 09/12 Rà HĐNT (type 4) / ĐHNT (type 6): in qua cùng `ContractPrintService` ⇒ đã có QR. Lỗi phát hiện: tab "Mẫu in" màn chi tiết (`contracts/_id/index.vue`) + màn Hỗ trợ hạch toán (`support-accounting.vue`) không truyền `qrPath` ⇒ QR của HĐNT/ĐHNT trỏ `/assign/contracts/{id}` (sai màn). Sửa: truyền `hrmContractPath(id, type)`.
 - [x] 09/12 Kiểm: tinker HTTP kernel HĐDV 6431 (Đóng) ⇒ `qr=true`; Playwright local gài response (tài khoản local không có quyền xem HĐDV) ⇒ popup xem trước có QR 10mm góc trên phải, chia 3 trang OK. Parse vue-template-compiler + babel 6 file OK.
 - [x] 09/12 Commit + push gop_db: api d24e4dab0, client 6dc66352f.
+
+## Phase 3 — QR in ra giấy không quét được (10/12)
+Báo lỗi (ảnh chụp bản in, 14:03 10/12): "mã QR nhìn trên PM rất rõ, in ra k thấy gì".
+- [x] 10/12 Nguyên nhân: QR 10mm, mã v4 33 ô + viền 1 ⇒ mỗi ô ~0,29mm ⇒ máy in văn phòng in thành vệt xám. SVG đã có sẵn `shape-rendering="crispEdges"` ⇒ chỉ còn cách làm QR to lên.
+- [x] 10/12 User chọn hướng 1 (ban đầu bấm nhầm, sau đó bảo "thử làm cách 1 rồi cho xem ảnh"): `prependPrintQr` thêm khối đệm cao 12mm ở đầu nội dung (chỉ trang 1, chỉ khi có QR). QR 18mm (~0,46mm/ô) treo trong khối đệm, `top:-7mm` ⇒ cách mép giấy 5mm, đáy cách chữ 1mm. Áp dụng cho HĐ bán / HĐNT / ĐHNT / PLG + HĐ dịch vụ SC-BH (cùng hàm).
+- [x] 10/12 Chụp ảnh trước/sau bằng trang A4 dựng tay (lề 12×10mm, mẫu in id 111 ở local, Chromium headless). KHÔNG qua popup Paged.js vì FE local không chạy.
+- [x] 10/12 User đổi ý (gửi ảnh bản in mẫu có QR nằm trong vùng chữ cạnh tiêu đề): "lùi xuống dưới, cho vào khung, cho to ra". Bỏ khối đệm 12mm; QR 20mm (~0,57mm/ô) `top:0; right:0; z-index:1` trong vùng chữ trang 1, nội dung không bị đẩy. Parse babel OK, chụp lại ảnh trang A4 dựng tay.
+- [x] 10/12 Commit + push gop_db: client 7e907af73 (chỉ FE, BE không đổi).
+- [x] 10/12 User gửi ảnh mẫu ĐƠN HÀNG (letterhead là bảng kéo hết bề ngang) — "không được để nó đè lên chữ". Đổi QR từ `position:absolute` sang `float:right` (20mm, margin 0 0 2mm 3mm): mẫu tiêu đề căn giữa ⇒ QR đứng cạnh; bảng width 100% ⇒ tự xuống dưới QR. Chụp kiểm 2 kiểu mẫu bằng trang A4 dựng tay. CHƯA commit.
+- [x] 10/12 Tạo HĐ test local (sao từ HĐ 61 + 3 dòng hàng, query builder, quotation_id=null): 63 HĐ-TEST-QR-01 (mẫu ĐƠN HÀNG dựng tay, Có hiệu lực) · 64 HĐ-TEST-QR-02 (mẫu print_templates 103 CỘNG HÒA, Có hiệu lực) · 65 HĐ-TEST-QR-03 (ĐƠN HÀNG, Đóng) · 66 HĐ-TEST-QR-04 (ĐƠN HÀNG, Đang tạo ⇒ không QR). render() kiểm: qr đúng. Dọn: xoá hrm_contracts id 63-66 + hrm_contract_product_prices contract_id 63-66.
+- [x] 10/12 User không vào được local ⇒ xuất PDF in thử `Downloads/test-qr-ban-in-hop-dong.pdf` (6 trang, Chromium print-to-pdf, lề 12×10mm, HTML lấy từ render() HĐ 63/64): tr.1 ĐƠN HÀNG QR 20mm · tr.2-3 CỘNG HÒA QR 20mm · tr.4-6 so sánh QR 10mm. Không qua Paged.js.
+- [ ] Kiểm popup xem trước thật + in thử ra giấy, quét bằng điện thoại. Lưu ý: mẫu nào có chữ/khung kéo sát lề phải ở đầu trang 1 thì QR sẽ đè lên (nền QR trắng che chữ bên dưới).

@@ -375,3 +375,12 @@ Ngữ nghĩa ô lọc "Phòng ban" của 3 màn (dễ nhầm, ghi lại để kh
 - [x] FE không phải sửa: `SystemInfoSection` + `CatalogHistoryModal` đã đọc `added_rows` / `removed_rows`
 - [ ] User kiểm lại trên dev sau khi deploy (phiếu 6210)
 - [x] Data thử trên local: phiếu `TPE.PXL.2026005293` (id 5293, người lập namdangit) — 5 dòng lịch sử: Tạo mới · sửa Serial + Nội dung yêu cầu · thêm dòng thiết bị · đổi Nguyên nhân (3 lỗi) + Hành động · xoá dòng + sửa Ghi chú; mốc thời gian giãn 7 phút cho dễ đọc. Fix đã copy vào worktree `gop_db-api` (chưa commit ở đó) vì local chạy từ worktree, còn bản chính thức nằm ở `hrm-api` nhánh `develop`
+
+### #12631 (10/12/2026) — Form Phiếu xử lý: link phiếu YC, sửa BBBGNT/Nội dung YC, popup Thêm nguyên nhân như ERP, xác nhận xóa dòng, link tên hàng
+- [x] Ô Phiếu yêu cầu: màn nhập liệu cũng là link (tab mới, như ERP); màn xem điều hướng trong app
+- [x] Cột Số BBBGNT/BBXNCV: có số → chữ + bút chì, bấm bút chì / chưa có số → ô nhập (ERP `can_update`); cột Nội dung yêu cầu → V2BaseTextarea sửa được. BE đã có rule + fillable, không phải sửa
+- [x] Popup Thêm nguyên nhân (`components/customer-care/QuickDeviceErrorModal.vue`, dùng chung với CustomerEquipmentPickerModal) dựng lại y hệt ERP `CreateDeviceErrorModal`: đủ 11 ô (Hệ số giá bán DV / Công kỹ thuật / Đơn giá công KT chỉ xem, tự tính Đơn giá bán) + 3 bảng Áp dụng cho thiết bị (điền sẵn hàng của dòng) / Dịch vụ sửa chữa / Vật tư thay thế; lưu qua `POST customer-care/device-errors` (cùng rule + quyền màn danh mục). Lỗi mới vào danh mục mọi dòng cùng hàng hóa như ERP
+- [x] Xóa dòng thiết bị → popup xác nhận `$confirm`
+- [x] Tên hàng hóa → link `/master-data/products/{id}` (tab mới); thiết bị tự gõ thì link ở dòng "Thiết bị tương đương"
+- [x] Compile template + babel 2 file OK. Chưa mở trình duyệt (popup lồng: picker hàng / dịch vụ trên popup xl)
+- [x] Chụp ảnh popup trên local (phiếu tạm id 5283 tạo cho DNS Admin, đã xoá theo id); sửa thêm: bảng trong popup dính rule global `.table-responsive { min-height: 50vh }` → cao trống nửa màn, đè min-height 0

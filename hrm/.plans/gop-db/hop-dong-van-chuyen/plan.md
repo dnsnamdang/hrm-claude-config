@@ -484,3 +484,103 @@ Năm lớp input/hành vi spec ngụ ý mà dễ cắn người dùng nhất —
   - Kiểm Playwright (giả lập quyền xem trong store, không đổi DB): `/transport/delivery-contracts?x=1` về `/transport/delivery-contracts/all?x=1`, API `all` 200, không lỗi trang.
   - Lưu ý: người KHÔNG có 1 trong 3 quyền "Xem hợp đồng vận chuyển theo tổng công ty/công ty/phòng ban" mở link cũ giờ ra 404 (`middleware/checkPermission.js`) thay vì danh sách của mình. Menu vốn đã ẩn với họ. Local không vai trò nào giữ 3 quyền này (id 101404–101406).
 - [x] **#11953 — "Chưa cắt khoảng trắng" danh sách + chi tiết.** KHÔNG sửa code: khung trang là layout dùng chung. Ảnh chụp `/transport/delivery-contracts/all` (đọc từ ảnh, không đo bằng script): khối đầu cách trên ~70, trái ~68, giống số đã đo ở `/transport/valid-delivery-prices`, delivery-quotations, product-export-requests, assign/customers. Theo quyết định "Hướng A — GIỮ NGUYÊN" của user 03/11 (`.plans/delivery-quotation-qa-ui/plan.md` Item 2) và câu trả lời "đã áp mẫu chung rồi thì cứ để vậy".
+
+## Redmine #12660 — 10/12/2026 (@khoipv)
+
+- [x] (1) Ô lọc "Công ty" thêm khoá 🔒 như ô Kho: BE trả `filter_companies` (công ty hoạt động + công ty đã khoá còn HĐ, `is_locked`) qua `LockedCatalogOptions::activeOrUsed` (usage = công ty người tạo HĐ); FE `keepLockedOptions: true`.
+- [x] (2) Mã HĐ thiếu mã công ty: user chốt sinh mã MỚI `{mã công ty người tạo}_HĐVC-NNNNN` (khuôn Chuyến xe `TPE_CXCH_…`). HĐ cũ giữ nguyên mã, không sửa dữ liệu. Phụ lục giữ công thức `<mã HĐ gốc>:PL-NN`.
+- [x] (3) Chi tiết chưa có lịch sử: `catalog_histories` (GATED_TABLES `delivery_contracts`, đọc qua endpoint riêng có `canSee`), ghi: tạo, sửa đầu phiếu, file, kho, ma trận cước (phụ lục), gửi duyệt / duyệt / từ chối / huỷ. FE: mục Lịch sử ở chi tiết + popup Lịch sử ở danh sách (khuôn Chuyến xe).
+
+## Redmine #12662 — 10/12/2026 (@khoipv)
+
+- [x] (1) Chi tiết HĐ đối chiếu ERP `common/delivery_contracts/show.blade.php`: ô "Bảng giá hiệu lực" thành LINK mở `/transport/valid-delivery-prices/{price_list_valid_id}` tab mới (ERP `<a target=_blank>`); BỎ khối "Chi tiết giá cước" (ERP show không có — cả HĐ lẫn phụ lục dùng chung blade).
+- [x] (2) Bấm Sửa ở chi tiết → 404 `/transport/delivery-contracts/all/94/edit`: `goEdit`/`goAnnex` ghép đường dẫn từ `urlBack` (`/all`, đổi từ #12064). Tách hằng `BASE = '/transport/delivery-contracts'` cho Sửa / Sửa phụ lục / Tạo phụ lục.
+- Kiểm: compile template + babel parse OK; route `_id/edit.vue`, `annex/_id/edit.vue` tồn tại; BE `DeliveryContractDetailResource` đã trả `price_list_valid_id`. Chưa mở trình duyệt.
+- GIỮ MST · Người đại diện · Chức vụ (và CMT/Ngày cấp/Nơi cấp): blade ERP có khối này (`ng-if="form.supplier.type"`) nhưng không hiện vì `getDataForShow` không load `supplier` — lỗi phía ERP; HRM giữ theo quyết định QA 05/11 đợt 8 mục 3. Chờ user/QA chốt nếu muốn bỏ.
+
+- File: BE `DeliveryContract::getNextCode()`, `DeliveryContractService` (filterCompanyOptions + khối LỊCH SỬ + gọi log ở store/update/annexStore/annexUpdate/send/approve/updateWarehouse/destroy/closeContract), `DeliveryContractController` (`histories`, `historyFilterOptions`, list trả `filter_companies`), `Routes/api.php` (2 route `/{id}/histories*`), `CatalogHistoryService::GATED_TABLES['delivery_contracts']`. FE `DeliveryContractList.vue` (ô Công ty `keepLockedOptions`, hành động dòng "Lịch sử" + `CatalogHistoryModal`), `_id/index.vue` (`SystemInfoSection`).
+- Kiểm (tinker, transaction rollback): tạo HĐ → mã `TPE_HĐVC-00087`; log Tạo mới / Thay đổi thông tin (km 5→6, ghi chú) / Gửi duyệt; phụ lục tạm sửa ma trận → "Bảng giá cước sửa thông tin" in đúng ô đổi (Giá cước vượt trội 5,000→7,000; tuyến X 100,000→123,456). Danh mục công ty trả `{id,text,is_locked}`. HTTP: `/86/histories` 200 với người lập, 404 với tài khoản không quyền xem (cổng canSee); `/all` có khoá `filter_companies`. FE compile template + babel sạch.
+- Chưa kiểm: giao diện trên trình duyệt; duyệt / từ chối / đóng tự động (tài khoản dev thiếu quyền Duyệt giá vận chuyển). HĐ cũ chưa có dòng lịch sử nào (log bắt đầu từ bản này).
+
+### Checkpoint — 10/12/2026
+Vừa hoàn thành: #12660 (khoá ô Công ty, mã có tiền tố công ty, lịch sử HĐVC)
+Đang làm dở:
+Bước tiếp theo: user mở trình duyệt kiểm danh sách /transport/delivery-contracts/all + chi tiết; deploy dev
+Blocked:
+
+## Redmine #12664 — 10/12/2026 (@khoipv)
+
+- [x] Danh sách `/all` lệch số bản ghi với ERP (ERP 18, HRM 22): thừa đúng 4 HĐ "Đang tạo" của chính người xem (00087/00090/00093/00094 của DNS Admin). ERP `searchByFilter` tab all: `status != 3` cho MỌI phiếu; HRM `scoped()` có thêm `orWhere created_by = me`. User chốt "giống hệt ERP": bỏ nhánh chính chủ → /all ẩn toàn bộ nháp. Chi tiết vẫn mở được nhờ `canSee()` có nhánh chính chủ riêng.
+- File: BE `DeliveryContractService::scoped()` (bỏ `orWhere created_by = me` ở điều kiện nháp) + sửa comment `scoped()` / `Controller::all()`. FE không đổi.
+- Kiểm: API dev (DNS Admin) trả 24 dòng = 20 không nháp + 4 nháp của chính mình (87/90/93/94); 20 = 18 của ERP lúc chụp + 2 HĐ mới 96/97. Local (tinker, transaction rollback, giả lập quyền xem tổng công ty qua grants của PermissionChecker): `/all` = 14 = số HĐ không nháp trong DB, nháp tạm gán cho người xem không lọt; `show` nháp của chính mình vẫn trả chi tiết (canSee nhánh chính chủ).
+- Hệ quả (user đã chốt): người lập không còn thấy nháp của mình ở danh sách (menu chỉ có `/all`, giống ERP đã comment menu "HĐ đã tạo"); vẫn mở được qua link chi tiết. Chưa kiểm trên trình duyệt.
+
+### Checkpoint — 10/12/2026
+Vừa hoàn thành: #12664 (/all ẩn mọi HĐ nháp như ERP)
+Đang làm dở:
+Bước tiếp theo: deploy dev, QA so lại số bản ghi ERP vs HRM
+Blocked:
+
+## Redmine #12666 — 10/12/2026 (@khoipv)
+
+- [x] (1) Danh sách `/all`: số dòng/trang mặc định 20 → 10.
+- [x] (2) Popup Duyệt: bỏ ô "Ghi chú duyệt" (duyệt không cần ghi chú); popup Từ chối giữ ô lý do bắt buộc.
+- [x] (3) Duyệt HĐVC-00096 báo "Không có quyền!" sai: dev cho thấy HĐ đã được duyệt 14:51 (ghi chú "1213"), 14:52 tester bấm Duyệt lần nữa trên trang cũ còn hiện "Chờ duyệt" → BE chặn vì sai trạng thái nhưng gộp chung câu "Không có quyền!". Tách 2 thông báo ở `DeliveryContractService::approve()`: thiếu quyền / phiếu không còn chờ duyệt.
+- File: FE `components/DeliveryContractList.vue` (`pagination.pageSize` 10), `components/ApproveModal.vue` (chế độ duyệt chỉ còn câu xác nhận, gửi `approver_comment: null`; từ chối giữ nguyên). BE `DeliveryContractService::approve()` (2 thông báo: "Bạn không có quyền duyệt hợp đồng vận chuyển" / "Hợp đồng|Phụ lục <mã> đang ở trạng thái "<trạng thái>", không còn chờ duyệt. Vui lòng tải lại trang.").
+- Kiểm: compile template + babel 2 file Vue sạch; `php -l` sạch. Tinker (transaction rollback) gọi approve() HĐVC-00066 đã duyệt: không quyền → câu thiếu quyền; giả lập quyền Duyệt giá vận chuyển → câu trạng thái "Đã duyệt". Chưa mở trình duyệt.
+- ERP cũng báo "Không có quyền!" chung (DeliveryContractController::approve) — chỉ là câu thông báo, không sai dữ liệu → không sửa ERP.
+
+### Checkpoint — 10/12/2026
+Vừa hoàn thành: #12666 (phân trang 10, bỏ ghi chú duyệt, tách thông báo lỗi duyệt)
+Đang làm dở:
+Bước tiếp theo: user mở trình duyệt kiểm popup Duyệt + danh sách; deploy dev
+Blocked:
+
+## Redmine #12669 — 10/12/2026 (@khoipv)
+
+- [x] (1) Chi tiết HĐ bấm "Tạo phụ lục" → 404: cùng gốc với #12662 mục 2 (`goAnnex` ghép từ `urlBack` `/all`) — đã sửa ở #12662 (`PAGE_BASE`), dev chưa deploy. Kiểm lại hành động dòng ở danh sách.
+- [x] (2) Xuất Excel (BE `DeliveryContractExcel`) chậm + cột hẹp: đo local lưu file mất ~13s vì `registerEvents` đặt font cho `A1:M9999` (~130 nghìn ô) + AutoSize ra cột 3-4 ký tự. Sửa: font/viền chỉ trên vùng thật (`getHighestRow`), bề rộng cố định `WithColumnWidths`, wrap text, logo rộng bằng bảng (`tableWidthPx`).
+- [x] (3) Form phụ lục: vào từ `?parent_id` vẫn cho đổi HĐ gốc như ERP (chỉ khoá khi Sửa); ô chọn = `V2BasePickerInput`; popup theo khuôn chung (V2BaseDataTable + V2BasePickerFilter, cột STT/Số HĐ/Người tạo/Ngày tạo, lọc Số HĐ/NCC/Kho/Người tạo/Người duyệt, phân trang BE thay vì lọc 50 dòng ở FE).
+- [x] (4) Form phụ lục thiếu so với ERP `annex_form.blade.php`: ô Nhà cung cấp (khoá, theo HĐ gốc), Kho xuất phát (khoá), khối "Chi tiết" có tab "Chi tiết" (ma trận) + "Mẫu in (*)".
+- File BE: `DeliveryContractExcel` (WithColumnWidths 13 cột, logo rộng = `tableWidthPx()`, font/viền/wrap chỉ vùng `A1:M<getHighestRow>`, bỏ BeforeSheet + AutoSize); `DeliveryContractService` (`getDataForAnnex` trả `parent.supplier_name` + `template`; hàm mới `annexDefaultTemplate()` = mẫu bản in dùng khi phụ lục chưa có mẫu riêng, `supplierLabel()`); `AnnexStoreRequest`/`AnnexUpdateRequest` `template` required (ERP required); `DeliveryContractDetailResource` thêm `default_template` (phụ lục chưa lưu mẫu).
+- File FE: `ParentPickerModal.vue` viết lại khuôn popup chọn (V2BasePickerFilter + V2BaseDataTable, cột ERP STT/Số hợp đồng/Người tạo/Ngày tạo, lọc Số HĐ/NCC (V2BaseSelectRemote)/Kho/Người tạo/Người duyệt, phân trang + sort BE, nguồn `/all` contract_type=1 status=1); `AnnexForm.vue` (ô `V2BasePickerInput` "Chọn hợp đồng" + × dọn HĐ/km/ma trận, Nhà cung cấp + Kho xuất phát khoá, khối "Chi tiết" 2 tab Chi tiết / Mẫu in (*) bằng `PrintTemplateEditor`, 422 tự chuyển tab có lỗi, lượt chuẩn hoá HTML đầu của CKEditor không tính là "chưa lưu").
+- Mẫu in: mẫu ERP `PHU_LUC_HOP_DONG_VAN_CHUYEN` chỉ là chuỗi giữ chỗ 68 ký tự ("LOGO CONG_TY ... CHI_TIET", không có {{...}}) — nạp nguyên vào tab thì bản in phụ lục ra đúng chuỗi đó → tab nạp mẫu mà bản in HRM đang dùng (Bảng kê, 2969 ký tự có {{...}}).
+- Kiểm: compile template + babel 4 file Vue sạch; `php -l` sạch. Excel (tinker, giả lập quyền xem): 1 dòng lưu 13,2s → 0,35s, 14 dòng 0,28s; bề rộng A=6 B=26 … M=17, font Times New Roman, wrap, ô Km vượt trội kiểu số `#,##0`, có 1 drawing logo. `getDataForAnnex(HĐVC-00066)` trả NCC "29TPHPTH-12 - CÔNG TY ..." + mẫu 2969 ký tự; thiếu template → "Bắt buộc phải nhập"; truy vấn popup ra 14 HĐ đã duyệt, sort theo mã OK.
+- Chưa kiểm: giao diện trình duyệt (popup, tab Mẫu in/CKEditor, cảnh báo chưa lưu). ERP còn cho thêm loại xe / trọng tải / tuyến đường ngay trên ma trận — HRM chỉ có khung theo HĐ gốc + Import Excel (chờ user chốt có làm không).
+
+### Checkpoint — 10/12/2026
+Vừa hoàn thành: #12669 (Tạo phụ lục 404 [đã sửa ở #12662], Excel nhanh + cột rộng, popup chọn HĐ gốc, form phụ lục có NCC / Kho xuất phát / tab Mẫu in)
+Đang làm dở:
+Bước tiếp theo: user mở trình duyệt kiểm form phụ lục + popup; chốt có thêm nút Thêm loại xe / trọng tải / tuyến như ERP không; deploy dev
+Blocked:
+
+## Redmine #12671 — 10/12/2026 (@khoipv)
+
+- [x] (1) Form phụ lục: khối Chi tiết như ERP `annex_form.blade.php` — thêm / xoá loại xe, trọng tải, tuyến đường ngay trên ma trận (ô chọn loại xe lọc loại đã dùng ở xe khác, trọng tải lọc trong cùng xe; chọn tuyến tự điền km theo danh mục). Lookup danh mục đặt trong nhóm route delivery-contracts (lookup của Báo giá VC bị gắn quyền mẫu báo giá).
+- [x] (2) Lưu nháp chỉ bắt buộc "Chọn hợp đồng" (skill form-validate): FormRequest rẽ theo `is_send`, `assertMatrix` bỏ phần bắt buộc khi nháp (định dạng + tồn tại danh mục vẫn chặn); nháp bỏ dòng/cột chưa chọn danh mục, ô số trống ghi 0 (cột NOT NULL, ERP cũng gửi 0).
+- File BE: `AnnexStoreRequest` / `AnnexUpdateRequest` (rules rẽ theo `input('is_send')`: nháp `nullable`, gửi `required`; định dạng numeric/min giữ ở cả 2); `DeliveryContractService::assertMatrix($data, $sending)` (nháp bỏ lỗi bắt buộc, vẫn chặn định dạng / số ô giá = số tuyến / danh mục không tồn tại) + hàm mới `draftMatrix()` (bỏ xe / trọng tải / tuyến chưa chọn, ô số trống -> 0, min_extra_km trống -> 0), gọi ở `annexStore` + `annexUpdate`; `Routes/api.php` thêm 3 route `delivery-contracts/lookups/{vehicle-categories,vehicle-payloads,roads/search}` -> `DeliveryQuotationLookupController` (không gắn quyền như các route đọc khác của nhóm).
+- File FE: `CostMatrix.vue` viết lại thành ma trận sửa được (ô chọn loại xe / trọng tải lọc trùng như ERP available_*, nút Thêm trọng tải / Xoá, ô tuyến `V2BasePickerInput` + popup, nút Thêm tuyến đường, lỗi 422 theo chỉ số); `RoadPickerModal.vue` mới (chép khuôn của Báo giá VC, gọi lookup HĐVC); `AnnexForm.vue` đổi mô hình sang `vehicles[].payloads[].costs[]` + `roads[]` theo index, nút "Thêm loại xe" cạnh Import Excel (Import đổi `status="warning"` theo button-convention), chọn tuyến tự điền km + chặn trùng tuyến, `ensureOptions()` tải danh mục kèm include_ids; `api.js` thêm 3 hàm lookup.
+- Kiểm: compile template + babel 3 file Vue + api.js sạch; `php -l` sạch. Tinker (transaction rollback, HĐ gốc HĐVC-00086): nháp chỉ có HĐ gốc -> lưu được (status 3, ma trận rỗng); nháp thiếu HĐ gốc -> 422 `parent_contract_id`; nháp sai định dạng -> 422 đúng 4 ô; nháp ma trận dở (tuyến/trọng tải/xe chưa chọn, ô trống) -> lưu được, chỉ giữ 1 dòng đủ danh mục, ô trống = 0; gửi duyệt rỗng -> 422 min km / mẫu in / vehicles / roads; gửi đủ -> status 2. Route lookup khớp đúng controller, trả dữ liệu.
+- Chưa kiểm: giao diện trên trình duyệt (thêm / xoá cột-dòng, popup tuyến, select trong bảng cuộn).
+- Khác ERP (có chủ đích): chặn chọn trùng tuyến (ERP cho trùng — trùng thì Final ghi đè theo khoá tuyến); HĐ gốc vẫn nạp sẵn khung + giá Final như trước (ERP để ma trận trống khi chọn HĐ).
+
+### Checkpoint — 10/12/2026
+Vừa hoàn thành: #12671 (ma trận phụ lục thêm/xoá loại xe - trọng tải - tuyến như ERP; Lưu nháp chỉ bắt buộc HĐ gốc)
+Đang làm dở:
+Bước tiếp theo: user mở trình duyệt kiểm form /transport/delivery-contracts/annex/create?parent_id=...; deploy dev
+Blocked:
+
+## Redmine #12672 — 10/12/2026 (@khoipv)
+
+- [x] (1) Danh sách thiếu hành động so với ERP (`searchData` addColumn action): ERP mọi trạng thái đều có In / In bảng kê / **Xuất bảng kê** (+ Tạo phụ lục / Sửa / Sửa phụ lục / Xóa theo can*). HRM thiếu "Xuất bảng kê" (Excel ma trận giá cước 1 HĐ — ERP `exportList` + `DeliveryContractDetailExcel`). Thêm BE `GET /{id}/export-detail` + hành động dòng + nút màn chi tiết.
+- [x] (2) Chi tiết HĐ: cột "Dung lượng" file đính kèm trống — `V2BaseAttachmentSection` chỉ có dung lượng file đã lưu khi truyền `sizes-url`. Thêm BE `GET /{id}/attachment-sizes` (khuôn HandoverRecord, `BillPaymentAttachmentService::sizes`) + truyền `sizes-url` ở chi tiết / form sửa / form phụ lục.
+- File BE: `Exports/DeliveryContract/DeliveryContractDetailExcel.php` mới (FromView + letterhead WithDrawings, cột động theo ma trận, km/giá là số + data-format từng ô, viền đến `getHighestDataRow`) + blade `exports/delivery_contract_detail.blade.php`; `DeliveryContractService::exportDetail()` (letterhead như In bảng kê = công ty người tạo, tên file `Bang ke gia cuoc <mã ascii>.xlsx`) + `attachmentUrls()`; Controller `exportDetail` / `attachmentSizes` (canSee -> 404); route `GET /{id}/export-detail` (checkPermission export) + `GET /{id}/attachment-sizes`.
+- File FE: `api.js` (`exportDetailExcel`, `attachmentSizesUrl`); `DeliveryContractList.vue` hành động dòng "Xuất bảng kê" (quyền Xuất Excel, mọi trạng thái); `_id/index.vue` nút "Xuất Excel" (trước xuất 1 dòng danh sách) -> "Xuất bảng kê" + `sizes-url`; `ContractForm.vue` / `AnnexForm.vue` truyền `sizes-url` khi sửa.
+- Kiểm: `php -l` + compile 4 file Vue/api.js sạch; route khớp đúng controller + middleware. Tinker (transaction rollback, HĐVC-00065 gắn tạm 2 loại xe / 3 trọng tải / 2 tuyến + 1 file): Excel ra tiêu đề 2 tầng gộp đúng (C5:D5), dòng "Giá cước vượt trội", ô số kiểu n `#,##0` / `#,##0.##`, cột A=40 B=10 còn lại 16, có 1 drawing logo, viền dừng ở dòng cuối dữ liệu; `attachment-sizes` trả `{url: 12526}`. Local không có HĐ nào có ma trận / file thật.
+- Chưa kiểm: trình duyệt (menu hành động dòng, cột Dung lượng hiện số, tải file).
+
+### Checkpoint — 10/12/2026
+Vừa hoàn thành: #12672 (Xuất bảng kê ở danh sách + chi tiết như ERP; cột Dung lượng file đính kèm)
+Đang làm dở:
+Bước tiếp theo: user mở trình duyệt kiểm /transport/delivery-contracts/all (menu dòng) + chi tiết 97 (Dung lượng); deploy dev
+Blocked:

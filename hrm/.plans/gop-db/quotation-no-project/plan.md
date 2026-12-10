@@ -61,3 +61,19 @@ Blocked:
 - [x] 03/11 FE popup chọn KH (`ChooseErpCustomerModal`): prop `quickAdd` → nút "Thêm nhanh khách hàng" (V2BaseQuickAddButton); bấm → đóng popup, mở `QuickAddCustomerModal`, tạo xong tự chọn KH vừa tạo. Chỉ hiện khi có quyền tạo KH (`assign/customers/my-permissions`). Copy pattern từ `prospective-projects/components/CustomerBlock.vue` + `CustomerInfoSection.vue`
 - [x] 03/11 FE ô Người liên hệ (`quotations/_id/edit.vue`): nút "Thêm nhanh liên hệ" + khối nhập Họ tên/Chức vụ/SĐT → "Lưu & chọn" (POST `assign/customers/{id}/contacts`), chỉ khi báo giá không dự án + KH doanh nghiệp (cùng `canPickContact`)
 - [ ] Chưa kiểm trên giao diện (chờ user quyết có cần test); chưa commit/push, chưa deploy
+
+## Phase 7 — Task #277 (10/12/2026): Sao chép báo giá báo "chưa chọn người liên hệ" dù đã có — @khoipv
+Nguyên nhân: báo giá chỉ lưu TÊN + SĐT liên hệ (không lưu id) ⇒ bản nháp sao chép có `customer_contact_name` nhưng `customer_contact_id` = null. FE hiện tên (id tạm 'current'), lúc Lưu/Gửi duyệt không gửi `customer_contact_id` ⇒ BE `contactSnapshot()` ghi tên = null ⇒ `assertSubmittable` chặn.
+- [x] FE `quotations/_id/edit.vue`: tạo từ bản sao, user KHÔNG đổi liên hệ, bản sao đang có tên ⇒ gửi `keep_copied_contact: 1`; initCopyMode reset `contactTouched`
+- [x] BE `QuotationStoreRequest` nhận `keep_copied_contact`; `QuotationService::create()` báo giá không dự án + có cờ + cùng KH với báo giá nguồn ⇒ giữ tên + SĐT liên hệ của báo giá nguồn
+- [x] Verify: php -l + compile FE + test `inheritCopiedContact` 4 case (giữ / không cờ / đã chọn liên hệ mới / đổi KH) trên dữ liệu tạm, rollback
+- [x] 10/12 Check lại theo yêu cầu user: chạy previewSubmit thật (rollback) — câu INSERT: không cờ ⇒ customer_contact_name NULL, có cờ ⇒ giữ tên + SĐT nguồn; dừng ở lỗi thiếu cột delivery_place_id (DB local chưa chạy migration 2026_12_09_100001/100002) nên chưa tới assertSubmittable
+- [ ] Hỏi user: liên hệ kế thừa từ bản gốc KHÔNG qua luật khoá "liên hệ đã có Sales khác đăng ký" (trait ValidatesStandaloneCustomer chỉ kiểm khi có customer_contact_id)
+- [x] Commit + push gop_db 10/12 16:22 (user tự commit): hrm-api a302230e7, hrm-client c7d0bf187
+- [ ] Chưa test trên giao diện; chưa xác nhận đã deploy dev
+
+### Checkpoint — 10/12/2026
+Vừa hoàn thành: fix #277 (BE QuotationService::inheritCopiedContact + QuotationStoreRequest; FE edit.vue gửi keep_copied_contact)
+Đang làm dở: —
+Bước tiếp theo: user mở /assign/quotations/create?copy_from=<id> báo giá có liên hệ → Gửi duyệt; rồi xác nhận deploy dev
+Blocked:

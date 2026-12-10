@@ -169,3 +169,18 @@ Checklist tester: `../phieu-theo-form-quoc-gia/checklist_mau_tai_lieu.json` (Tes
 ### Sửa Phần 5 SRS theo mẫu YC kiểm tra sửa chữa – bảo hành (04/11/2026) @khoipv
 - [x] Phần 5 về khuôn: 1 câu dẫn + 1 bảng 4 cột STT | Nhóm (phân hệ) | Màn hình (giải thích trong ngoặc) | Đường dẫn "Phân hệ -> nhóm menu"; bỏ bảng chi tiết / bảng 7 cột / bảng 2. gen_srs thêm ngắt trang trước Mục lục + căn giữa; gen_checklist dòng 161 → N/A (không có Khóa / Mở khóa); sinh lại SRS (selfcheck khớp) + Đối chiếu checklist
 - [x] Drive (bản người dùng tải lên 02/11, 0 nhận xét): sửa TRỰC TIẾP trên Google Docs — thay nội dung dưới tiêu đề Phần 5, thêm ngắt trang trước Mục lục + căn giữa (file nào chưa có), file đang khổ ngang chuyển khổ đứng. Tải về kiểm: Phần 1–4 không đổi chữ, số ảnh không đổi
+
+## Redmine #12605 — Phiếu yêu cầu vận chuyển, bốc xếp: Chọn đơn hàng/hợp đồng (10/12/2026) — @khoipv
+
+- [x] 1. Popup "Chọn đơn hàng/hợp đồng": 2 loại chưa có link — Phiếu xử lý hàng thiếu (HRM chưa có màn → mở ERP `/admin/inventory/discrepancy/{id}/show`) và Xác nhận bảo hành hãng (màn HRM `/finance/firm-warranty-confirms/{id}`, chung bảng nên id khớp). Thêm vào bảng route của `utils/contract-link.js` (hàm dùng chung — chỉ thêm 2 dòng map, logic không đổi; các màn khác gặp 2 loại này cũng có link)
+- [x] 2. Popup HĐ ERP 14,723 vs HRM 14,730: KHÔNG phải lỗi. Đếm dev theo từng loại: 8 HĐ bán HRM + 5,278 HĐ bán ERP + 1,737 BH-SC + 2,264 đầu kỳ + 680 + 846 + 2,276 + 92 + 1,480 + 5 xử lý hàng thiếu + 65 XN BH hãng = 14,731; bỏ 8 HĐ bán HRM (`hrm_contracts`, ERP không có nguồn này) ra đúng 14,723. Phần chênh = HĐ bán HRM, user chốt giữ từ 12/10. Không trùng mã với HĐ ERP.
+- [x] 3. Popup YCXH tổng ERP ≠ HRM: KHÔNG phải lỗi code. ERP `SearchRequest::searchAllBillRequest` chỉ lọc trạng thái [1,2,3,10,11]; HRM thêm `customer_id > 0` (user chốt 26/10, #11852 — phiếu không KH chọn vào cũng không lưu được). Local: 467 (kiểu ERP) = 249 (HRM) + 218 phiếu không KH. Dev HRM 264.
+- [x] 4. Dòng nhắc "Kho của phiếu này chưa có thủ kho…" đổi màu đỏ `#dc3545` (`.field-hint` scoped của `DeliveryRequestForm.vue`, chỉ 1 chỗ dùng)
+- [x] 5. Địa điểm giao hàng trống dù YCXH 44485 có: cột `product_export_requests.delivery_place` của 44485 = NULL (lập theo HĐ hãng), màn YCXH suy ra từ hợp đồng (`WarehouseExportRequestService::resolveDeliveryPlace`). Thêm `DeliveryRequest::deliveryPlaceOfExportRequest()` gọi lại hàm đó, dùng ở cả nạp từ YCXH (`exportRequestData`) lẫn lúc lưu (`WriteService`). ERP cũng đọc cột thô (ô này bên ERP cũng trống).
+- [x] Verify: `php -l` 3 file sạch; tinker local — YCXH 33680 có sẵn cột vẫn ra đúng; dựng thử trong transaction (xoá cột + gắn HĐ hãng có địa điểm) → popup trả địa điểm của HĐ, rollback xong dữ liệu y cũ; `contractLink` 2 loại mới ra đúng `to`/`href`; 2 file FE compile sạch. **Chưa mở trình duyệt.**
+
+### Checkpoint — 2026-12-10
+Vừa hoàn thành: Redmine #12605 — link 2 loại chứng từ ở popup HĐ, nhắc thủ kho chữ đỏ, địa điểm giao hàng theo YCXH; mục 2-3 là chênh lệch theo quyết định cũ (không sửa)
+Đang làm dở: —
+Bước tiếp theo: user mở /finance/delivery-requests/create kiểm popup + chọn YCXH 44485; quyết định có muốn bỏ 2 chênh lệch (HĐ bán HRM / phiếu không KH) để khớp số ERP không
+Blocked:

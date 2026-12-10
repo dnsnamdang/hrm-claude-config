@@ -95,3 +95,28 @@ Vừa hoàn thành: kiểm lại #11722 trên dev — code đã deploy, cấu h�
 Đang làm dở: không.
 Bước tiếp theo: hỏi tester tài khoản/bước tái hiện cụ thể; không sửa code khi chưa có ca lọt thật.
 Blocked: thiếu thông tin tái hiện (tester không ghi chú 21/10).
+
+## 10/12 — DNS Admin bấm "Tạo báo giá" từ PCCTT TPE.PCCTT.2026012743 (dev) báo "Có hàng mượn quá hạn!" (@khoipv)
+- [x] Kiểm tra: chặn đúng luật (tab 1, nhóm "Hàng mượn quá hạn" › Lập báo giá; ERP cũng chặn `WarrantyRepairServiceQuotations.create/store/update`). Chặn theo NGƯỜI BẤM, không theo phiếu
+- [x] Gây chặn trên dev: TPE.PYCXH.2026044476 (DNS Admin, xuất mượn, hạn trả 09/12, đã xuất 2 / trả 1 giá để phụ tùng 2Q-GIADEPHUTUNG). TPE.PYCXH.2026044475 (gioăng AH-WTP-KZ-1A, hạn 10/12, chưa trả) sẽ chặn từ 11/12
+- [x] Ghi nhận: comment `CheckDueConfig` "Super Admin bỏ qua" lệch code (code không bỏ qua; ERP tab 1 cũng không) — chưa sửa
+- [x] Ghi nhận: chặn mở màn tạo chỉ toast "Có hàng mượn quá hạn!", không liệt kê phiếu mượn nào (popup OverdueEmployeesModal chỉ bắt 403 + là popup tab 2)
+- [x] Seeder `Modules/Finance/Database/Seeders/BorrowReturnImportSeeder.php` — trả hàng mượn qua ĐỦ chuỗi bằng HTTP kernel (đúng endpoint FE gọi): YCNH loại 3 (người mượn) → ĐNNK (kế toán kho) → Phiếu nhập kho: lưu + xếp hàng + Lưu và nhập (thủ kho, kèm biên bản PDF) → Phiếu nhập hàng Đã hoàn thành (kế toán kho) ⇒ cộng `borrow_returned_qty`. Mặc định DRY-RUN (rollback)
+- [x] Verify local dry-run (fixture quyền tạm + thủ kho tạm trong transaction ngoài): PYCXH-35542 → PYCNH → PDNNK → PNK → PNH, borrow_returned 1/1, borrow_status 3; 2 phiếu (35518+35542) OK; thiếu quyền → báo rõ + rollback; đếm 4 bảng trước/sau không đổi. PDF biên bản dompdf tiếng Việt OK. CHƯA chạy nhánh ghi thật (upload S3 + thông báo thật)
+- [ ] Chạy trên dev cho DNS Admin (44476 + 44475) — cần deploy + chạy artisan trên server dev
+
+### Checkpoint — 2026-12-10
+Vừa hoàn thành: seeder BorrowReturnImportSeeder (trả hàng mượn qua đủ 4 chứng từ bằng HTTP kernel), verify dry-run local.
+Đang làm dở: không.
+Bước tiếp theo: deploy gop_db lên dev → trên server dev chạy dry-run (`php artisan db:seed --class=...BorrowReturnImportSeeder`) xem chọn đúng kế toán kho/thủ kho kho SG → `BORROW_RETURN_COMMIT=1` → kiểm DNS Admin tạo báo giá được.
+Blocked: (đã commit + push gop_db 10/12, commit 26634e28e) ; local cần `composer dump-autoload` mới thấy helper consignmentWarehouseIds() (API kho kế toán 500 ở local, dev không bị).
+
+#### 10/12 — Chạy seeder trên dev báo "Không còn hàng nào trả được"
+- [x] Điều tra: dòng phiếu mượn 44475/44476 có `unit_coefficient` NULL → API nguồn `dataForBorrowReturn` chia ra qty NULL (màn lập YCNH loại 3 tay cũng dính)
+- [x] Sửa seeder (cách 1, user chốt): hệ số NULL/0 coi = 1, SL còn trả = đã xuất − đã trả; verify local dry-run với hệ số bị null tạm → đủ 4 phiếu, đã trả 1/1 — commit a2435519f
+- [ ] Đề xuất (chưa làm, cần hỏi — hàm dùng chung): `dataForBorrowReturn` chia cho `COALESCE(NULLIF(unit_coefficient,0),1)` + tìm chỗ lập PYCXH bỏ trống hệ số
+
+#### 10/12 — Chạy lần 2 trên dev: 44475 xong, 44476 báo "Có hàng hoá đang trả trên yêu cầu khác"
+- [x] Điều tra: DNS Admin tự trả 44476 tay lúc 12:00 (PYCNH-15613) — dừng ở "Đã nhập kho", chưa có Phiếu nhập hàng nên chưa cộng đã trả
+- [x] Seeder: dò lượt trả dở (pendingChain) → bỏ qua bước đã làm, làm tiếp từ bước thiếu; còn nợ thì chạy thêm chuỗi mới; trạng thái lưng chừng (nháp/chờ cấp trên/PNK chưa Lưu và nhập/đã có PNH) báo rõ để xử lý tay. Verify local: PYCXH-35180 (giống dev) → 12/12, 8/8 Đã trả; PYCXH-35542 chạy mới vẫn OK
+- [x] Lần 3 trên dev vẫn "Có hàng hoá đang trả trên yêu cầu khác" dù dev đã có 603b7a45d — 15613 vẫn duy nhất trỏ 44476 (status 8, is_complete 0); local dựng lại (kể cả lot PNK thiếu hệ số) chạy đúng → chưa tái hiện. Thêm in vết chứng từ khi lỗi + giới hạn 'phần còn lại' 1 lần, chờ user chạy dry-run trên dev gửi vết

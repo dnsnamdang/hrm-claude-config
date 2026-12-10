@@ -5621,6 +5621,8 @@ Vừa hoàn thành: #12569 P1-P2 (bản in giữ số lẻ, giãn 2 cột thông
 Bước tiếp theo: user mở popup In phiếu 5262 xem số lẻ + khoảng cách 40px có vừa không; commit khi user yêu cầu
 Blocked:
 
+- [x] V2. (2026-12-10) User giao lại #12569 (Redmine vẫn "Mới") → kiểm lại: fix đã commit `8fd1a2c8d`, đã có trên `origin/gop_db`. Render lại phiếu 4179 trên code hiện tại: in 2,531,604.45, 8 ô cột phải có `padding-left: 40px !important`. Không sửa thêm code. Dev phải deploy bản BE mới nhất thì phiếu 5262 mới đổi
+
 ## Fix #12607 — Danh sách bỏ sort + icon cột Trạng thái; form thêm nút × xoá nhanh (2026-12-09, @khoipv)
 Redmine http://quanly.dnsmedia.vn/issues/12607
 - [x] L1. `index.vue`: bỏ `sortable` cột Trạng thái; bỏ icon trong badge (xoá `statusPillIcon()`)
@@ -5633,4 +5635,34 @@ Redmine http://quanly.dnsmedia.vn/issues/12607
 Vừa hoàn thành: #12607 L1, F1-F3
 Đang làm dở:
 Bước tiếp theo: user mở /finance/bill-payment-requests + /create soát × và cột Trạng thái; commit khi user yêu cầu
+Blocked:
+
+## Fix #12570 — 2 người cùng duyệt 1 phiếu: báo "The given data was invalid." (2026-12-10, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12570
+Nguyên nhân: người 2 mở phiếu ở trạng thái X, người 1 duyệt xong → phiếu sang X+1. Người 2 bấm Duyệt gửi `status` = X+1 → BE đọc trạng thái mới, X+1 không nằm trong `nextStatuses()` → `ValidationException` (lỗi nằm ở `errors.status`) → FE chỉ in `message` = "The given data was invalid.". Nếu người 2 không có quyền ở cấp mới thì ra 403 "không có quyền" — cũng sai bản chất. Không duyệt cũng dính tương tự (tệ hơn: có thể từ chối luôn ở cấp mới)
+- [x] B1. Approve/ChangeStatus FormRequest nhận `current_status` (trạng thái FE đang thấy); Controller so với trạng thái thật TRƯỚC khi kiểm quyền → 409 "Phiếu … đã được người khác xử lý (hiện: <tên trạng thái>). Vui lòng tải lại trang."
+- [x] F1. ApproveActions + RejectModal gửi `current_status`; gặp 409 thì tự nạp lại phiếu; lỗi 422 hiện lỗi đầu tiên trong `errors` thay vì message chung
+- [x] B1 làm bằng trait `RejectsStaleStatus` (`prepareForValidation()`, chạy TRƯỚC validate vì luật ghi chú của ChangeStatus tính theo trạng thái thật); không gửi `current_status` thì bỏ qua (client cũ)
+- [x] V1. php -l OK; tinker phiếu 4194 (status 4): duyệt/không duyệt với current_status=3 → 409 "…đã được người khác xử lý, hiện đang ở trạng thái "Chờ kế toán trưởng duyệt". Vui lòng tải lại trang để xem."; current_status=4 / không gửi → qua validate như cũ; không duyệt thiếu ghi chú vẫn 422 đúng ô. FE: vue-template-compiler + babel 2 file OK. Chưa mở trình duyệt (2 tài khoản cùng duyệt)
+
+### Checkpoint — 2026-12-10
+Vừa hoàn thành: #12570 B1, F1
+Đang làm dở:
+Bước tiếp theo: user mở phiếu ở 2 tab/2 tài khoản, tab 1 duyệt, tab 2 bấm Duyệt / Không duyệt → toast rõ + màn tự nạp lại; commit khi user yêu cầu
+Blocked:
+
+## Fix #12571 — Đổi nút "Từ chối" → "Không duyệt"; lý do không ghi lịch sử; không thấy thông báo người lập (2026-12-10, @khoipv)
+Redmine http://quanly.dnsmedia.vn/issues/12571 (ảnh 3-4 chép từ #12569)
+- [x] K1. (chỉ check) Lý do không lên lịch sử: phiếu 5261 không duyệt ở st 6 lúc 09/12 09:53, TRƯỚC fix #12565 (commit 145ec382f 09/12 14:15). Bản cũ popup st 6 rơi về ô "Ghi chú của Trưởng phòng" → lý do gõ vào ô đó, `rejectNote()` st 6 không đọc cột `note` → lịch sử trống (còn ghi đè ghi chú TP). Code hiện tại: tinker phiếu 4195 (st 6) + 4194 (st 4) trong transaction rollback → `catalog_histories.note` có lý do, API `v1/catalog-histories/bill_payment_requests/{id}` trả `note`. Không sửa thêm
+- [x] K2. (chỉ check) Thông báo: cùng tinker trên, `onRejected()` tạo 1 dòng `notifications` cho người lập (st 6 + st 4); API danh sách thông báo không lọc người tự gửi. Không tái hiện được trên local, chưa đọc được dữ liệu dev → nhờ tester thử lại sau khi deploy
+- [x] F1. (user chốt 10/12: đổi RIÊNG màn này, skill button-convention giữ nguyên) "Từ chối" → "Không duyệt": nút màn chi tiết, nút cột hành động danh sách, tiêu đề + nút popup, toast
+- [x] B1. Thông báo: action `Từ chối` → `Không duyệt` (skill notification-convention: trạng thái tên đúng "Không duyệt"), "Cấp/Người từ chối" → "Cấp/Người không duyệt"
+- [x] V1. php -l OK; tinker (rollback) không duyệt phiếu st 4 → thông báo người lập: "[DNTT-CHI] Không duyệt: <mã>. Cấp không duyệt: Kế toán trưởng. Người không duyệt: DNS Admin. Lý do: …". FE: compile RejectModal / BillPaymentRequestForm / index 0 lỗi. Chưa mở trình duyệt
+
+- [x] F2. (user chốt 10/12) Placeholder ô "Lý do không duyệt": "Lý do hiển thị trên thông báo gửi người lập" → "Nhập lý do không duyệt" — câu cũ làm tester tưởng có ô "gửi thông báo" riêng. Nội dung thông báo giữ nguyên
+
+### Checkpoint — 2026-12-10
+Vừa hoàn thành: #12571 K1-K2 (chỉ check), F1, B1
+Đang làm dở:
+Bước tiếp theo: deploy dev rồi nhờ tester không duyệt lại 1 phiếu (gõ ô "Lý do không duyệt") → xem lịch sử + chuông người lập; commit khi user yêu cầu
 Blocked:

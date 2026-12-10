@@ -2148,3 +2148,41 @@ mới tràn xuống hẳn dòng dưới, và các gạch đầu dòng cách nhau
   - Kiểm local (gọi route thật bằng JWT): user 24 (không có Xem KH) endpoint cũ 403 / endpoint mới 200; khách 410 dữ liệu endpoint mới (user 24) trùng md5 với endpoint cũ (user 13 có quyền); lọc `product_name` vẫn chạy. Chưa test UI Playwright.
   - Trạng thái: đã push gop_db 08/12 (api `d02606264`, client `e495621e9`).
 - [ ] Deploy PROD TPE — 08/12 chạy `~/build_tpe.sh` rồi user bảo DỪNG giữa bước build FE: BE đã pull + route:cache (endpoint mới đã chạy), FE đã pull code nhưng chưa build xong → site vẫn chạy bản build cũ `34a423629`, popup vẫn gọi endpoint cũ. Đã kill script + yarn build trên server (build ra thư mục tạm nên site không ảnh hưởng). Chờ user cho chạy lại build.
+
+## Redmine #12634 — [ERP => HRM] Phiếu cung cấp thông tin làm báo giá: 7 mục chỉnh (10/12/2026) — @khoipv
+
+- [x] 1. Danh sách: thêm sort cho Số phiếu xử lý, các cột ngày (Ngày nhận yêu cầu, Ngày cập nhật) và cột Trạng thái bảo hành (BE `SORT_FIELDS` + FE `sortable`)
+- [x] 2. Danh sách: cột Người yêu cầu hiện "Tên - Mã phòng" (chuẩn #11566, `employeeAuditLabel`)
+- [x] 3. Form: đưa ô Ghi chú lên cạnh "Loại hình tổ chức" (lấp khoảng trống)
+- [x] 4. Popup Chọn dịch vụ sửa chữa: thêm cột "% Định mức giảm giá" có sort (ERP `ProductInformation.blade.php:280`, lấy `company_costs.discount` theo công ty đang thao tác) — bật qua prop, màn khác không đổi
+- [x] 5. Popup Chọn thiết bị cần bảo dưỡng: bỏ nút "Thêm trang thiết bị của khách hàng" (ERP `partials/modals/searchProductQuotation.blade.php` không có; chỉ màn Phiếu yêu cầu có) — không phải chuyện quyền
+- [x] 6. Serial dòng thiết bị không cho chọn/sửa — đã xong trong commit client `500e72afc` (10/12 12:46, `lock-serial`), chỉ kiểm lại
+- [x] 7. Xoá dòng trong bảng (dịch vụ, vật tư, thiết bị bảo dưỡng, vật tư gói bảo dưỡng) → popup xác nhận
+
+- [x] Verify: `php -l` 3 file BE sạch; tinker trên DB local — 8 khoá sort (asc/desc) chạy đúng thứ tự trên 4.979 phiếu CCTT; `requester_name` ra "Nguyễn Đình Ninh - HN_CSKH", popup Báo giá dùng `requester_fullname` (tên trần, giữ "tên - sđt"); `search-costs` trả `discount` theo công ty, sort desc ra 15 → 10…; 8 file `.vue` compile sạch (vue-template-compiler + babel). **Chưa mở trình duyệt.**
+- Ghi chú phạm vi: mục 7 sửa trong `WrDeviceLinesTable`/`WrMaintenanceTable` nên màn Báo giá dịch vụ (dùng chung 2 bảng) cũng có popup xác nhận; mục 4/5 bật/tắt bằng prop nên các màn khác dùng `CostSearchModal`/`CustomerEquipmentPickerModal` không đổi.
+
+### Checkpoint — 2026-12-10
+Vừa hoàn thành: 7 mục Redmine #12634 (BE: sort + nhãn Người yêu cầu + discount popup dịch vụ; FE: sort cột, Ghi chú lên hàng trên, cột % ĐM giảm giá, bỏ nút thêm thiết bị ở popup bảo dưỡng, xác nhận khi xoá dòng)
+Đang làm dở: —
+Bước tiếp theo: user mở trình duyệt kiểm /customer-care/wr-information-requests (danh sách + form Sửa), rồi commit/push khi đồng ý
+Blocked:
+
+## Redmine #12635 — [ERP => HRM] Phiếu cung cấp thông tin làm báo giá: 3 mục (10/12/2026) — @khoipv
+
+> Ảnh 17297/17298/17299 trên task là ảnh copy từ #12634 (đã làm), không thuộc phạm vi task này.
+
+- [x] 1a. Khối A - Bảo hành: chặn "Chi phí được bảo hành" vượt "Thành tiền" (dòng Công + dịch vụ + vật tư) — `:max` của V2BaseCurrencyInput; giảm số lượng thì `setQty` kẹp lại. Khách phải trả không còn âm (ERP không chặn, chỉ chặn số âm)
+- [x] 1b. Khối A - Bảo hành: không làm tròn — bảng bảo hành hiện đủ phần lẻ tới 4 chữ số (`moneyExact` trong `utils/wrServiceQuotationMoney.js`); khối Sửa chữa + màn Báo giá giữ `money()` làm tròn
+- [x] 2. Khối C bảng I + II: Giá trị / Cho bảo hành / Miễn phí chỉ nhập số nguyên — prop `integer-only` của `WrCostTable` (precision 0, chặn gõ dấu "."), chỉ màn CCTT bật; màn Báo giá dùng chung bảng không đổi
+- [x] 3. Phiếu 12744 (dev): ERP "Lưu và gửi duyệt" báo lỗi trống, HRM duyệt được
+  - Dữ liệu thật (API dev): phiếu chỉ có 1 thiết bị bảo hành, `product_repairs` = 0, `extend_products` = 0.
+  - Nguyên nhân (code ERP, không phải dữ liệu): form ERP gửi bằng `$.ajax` form-urlencoded → mảng rỗng bị bỏ khỏi request → `$request->product_repairs` = null. Commit ERP `34544c52c3` (28/06/2024, task 7058) đổi `if ($product_repairs || $extend_products)` thành `count(...) > 0` → PHP 7.4 ném `count(): Parameter must be...` → rollback. Nhánh catch của `update()` thiếu `return` → body rỗng → toast cảnh báo trống. `store()` cùng lỗi + còn sót `dd($e)`.
+  - Sửa ERP (`WarrantyRepairInformationRequestsController`): 2 chỗ `count()` → `!empty()`, thêm `return` + `Log::error` ở catch `update()`, bỏ `dd($e)` ở `store()`. HRM không dính (service HRM tự xử lý).
+- [x] Verify: `php -l` ERP sạch; `php -r` tái hiện `count(null)` ném đúng câu lỗi trên PHP 7.4; 3 file `.vue` + util compile sạch (vue-template-compiler + babel). **Chưa mở trình duyệt, chưa bấm lại trên ERP.**
+
+### Checkpoint — 2026-12-10
+Vừa hoàn thành: 3 mục Redmine #12635 (FE: kẹp chi phí được bảo hành, bảng bảo hành không làm tròn, bảng chi phí C chỉ số nguyên; ERP: lỗi count(null) khi lưu/gửi duyệt phiếu chỉ có bảo hành)
+Đang làm dở: —
+Bước tiếp theo: user mở trình duyệt kiểm form Sửa CCTT (khối A + khối C); deploy ERP rồi bấm lại "Lưu và gửi duyệt" một phiếu chỉ có thiết bị bảo hành
+Blocked:

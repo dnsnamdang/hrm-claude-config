@@ -5,6 +5,9 @@
 
 ## Đang làm
 
+- **PXL — tách Cần cung ứng thành phần Trong HĐ / Ngoài HĐ** — @khoipv — Bắt đầu 10/12/2026 — Đang brainstorming. Cần cung ứng vượt SL còn lại HĐ (vd 11.000 / còn 10.000) → người lập tách rõ 10.000 trong HĐ (Tồn kho · Khách đang vay · Chốt mua thêm) + 1.000 ngoài HĐ (chỉ Tồn kho · Chốt mua thêm).
+  - Plan: [.plans/pxl-tach-trong-ngoai-hd/plan.md](pxl-tach-trong-ngoai-hd/plan.md) · Spec: [docs/superpowers/specs/2026-12-10-pxl-tach-trong-ngoai-hd-design.md](../docs/superpowers/specs/2026-12-10-pxl-tach-trong-ngoai-hd-design.md)
+
 - **Fix: Popup "Chọn hàng hóa từ danh mục" ở Phiếu xử lý cung ứng bị đơ khi lọc / tick** — @khoipv — Bắt đầu 09/12/2026 — Pool 3.589 dòng bị Vue observe sâu → mỗi tick ~100 ms+, lọc ~180 ms. Sửa FE: `Object.freeze` pool ở `supply_handlings/add.vue` (+ `swapPool` ĐMH / HĐ mua) như `supply_proposals/add.vue` đã làm. Đã push `thanhan-dev` (Client `11070375`). Còn: deploy client dev, test tay.
   - Plan: [.plans/fix-popup-chon-hang-phieu-xu-ly-do/plan.md](fix-popup-chon-hang-phieu-xu-ly-do/plan.md)
 

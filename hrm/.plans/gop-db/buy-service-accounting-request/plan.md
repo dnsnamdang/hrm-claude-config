@@ -357,3 +357,11 @@ Blocked:
 - [x] gen_checklist: dòng 161 → N/A (màn không có Khóa / Mở khóa), dòng 163 ghi chú lại; sinh lại SRS (selfcheck khớp bản mẫu) + Đối chiếu checklist
 - [x] (04/11) Sửa Phần 5 trên bản SRS ở Drive (folder SRS chuyển đổi), giữ nguyên phần người khác đã sửa + nhận xét: 4 file sửa TRỰC TIẾP trong Google Docs (xoá nội dung cũ sau tiêu đề Phần 5, dán câu dẫn + bảng 4 cột); riêng Báo cáo hạn mức công nợ KH đã tải phiên bản mới lên (dựng từ bản Drive 09:07 có sửa "Tùy chỉnh cột" của người khác; file không có nhận xét nào). Tải về kiểm: Phần 1–4 không đổi, số ảnh không đổi, tiêu đề Heading 1, dòng tiêu đề bảng in đậm
 - [x] (04/11) Theo file mẫu SRS "Yêu cầu kiểm tra sửa chữa – bảo hành" (user chỉ định): đường dẫn Phần 5 đổi sang "Phân hệ -> Nhóm menu" (không ghi tên màn); gen_srs thêm ngắt trang trước Mục lục + căn giữa chữ "Mục lục"; sinh lại SRS (selfcheck khớp). Drive: 4 file sửa đường dẫn bằng Tìm & thay thế trên Google Docs; Báo cáo hạn mức KH (0 nhận xét, bản Drive thiếu chữ 21 ô) tải phiên bản mới từ bản đầy đủ, giữ sửa "Tùy chỉnh cột" của người khác; 2 file khổ ngang (Báo cáo hạn mức KH, YC hạch toán MDV) chuyển khổ đứng trên Docs. Giữ các mục riêng của màn báo cáo (skill bắt buộc, user chốt)
+
+### Seeder đơn bảo hiểm test cho dev (10/12/2026) @khoipv
+Tester xin 2 đơn BH để test loại "Công nợ bảo hiểm" trên dev-hrm (phân hệ Bảo hiểm ERP chưa port, không có màn tạo đơn).
+- [x] `Modules/Finance/Database/Seeders/InsuranceFormTestDataSeeder.php`: mỗi lần chạy THÊM 2 đơn `type = 2` mã `TEST_DBH-NNNN`
+  (đơn lẻ không phụ lục + đơn có phụ lục `TEST_PLBS-NNNN` khác NCC / phí với đơn gốc). Không xoá / reset đơn cũ (có thể đang bị phiếu giữ).
+  Bẫy: `_` trong LIKE là ký tự đại diện → escape, không thì đánh số theo cả đơn mẫu `TEST-DBH-001`.
+- [x] Verify tinker + rollback: chạy 2 lần ra 0001–0004, popup `insuranceFormOptions` thấy đủ, `insuranceFormData` đơn có phụ lục lấy NCC /
+  phí từ phụ lục (9.000.000, sau thuế 8.800.000). Chưa chạy trên dev.

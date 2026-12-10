@@ -48,3 +48,14 @@ Vừa hoàn thành: FE ma trận (bảng hàng, add.vue, tab tổng hợp, expor
 Đang làm dở: —
 Bước tiếp theo: user test tay; nối số tồn kho / vay / gửi thật ở BE rồi bật SOURCE_LIMITS_ON
 Blocked: số nguồn BE đang trả cứng 0 (Detail*Resource, ExposesSwapProduct, SupplyProposalService)
+
+## Hỏi đáp — 10/12/2026: "Có 1 mặt hàng có SL đã xử lý vượt SL cần cung ứng. Không lưu được phiếu" (ảnh VT-XN-276)
+- [x] Check: KHÔNG phải bug, validate đúng. Dòng VT-XN-276: Cần cung ứng 11.000 nhưng phân bổ 22.000 = Tồn kho (Xuất bán 10.000 + Xuất cho KH vay 1.000) + Chốt mua thêm (Xuất bán 11.000) → thừa 11.000 → chặn lưu (L2 `overOrderRows`, `supply_handlings/add.vue:513`).
+- Thêm 2 lỗi khác trên cùng dòng: tồn kho Xuất được = 0 mà nhập 11.000 (L3 vượt nguồn, chặn lưu — banner chỉ hiện lỗi đầu tiên L1→L2→L3, `limitErrorText` add.vue:572); Cần cung ứng 11.000 > SL còn lại HĐ 10.000 (chỉ cảnh báo, vẫn lưu được — `overContractRows`).
+- Cách sửa dữ liệu: xoá 10.000 / 1.000 ở dòng Hàng tồn kho, giữ Chốt mua thêm → Xuất bán 11.000 (hoặc hạ Cần cung ứng về 10.000 cho khớp HĐ).
+- [x] Hỏi tiếp (Screenshot_46): bỏ trống dòng Tồn kho, Chốt mua thêm = Xuất bán 10.000 + Xuất cho KH vay 1.000 → SL đã xử lý 11.000 = Cần cung ứng → **LƯU ĐƯỢC**. Banner "vượt SL còn lại theo HĐ" chỉ là cảnh báo (FE `validationBanner` không gắn "Không lưu được phiếu"; BE không chặn vượt HĐ). BE chỉ chặn phân bổ vượt SL còn lại theo đề xuất (`SupplyHandlingService::guardProposalLimit` :673) — FE không báo L1 nên đang qua.
+- [x] Hỏi tiếp: hàng "Chốt mua thêm" (Xuất bán 10.000 + Xuất cho KH vay 1.000) mua về thì lưu mục đích gì? Kết luận (trace code 10/12/2026):
+  - PXL lưu từng ô `alloc_buy_ban`/`alloc_buy_xvay` + gộp `alloc_mua = 11.000` (`SupplyHandlingService::normalizeMatrix` :369).
+  - BC nhu cầu mua / cấp phát đơn mua (`SupplyReportService`, `PurchaseDemandAllocationService::demandCandidates` :160) chỉ đọc `alloc_mua` → mua 11.000 cho KH + HĐ bán, KHÔNG phân biệt bán / cho vay.
+  - Phiếu nhập kho: mục đích lấy từ `purchase_order_products.purposes` → lô "Giữ cho <KH> (<HĐ bán>)" hoặc "Tồn chung" (`WarehouseReceiptService::buildPurposes` :303, `purposeLabel` :917). Không có mục đích "cho vay".
+  - Xuất: Phiếu đề nghị xuất kho chỉ lấy `alloc_ton_ban + alloc_buy_ban` (`WarehouseExportRequestService::handlingLines` :394) → đề nghị xuất tối đa 10.000. Phần `alloc_buy_xvay` 1.000 chưa chứng từ nào đọc (grep chỉ thấy Supply PXL) → nằm trong kho dạng "Giữ cho KH", chưa có luồng xuất cho vay.
