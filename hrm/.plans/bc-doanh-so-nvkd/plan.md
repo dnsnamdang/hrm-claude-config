@@ -325,3 +325,9 @@ Vừa hoàn thành: dòng TỔNG cột Doanh số xuất hàng gấp đôi (kỳ
 Đang làm dở: không.
 Bước tiếp theo: (như checkpoint 23/11) đưa sang gop_db khi user báo.
 Blocked: không.
+
+### Checkpoint — 2026-12-11 17:20 (wrap up tự động) — BC sót HĐ HRM
+Vừa hoàn thành: `BySalesStaffReportService` cộng `hrm_contracts` vào cả 4 cột; test `test_hrm_contract_included_in_all_columns`, 33 test qua. hrm-api `dd8ae56bf`, nhánh `gop_db`, ĐÃ push (chi tiết ở [bc-kinh-doanh-bo-sung-hd-hrm](../bc-kinh-doanh-bo-sung-hd-hrm/plan.md)).
+Đang làm dở: không.
+Bước tiếp theo: deploy; ERP `BySalesStaffService` vẫn sót HĐ HRM — chờ user quyết có sửa ERP không.
+Blocked:

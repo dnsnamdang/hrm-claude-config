@@ -24,11 +24,23 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 ## Việc ngày 11/12 — ĐÃ PUSH gop_db (2026-12-11, @junfoke) → [plan](ho-tro-van-hanh/plan.md)
 Fix phản hồi QA #12600 #12619–#12622 #12632 #12639 #12641 #12642 (api `683db043a`, client `9dc4a242d`); #12657 công nợ đầu kỳ (api `03f1efff0`, client `b44981c8b`); mẫu in HĐ bán VAT sau Thành tiền + BBGN phần thanh toán (api `49a97fca7`, client `62fac17f1`, cần `migrate`); ĐM công đi lại tải nhanh + Xuất Excel; lọc DS báo giá theo hàng / dịch vụ; cột ĐMGG HĐ bán; sao chép báo giá gắn nhầm con; ERP BC hàng theo hãng SX tính phiếu 21/22 (`3f8f122334`).
 
+## YCXH xuất mượn (loại 3) duyệt TP → BGĐ → KT như ERP — ĐÃ PUSH gop_db (api `eb00f7481`, client `d83a449f3`), prod PYCXH-50167 trả về 10; CHƯA deploy (cần catalog-sync + approval-inbox:backfill product_export_request + gán quyền) (2026-12-11, @nguyentrancu97) → [plan](../ycxh-xuat-muon-duyet-tp-bgd/plan.md)
+
+## PXH đồng bộ ERP: updateHandoverDate + PYCCH→4 xuất thẳng loại 7; PXH xuất thẳng chỉ lấy need_export=1 — ĐÃ PUSH gop_db (api `d198a5c9e`, `9b11f3c98`), ✓bù prod 21 HĐ; CHƯA deploy (2026-12-11, @nguyentrancu97) → [plan](../pxh-dong-bo-erp/plan.md)
+
+## BC doanh số theo NVKD tính cả HĐ HRM — ĐÃ PUSH gop_db (api `dd8ae56bf`), ERP chưa sửa; CHƯA deploy (2026-12-11, @nguyentrancu97) → [plan](../bc-doanh-so-nvkd/plan.md)
+
+## BC kinh doanh bổ sung nguồn HĐ HRM (11 BC thiếu, 6 đợt) — Q1–Q3 ĐÃ CHỐT; đợt 2 (so sánh số liệu bán hàng) ✓code+test+Playwright, CHƯA commit (2026-12-11, @nguyentrancu97) → [plan](../bc-kinh-doanh-bo-sung-hd-hrm/plan.md)
+
 ## Redmine 1012 (33 vé fix-bug-dao-tao-danh-gia) — ĐÃ PUSH gop_db (api `947ba3bae`, `3d19d054c`, `c3ee79128`; client `284d72db3`), Redmine chờ test; CHƯA deploy (cần migration `2026_12_10_000001` + catalog-sync) (2026-12-10, @nguyentrancu97) → [plan](../redmine-1012/plan.md)
 
 ## Port Phiếu xác nhận bảo hành (TPE.PXNBH) — ĐÃ PUSH gop_db (api `3ab831112`, client `9e5ce8377`), CHƯA deploy/catalog-sync (2026-12-10, @nguyentrancu97) → [plan](phieu-xac-nhan-bao-hanh/plan.md)
 
 ## PXK chọn vị trí/lô đợt 3–4: SL nhỏ hơn đề nghị tự thêm dòng + xoá từng phiếu đi lấy hàng — ĐÃ PUSH gop_db (client `72242f0dc`, `5e0d54e4a`), CHƯA kiểm màn Sửa/Xuất lại (2026-12-10, @nguyentrancu97) → [plan](../pxk-chon-vi-tri-lo/plan.md)
+
+## Phiếu nhập hàng chọn kho kế toán dòng đầu áp tất cả dòng (theo ERP b35bbf012d) — ĐÃ PUSH gop_db (client `b0210ebea`), CHƯA deploy (2026-12-11, @nguyentrancu97) → [plan](pnk-kho-ke-toan-ap-tat-ca/plan.md)
+
+## HĐ bán HRM "Cập nhật file" khi HĐ đã qua Đang tạo (theo ERP updateFile) — ĐÃ PUSH gop_db (api `35cb16a59`, client `cc38bb2d0`), CHƯA deploy (2026-12-10, @nguyentrancu97) → [plan](hd-cap-nhat-file/plan.md)
 
 ## Phiếu YC ĐCCN NCC chọn được HĐ mua dịch vụ (ERP + HRM) — ĐÃ PUSH gop_db (ERP `bdb68bcb28`, api `710d5f25f`), CHƯA deploy (2026-12-10, @nguyentrancu97) → [plan](dcCN-ncc-hd-mua-dich-vu/plan.md)
 

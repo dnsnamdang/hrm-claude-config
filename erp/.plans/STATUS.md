@@ -1,6 +1,9 @@
 # STATUS — ERP Tân Phát
 
 ## Đang làm
+- [PNH nhập gửi giữ hàng nhầm người + PNH HRM bám ERP](fix-nhap-gui-hold-sai-nguoi/plan.md) — @nguyentrancu97 2026-12-11. Code HRM: ĐNNK/PNK kế thừa người yêu cầu YCNH (hrm-api `f984a4916`) + fix data prod; đợt 2 PNH theo ERP (bốc xếp 33481, bỏ giá vốn loại 4/9 không HĐ, value_after FIFO) hrm-api `d9a6f5d6c`. ✓push gop_db. CHƯA deploy; sau deploy chạy lại kiểm lệch người yêu cầu.
+
+- [BC công nợ quá hạn: dòng khai đầu kỳ lấy số dư theo sổ](bc-no-qua-han-khai-dau-ky/plan.md) — @nguyentrancu97 2026-12-11. ERP `fc38f52617` + HRM api `80790a2a7`, ✓push gop_db. CHƯA deploy.
 
 - [Duyệt huỷ hàng giữ: bỏ tích vẫn bị huỷ + chặn khác công ty](duyet-huy-hang-giu-bo-tich/plan.md) — @dnsnamdang 2026-12-08. Code xong ở local (2 file BE, không migration; đã gỡ chặn vượt yêu cầu theo #11202), 8 ca đạt; ĐÃ DEPLOY PROD 08/12 19:42 (`f2b97fd622`)
 
