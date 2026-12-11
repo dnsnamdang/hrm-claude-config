@@ -6,6 +6,8 @@
 
 - [Ẩn phiếu luồng HRM khỏi ERP (xuất hàng / xuất bán hàng mượn / nhập hàng) — danh sách + chi tiết](an-phieu-luong-hrm-ben-erp/plan.md) — @nguyentrancu97 2026-12-08. gop_db-only. 10 màn: searchData + exportList(Excel) loại phiếu HRM + show guard redirect về index + flash. Marker: xuất=type 20/21/22|emplement_contract_type HRM (scope có sẵn); mượn=contractable_type HRM; nhập=product_import_requests.emplement_contract_id (trace WI→WIR→PIR). ✓CODE XONG + lint 17 file + kiểm SQL/count gop DB. ✓push gop_db `01bde8feb0..7e3bb75211`. Chờ user deploy prod `~/build_tpe.sh`.
 
+- [Mở lại lập báo giá trên ERP](mo-lai-lap-bao-gia-erp/plan.md) — @nguyentrancu97 2026-12-11. gop_db-only. Mở mọi loại báo giá (gỡ quotation-create/wr-quotation-create + trả nút Tạo mới/Sao chép); lập HĐ mới vẫn chặn. ✓push gop_db `314c12c785`. Chờ user deploy prod.
+
 - [Mở lại luồng lập phụ lục hợp đồng trên ERP](mo-lai-luong-phu-luc-erp/plan.md) — @nguyentrancu97 2026-12-08. gop_db-only. Mở cả luồng, gồm phụ lục bảo hành; báo giá / lập HĐ mới vẫn chặn. ✓push gop_db `01bde8feb0`. Chờ user deploy prod.
 
 - [YCXH "Đã đề nghị" chưa lập được YC lắp đặt (PYCXH-49685)](ycxh-yc-lap-dat-can-xuat-kho/plan.md) — @nguyentrancu97 2026-12-08. Kết luận cũ SAI; là lỗi HRM (ĐNXK loại 14 thiếu nhóm HĐ hãng), theo dõi ở `HRM/.plans/gop-db/dnxk-loai14-thieu-tab-hd-hang/`.
