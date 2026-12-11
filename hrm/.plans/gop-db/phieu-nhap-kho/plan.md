@@ -134,3 +134,8 @@ Dữ liệu test để lại trên DB local: PNK-08924 (Đã nhập lại), PNK-
 Đang làm dở: không.
 Bước tiếp theo: user commit + deploy → trả lời Redmine #11693.
 Blocked: không.
+
+## Fix task #340 (prod) — bản in PNK bỏ ".00" ở số lượng (2026-12-11) @khoipv
+- [x] Đọc task #340: bản in phiếu TPV.PNK-13908 hiện "SL đề nghị / SL thực nhập" = `1.00` → phần thập phân bằng 0 thì không hiện
+- [x] BE `WarehouseImportPrintService`: thêm `qty()` (1.00 → 1, 1.50 → 1.5, 1,000 giữ dấu nghìn) — áp cho SL đề nghị, SL thực nhập, SL nhập theo vị trí (mẫu 46) và SL phiếu xếp hàng (mẫu 30)
+- [x] Verify: `php -l` + chạy thử biểu thức với 1 / 1.5 / 1.25 / 1000 / 0; chưa mở trình duyệt

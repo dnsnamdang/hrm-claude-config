@@ -2704,3 +2704,35 @@ Vừa hoàn thành: Fix #12482 (5 mục)
 Đang làm dở: —
 Bước tiếp theo: đã push develop 04/12 (api d8d3084d7, client 0cb8525fc), đã trả lời Redmine; còn kiểm trình duyệt + chạy migration trên dev
 Blocked:
+
+---
+
+## Fix #12577 — Yêu cầu điều chỉnh công nợ: Diễn giải, chọn nhanh HĐ, lịch sử tạo mới, link HĐ, tên người lập trên bản in (11/12/2026) @khoipv
+
+Redmine: http://quanly.dnsmedia.vn/issues/12577
+
+- [x] 1. Form: đưa ô Diễn giải lên ngay sau Phòng ban (cùng hàng, col-md-6)
+- [x] 2. Popup Chọn nhanh hợp đồng (KH): bấm Áp dụng bị chặn, ERP cảnh báo nhưng vẫn cho thêm — đối chiếu `formJs.blade.php` `validateInput()` / `apply()`
+- [x] 3. Phiếu 12660 không có lịch sử tạo mới — điều tra
+- [x] 4. Màn chi tiết: mã Đơn hàng/Hợp đồng 2 bên thành link (utils/contract-link) + thu nhỏ các cột tiền khi chỉ xem
+- [x] 5. Bản in: thêm tên người lập phiếu dưới "NGƯỜI LẬP PHIẾU"
+- [x] Verify: compile FE + render blade
+
+Kết quả (11/12/2026):
+- Mục 1: `BillAdjustDeptRequestForm.vue` — Diễn giải col-md-6 ngay sau Phòng ban; phiếu NCC thì Tiền tệ / Tỷ giá xuống hàng dưới.
+- Mục 3: KHÔNG phải lỗi HRM. Phiếu 12660 trên dev mã `TPE.DNDCCN1226.00001` = khuôn mã ERP (`BillAdjustDeptRequest.php` :1110
+  `{cty}.DNDCCN{my}.{stt}`), HRM sinh `{cty}.DNDCCN.{YYYY}{id6}` -> phiếu được TẠO BÊN ERP (chung DB), ERP không ghi
+  `catalog_histories`. Các log sau đó (11:07 trở đi) là lượt sửa ở HRM. Phiếu tạo ở HRM (vd 12659 dev, chạy thử local) đều có log "Tạo mới".
+- Mục 4: `AdjustDetailTable.vue` — ô Đơn hàng/Hợp đồng 2 bên (khi chỉ xem / dòng "từ" bị khoá) là link qua `contractLink()`
+  (thêm loại HĐ HRM `contract_*_type_value`); cột tiền / còn nợ / VNĐ min-width 120px khi readonly (form giữ 200/150/170).
+- Mục 5: `bill-adjust-dept-request.blade.php` — thêm hàng dưới khối ký: cột 4 `div.signature-space` + `<strong>` tên người tạo.
+- Verify: compile 2 file Vue OK; render blade phiếu 10318 local ra "DNS Admin" dưới NGƯỜI LẬP PHIẾU. CHƯA mở trình duyệt.
+- Mục 2 (user chốt "làm y hệt ERP" 11/12): `FastContractModal.vue` tách `applyCustomer()` / `applySupplier()`. Nhánh KH: tổng > "từ" -> chặn (tô đỏ các dòng từ chỗ vượt); 1 HĐ > Còn nợ -> `$confirm` "Số tiền điều chỉnh vào hợp đồng không có nợ!" rồi vẫn thêm; bỏ chặn riêng "tiền từ <= 0". Nhánh NCC giữ nguyên. Compile OK, CHƯA mở trình duyệt. Trước đây: — HRM dùng luật của nhánh NCC cho cả KH (chặn khi tiền "từ" <= 0, chặn từng dòng vượt tổng); ERP nhánh KH
+  (`formJs.blade.php` `validateInput()` :372): tổng vượt "từ" -> chặn; tiền 1 HĐ > Còn nợ -> hỏi xác nhận "Số tiền điều chỉnh
+  vào hợp đồng không có nợ!" rồi vẫn thêm. HRM chưa có bước xác nhận này.
+
+### Checkpoint — 2026-12-11
+Vừa hoàn thành: Fix #12577 (5 mục; mục 3 không phải lỗi HRM — phiếu tạo bên ERP, user chốt không sửa, trả lời tester)
+Đang làm dở: —
+Bước tiếp theo: user kiểm trên trình duyệt (bố cục Diễn giải, popup xác nhận chồng lên popup chọn nhanh, link HĐ, bản in)
+Blocked:

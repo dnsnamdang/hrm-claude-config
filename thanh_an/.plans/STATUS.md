@@ -5,6 +5,9 @@
 
 ## Đang làm
 
+- **Seeder dữ liệu tồn kho giả (test dev-thanhan)** — @khoipv — Bắt đầu 11/12/2026 — Seeder `StockFakeDataSeeder` (Modules/Warehouse) tạo nhiều PNK Đã nhập kho đúng luồng → sổ tồn / thẻ kho / seri, có hàng giữ cho HĐ bán; kho giả `TESTTK-*`, có seeder dọn. Chạy thử local đạt, đã push `thanhan-dev` (API `f9ab6f56` + fix `fe576a39` lỗi unitId null trên dev). Còn: pull dev + chạy lại seeder.
+  - Plan: [.plans/seeder-du-lieu-ton-kho/plan.md](seeder-du-lieu-ton-kho/plan.md)
+
 - **PXL — tách Cần cung ứng thành phần Trong HĐ / Ngoài HĐ** — @khoipv — Bắt đầu 10/12/2026 — Đang brainstorming. Cần cung ứng vượt SL còn lại HĐ (vd 11.000 / còn 10.000) → người lập tách rõ 10.000 trong HĐ (Tồn kho · Khách đang vay · Chốt mua thêm) + 1.000 ngoài HĐ (chỉ Tồn kho · Chốt mua thêm).
   - Plan: [.plans/pxl-tach-trong-ngoai-hd/plan.md](pxl-tach-trong-ngoai-hd/plan.md) · Spec: [docs/superpowers/specs/2026-12-10-pxl-tach-trong-ngoai-hd-design.md](../docs/superpowers/specs/2026-12-10-pxl-tach-trong-ngoai-hd-design.md)
 

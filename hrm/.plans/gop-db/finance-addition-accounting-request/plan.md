@@ -1666,3 +1666,24 @@ Blocked:
       (status 5, accounting 1) + dòng hàng + dòng kế hoạch — phiếu 1 có 1 NCC (1.260.000), phiếu 2 có NCC + hãng BH
       (1.152.000, form hiện select NCC). Chạy lại an toàn (dọn theo tiền tố mã). Đơn giá < 1 triệu vì `price` DOUBLE(12,6).
 - [x] Chạy thử local 2 lần + gọi `discrepancyImports()` / `discrepancyImportData()` ra đúng 2 phiếu + số tiền.
+
+---
+
+## Fix #12589 — Hạch toán bổ sung: lệch số phiếu theo KH với ERP, Gửi duyệt lỗi không chỉ rõ dòng (11/12/2026) @khoipv
+
+Redmine: http://quanly.dnsmedia.vn/issues/12589
+
+- [ ] 1. Lọc KH Etek Green: ERP 476 phiếu, HRM 474 — đối chiếu phạm vi quyền / điều kiện lọc KH với ERP
+- [x] 2. Phiếu 2293 (điều chỉnh công nợ NCC) bấm Gửi duyệt báo lỗi nhưng không đỏ ô / dòng nào — tìm khoá lỗi BE không có chỗ hiện ở FE
+- [ ] Verify
+
+Kết quả mục 2 (11/12/2026): phiếu 2293 (dev) có 2 dòng CÙNG NCC 29TPHPTH-1 + CÙNG HĐ mua HDMUA_TRONGNUOC_1 -> BE
+`validateBusinessRules()` trả 422 khoá `details.1.contractable_id` "Hợp đồng này đã có ở dòng 1 với cùng đối tượng". FE
+`AdditionDetailTable` chỉ nhận khoá `details` (cả bảng) nên lỗi theo dòng rơi mất -> chỉ thấy toast chung. Sửa: thêm prop
+`serverErrors` (form truyền nguyên `serverErrors`), hàm `rowError(index, fields)` hiện `V2BaseError` + viền đỏ dưới ô Đối tượng /
+Hợp đồng (gồm `contractable_type`) / Số tiền / Ghi chú khi không có lỗi FE cùng ô. Compile 2 file OK, CHƯA mở trình duyệt.
+
+Mục 1 — chưa tái hiện: code lọc KH/NCC (`object_id`) và phạm vi xem 5 nhánh của HRM khớp ERP `searchByFilter()`. Trên dev
+(tài khoản DNS Admin, xem toàn tập đoàn): không lọc 2152 phiếu; lọc KH Etek Green (id 34) chỉ 20; theo công ty Etek Green (7)
+0; không tổ hợp lọc nào ra 474. Đăng nhập ERP dev (erp-dev.eteksofts.com) bằng tài khoản namdangit thất bại -> chưa lấy được
+số bên ERP. Cần: tài khoản tester dùng + bộ lọc chính xác, hoặc tài khoản ERP dev.

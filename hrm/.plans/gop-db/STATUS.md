@@ -19,6 +19,8 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
+## #272 (ISS-202612-0170) Tất cả màn danh sách hiện hết dữ liệu, cột ghi chú có "Xem thêm" — ĐÃ PUSH gop_db client `c2c22d37d`, CHƯA deploy, chưa kiểm "Xem thêm" trên trình duyệt (2026-12-11, @khoipv) → [plan](272-danh-sach-hien-het/plan.md)
+
 ## Mẫu in HĐ bán chuyển sang "Quản lý mẫu in (mới)" — CODE XONG nhánh `feat/mau-in-hd-ban-sang-mau-in-moi` (hrm-api), CHƯA commit; 4 biến người ký/duyệt đã chép sang `gop_db` chờ user đẩy (2026-12-11, @junfoke) → [plan](mau-in-hd-ban-sang-mau-in-moi/plan.md)
 
 ## Việc ngày 11/12 — ĐÃ PUSH gop_db (2026-12-11, @junfoke) → [plan](ho-tro-van-hanh/plan.md)

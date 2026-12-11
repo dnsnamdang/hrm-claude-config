@@ -337,3 +337,35 @@ Vừa hoàn thành: tách dòng HĐ trong popup chọn hàng — BE `groupUnitTa
 Đang làm dở: không có — code-complete
 Bước tiếp theo: @khoipv click-through trên trình duyệt (Phiếu đề xuất cung ứng → thêm mới → chọn hàng HĐ HD-101/2026, mã HC-HH-084)
 Blocked:
+
+### Check cột "Tồn kho" popup chọn hàng — 10/12/2026
+- [x] User hỏi cột Tồn kho ở popup chọn hàng (`GoodsPickerModal.vue`) là tồn tự do hay tồn gì → kiểm code: BE `SupplyProposalService` (`ton_kho => 0` dòng ~957 hàng HĐ, ~1323 hàng danh mục) gán cứng 0, FE chỉ hiển thị `it.ton_kho`. Chưa nối sổ tồn — vẫn là placeholder từ lúc làm đề xuất ("wire khi có module kho"). Nay đã có `stock_balances` (hold_customer_id = 0: tồn chung) → chờ user chốt lấy tồn tự do / tổng tồn / tồn giữ cho KH để wire
+- [x] ~~User chốt 10/12/2026: tạm để nguyên~~ → đổi ý cùng ngày: **tạm hiện TỔNG TỒN**
+- [x] BE `SupplyProposalService::goodsPool()` thêm key `ton_tong` mỗi dòng = Σ `stock_balances.qty` (mọi kho, mọi lô, cả tồn chung + giữ KH) quy từ ĐVT cơ bản về ĐVT dòng (`qty / hệ số`, thiếu hệ số → coi 1). KHÔNG đụng `ton_kho` (key này đổ sang cột "SL tồn kho a/b" của bảng hàng hóa + Detail resource vẫn 0)
+- [x] FE `supply_proposals/components/GoodsPickerModal.vue` cột Tồn kho hiện `it.ton_tong` (popup dùng chung Đề xuất + Phiếu xử lý)
+- [ ] Verify: gọi goods-pool thật, so với tổng sổ tồn của vài mã — CHƯA chạy được: MySQL local không nhận kết nối (2002) 10/12/2026; script `check_pool.php` ở scratchpad (BE `goodsPool()` → `withStockTotal()`, `php -l` OK)
+- [x] User hỏi 10/12/2026 còn chỗ nào để tồn kho = 0 → rà code: (1) BE `SupplyProposalService` `ton_kho`/`dang_mua` = 0 (dòng HĐ + danh mục, đi vào bảng hàng hóa khi chọn); (2) `DetailSupplyProposalResource` + `DetailSupplyHandlingResource` `ton_kho`/`dang_mua` = 0 (mở lại phiếu); (3) `ExposesSwapProduct` hàng đổi `ton_kho`/`ton_kha_dung`/`ton_giu`/`dang_mua` = 0; (4) Phiếu xử lý `SOURCE_LIMITS_ON = true` (`supply_handlings/constants.js`) → nhập SL dòng "Hàng tồn kho" luôn báo vượt, không lưu được; (5) cột ẩn "Số lượng tồn kho" (`stock_qty`, kèm `ordered_qty`/`consign_*`) ở HĐ / PL chiết khấu / gói thầu / báo giá: BE đọc `$product->stock_qty` nhưng bảng không có cột → luôn trống/0. Chờ user chốt làm tiếp chỗ nào
+
+### Nối số tồn kho thật vào màn Cung ứng — 10/12/2026 (@khoipv)
+User chốt: khả dụng = luật ĐNXK (`WarehouseExportRequestService::stockBase`) cộng mọi kho; chỉ màn Cung ứng (cột ẩn `stock_qty` HĐ / gói thầu / báo giá để sau).
+- b = tổng tồn: Σ `stock_balances.qty` > 0 mọi kho / lô / mục đích (kể cả lô hết hạn), quy ĐVT dòng
+- a = khả dụng: mọi kho — tồn chung (hold 0/0) + giữ cho đúng HĐ của dòng, bỏ lô hết hạn, trừ SL chờ xuất ĐNXK khác (như stockBase); dòng không HĐ → chỉ tồn chung
+- [x] BE service mới `Modules/Supply/Services/SupplyStockService.php`: `load($productIds, $exceptHandlingId)` nạp 1 lần (sổ tồn + ĐNXK chờ xuất) → `forUnit($pid, $unitId, $contractId)` trả `ton_kho` / `ton_kha_dung` theo ĐVT dòng (không sửa `stockBase` dùng chung)
+- [x] BE `goodsPool()` gắn `ton_kho` / `ton_kha_dung` (+ `ton_kho_main` / `ton_kha_dung_main` cho dòng HĐ có ĐVT gộp); bỏ key tạm `ton_tong` / `withStockTotal`
+- [x] BE `DetailSupplyProposalResource` + `DetailSupplyHandlingResource` + `ExposesSwapProduct` (B: tồn theo `swap_unit_id`, `ton_giu` = tổng − khả dụng). PXL: ĐNXK sinh từ chính PXL đó không trừ vào tồn của nó
+- [x] FE popup về lại `it.ton_kho`; `confirm()` map `ton_kha_dung` + `_main`; Đề xuất `buildProductRow` gộp ≥ 2 dòng HĐ lấy tồn theo ĐVT gộp; Phiếu xử lý `mapProposalItem` / `mapHandlingItem` / `mapPoolItem` map `ton_kha_dung` → giới hạn "Hàng tồn kho" (`SOURCE_LIMITS_ON`) chạy theo khả dụng thật
+- [x] Verify với DB local (10/12/2026): 32 mã có tồn, 352 cặp (mã, HĐ) so với `stockBase` cộng các kho → HĐ > 0 khớp hết; HĐ = 0 lệch 5 mã (68–72) là đúng ý: ĐNXK HĐ 181 chờ xuất ăn vào tồn chung (stockBase gọi với HĐ 0 xếp tồn chung vào `held` nên không trừ). Quy đổi đúng (vd HC-HH-084: 543 mL = 181 Lọ hệ số 3). Pool 3172 dòng 0.22s
+- Lưu ý: Đề xuất #107 thấy khả dụng 0/4 (PXL #81 đã lập ĐNXK chiếm hàng giữ HĐ 180), mở PXL #81 thấy 4/4 (bỏ ĐNXK của chính nó). Dòng mới thêm vào PXL từ popup chưa bỏ ĐNXK của PXL đó (pool không truyền id phiếu)
+- Chưa nối: đang mua / vay / gửi / đổi vẫn 0
+
+### Tồn kho: hiện 3 số lẻ + chú thích tồn chung / khách giữ — 10/12/2026 (@khoipv)
+User hỏi popup hiện 1,196 còn bảng hiện 1,2 (cùng số 137,5 mL ÷ 115 = 1,196 Hộp; popup 3 số lẻ, bảng 2 số lẻ) → chốt hiện 1,196; thêm chú thích dưới ô tồn kho như PXL: "(Tồn chung: 0 · Khách giữ: 4)".
+- [x] BE `SupplyStockService::forUnit` trả thêm `ton_chung` / `ton_khach_giu` (tách khả dụng: tồn chung + hàng giữ cho đúng HĐ của dòng, đã trừ ĐNXK chờ xuất); pool thêm `_main`; swap_src của B cũng có
+- [x] FE Đề xuất: ô "SL tồn kho" hiện tối đa 3 số lẻ + dòng chú thích (dòng HĐ: tồn chung + khách giữ; dòng không HĐ: chỉ tồn chung); popup map thêm 2 key (+ `_main` khi gộp ĐVT)
+- Verify DB local 11/12/2026: HD-004/2026 RO-VT-1730 → 8/30 (Tồn chung 5 · Khách giữ 3); HC-ĐM-006 ngoài HĐ → 1,196/1,196 (Tồn chung 1,196). PXL vốn đã hiện 3 số lẻ
+- 11/12/2026 user đổi: bỏ dạng "a/b", ô tồn kho chỉ hiện SL DÙNG ĐƯỢC + chú thích "(Tồn chung: x; Giữ KH: y)" (dòng ngoài HĐ giữ KH = 0). Hỏi lại → chốt số hiện = dùng được (không phải tổng tồn), popup chọn hàng cũng đổi sang dùng được cho khớp
+  - [x] GoodsTable `tonText` / `swapTonText` chỉ trả số dùng được; `tonNote` luôn hiện 2 phần (ẩn khi kho không có hàng)
+  - [x] Xuất Excel ô tồn kho = số dùng được; nhãn cột (tooltip + header Excel) "dùng được = tồn chung + giữ cho KH"
+  - [x] GoodsPickerModal cột "Tồn kho" hiện `ton_kha_dung`
+- 11/12/2026 user hỏi nhập SL 1,196 sao dòng tổng ra 1,2 → chỉ là hiển thị (DB `quantity` decimal(15,3) vẫn lưu 1,196): `fmtNum` GoodsTable + ContractRefTab tròn 2 số lẻ
+  - [x] GoodsTable `fmtNum` + ContractRefTab `fmtNum` → tối đa 3 số lẻ (khớp PXL / popup); bỏ `fmtTon` (trùng)

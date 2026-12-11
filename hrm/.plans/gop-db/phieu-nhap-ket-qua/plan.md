@@ -237,3 +237,27 @@ Vừa hoàn thành: bộ tài liệu SRS + HDSD + Testcase + Đối chiếu chec
 Đang làm dở:
 Bước tiếp theo: user/QA review tài liệu; quyết định có sửa các nghi lỗi ở trên không
 Blocked:
+
+## Rà soát HRM vs ERP sau khi user dùng thật (2026-12-11, @khoipv) — chỉ check, chưa sửa code
+Pull mới nhất hrm-api / hrm-client / erp (gop_db). Loại trừ phần Duyệt kết quả (PDKQ). So từ luồng nhỏ → lớn.
+- [x] Xóa — KHỚP ERP (7 bảng con, 5 nhánh ATP, PGV → Đang giao); HRM thêm khoá dòng / 409 / 403 / lịch sử
+- [x] Không duyệt (PNKQ 2) — KHỚP (6 nhánh ATP, is_assign, thông báo người tạo); "cùng công ty" theo CurrentCompany (quy chuẩn HRM) ≠ ERP công ty hồ sơ
+- [x] Danh sách + Chi tiết — khớp phạm vi / lọc / cột / cờ; LỆCH: (1) công ty đang thao tác vs công ty hồ sơ (chờ user chốt); (2) ô lọc Người tạo / Người duyệt thiếu NV đã nghỉ (ERP `all_status=1`, HRM `$store.state.employees`) → lỗi
+- [x] Nạp form Tạo/Sửa — LỖI: `wrImportResultBuild.js:226` xoá trắng serial dòng BH/SC/lắp đặt không có serial_id; ERP `WrImportResultProduct.blade.php:12-14` gán `_serial` (không setter) ⇒ thực tế GIỮ serial PGV (DB ERP 630 dòng giữ / 6 trống). Lệch có chủ ý chưa ghi spec: vượt trần báo đỏ thay vì kẹp; ĐM/hệ số dịch vụ BD = 1 khi PGV 0
+- [x] Lưu tạo mới — khớp; lệch nhẹ: `finishPercent()` (wrImportResultBuild.js:71-74) ép % trống → 0, ERP lưu NULL (dịch vụ BD + vật tư); người nhận thông báo chờ duyệt theo vai trò tại công ty phiếu (spec ghi "y ERP")
+- [x] Lưu sửa — khớp dữ liệu ghi; khác: HRM chặn 403 người không phải người tạo (09/12, spec mục 9 còn ghi giữ lỗ quyền); lỗ giữ y ERP: `status` chỉ `required` (PUT status=3 thành Đã duyệt), update không khoá dòng
+- [x] ERP đổi sau port: 85f3350188 isOfHrmContract (HRM không cần); serial 5c97d860f2 / b858ce7c10 thuộc Duyệt; 9323072f2b đếm SL SC có PGV đời cũ — HRM `WrAssignTaskRemainingService::repairProcessQty` CHƯA theo (ảnh hưởng tạo PGV, ngoài PNKQ)
+- [x] User chốt 11/12: "sửa lại cho giống ERP hiện tại, trừ mục 5 (công ty)" →
+  - [x] Serial form Tạo giữ serial PGV (`wrImportResultBuild.js` finishProduct)
+  - [x] Ô lọc Người tạo / Người duyệt có NV đã nghỉ (meta `resigned_employees` + `keepLockedOptions`) — tinker: 530 NV, 27 phiếu lọc được
+  - [x] % dịch vụ BD / vật tư chưa tick ô trống → `''` (NULL) — `finishPercentPayload()`
+  - [x] Port ERP 9323072f2b vào `WrAssignTaskRemainingService` (repairProcessQty + dịch vụ SC + legacyTaskIdsOfContract)
+  - [x] `status` giữ `required` như ERP (không thêm `in:1,2` — "giống ERP hiện tại")
+  - [x] Spec mục 12 (đính chính lệch có chủ ý + các sửa đợt này)
+  - Verify: `php -l` 2 file; compile FE 2 file (vue-template-compiler + babel); so ERP ↔ HRM SL "đã làm" dòng SC + dịch vụ SC trên toàn bộ HĐ local: 7.674 giá trị, 0 khác (131 HĐ có PGV đời cũ; 6 dòng SC đổi số nhờ bản port). CHƯA mở trình duyệt.
+
+### Rà lần 2 (11/12/2026) — sửa 2 lệch logic theo ERP (user chốt "chỉ quan trọng logic")
+- [x] Ô "Đã hoàn thành" đầu cột (BH / SC `WrImportResultDeviceTable`, BD `WrImportResultMaintainTable`, P3 `WrImportResultP3WorkTable`): trạng thái RIÊNG `headerCompleted` (mặc định chưa tick, không suy từ dòng) như ERP `ng-model form.product_*_completed / work_completed` → bấm luôn đảo ô rồi áp cho mọi dòng. Trước: suy từ dòng ⇒ đã tick hết thiết bị mà bấm để tick nốt dịch vụ/vật tư thì BỎ tick toàn bộ. Lắp đặt giữ đồng bộ dòng (ERP `setAllAssemblyCompleted`). Áp cả chế độ duyệt (ERP wr_approve_results cũng ng-model riêng)
+- [x] CK đề xuất P3 vượt ĐM công → KÉO VỀ ĐM (ĐM trống = 0) như setter ERP `WrImportResultWork` (cả khi đổi ĐM), bỏ báo đỏ — `WrImportResultForm.vue` onWorkApproveInput / onWorkEffortInput
+- Verify: compile 4 file. CHƯA mở trình duyệt
+- Lệch giao diện ghi nhận, không sửa (user: chỉ quan trọng logic): bấm đúp quanh $confirm, upload 1 tệp/lần, luôn hỏi xác nhận gửi duyệt, P3 2 số lẻ, CK dịch vụ đính kèm xoá trắng hiện trống, link thông báo chờ duyệt mở chi tiết
