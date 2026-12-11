@@ -1,0 +1,23 @@
+# Excel bảng công tổng hợp lệch cột Nghỉ thai sản — cổng Toyota (issue HRM #336, ISS-202612-0234) — @cuong61n
+
+Nguồn: issue https://hrm.eteksofts.com/assign/issues?open_issue=336 (Nguyễn Thị Thu Huyền, 10:48 11/12/2026) — cổng Toyota xuất Excel bảng công tổng hợp tháng 11 bị nhảy cột nghỉ thai sản.
+
+## Phase 1 — Điều tra
+
+- [x] 11/12 Đọc issue + ảnh đính kèm (bảng `files` table=chat_messages, id 40561) trên DB prod `hrm_erp_gop`. Ảnh: dữ liệu Nghỉ thai sản nằm dưới tiêu đề "Tổng ngày nghỉ không hưởng lương", còn cột "Nghỉ thai sản" lại hiện số Tổng.
+- [x] 11/12 Lần đường xuất: màn Bảng công tổng hợp chi tiết (`pages/timesheet/timesheet_summaries/_id`) → `GET timesheet/timesheet_month_summaries/show/export` → `TimesheetMonthSummaryController::exportTimesheetSummaryDetail` → blade `resources/views/exports/timesheet_summary_detail.blade.php`. Toyota prod chạy `gop_db` (`/var/www/toyota`, DB `hrm_toyota`).
+- [x] 11/12 Nguyên nhân (đối chiếu file trên prod): tiêu đề nhóm "Các ngày nghỉ không hưởng lương" khai `colspan="3"` + hàng 2 chỉ có NK1–NK3, nhưng hàng 3 có 4 ô (15)(16)(17)(18) và thân bảng xuất 4 cột + Tổng (19). Ô thứ 4 "Nghỉ thai sản (18)" bị đẩy sang sau cột Tổng (19) (rowspan) ⇒ tiêu đề Thai sản ↔ Tổng tráo chỗ. Lỗi có từ bản cũ (bản biên dịch 24/12/2025 trên Toyota đã như vậy), không do đợt chuyển gop_db.
+- [x] 11/12 Sửa blade `resources/views/exports/timesheet_summary_detail.blade.php`: nhóm "Các ngày nghỉ không hưởng lương" `colspan="3"` → `colspan="4"`, thêm ô NK4 ở hàng 2. Làm ở worktree riêng `HRM/worktrees/issue336-api`, nhánh `fix/issue-336-excel-thai-san` (từ origin/gop_db 50fbb39e8) — chưa commit/push.
+- [x] 11/12 Kiểm: render blade bằng dữ liệu giả + đọc lại qua `PhpSpreadsheet\Reader\Html` (cách maatwebsite dựng file). Bản gốc: dữ liệu (18) ở cột AA dưới tiêu đề Tổng (19), tiêu đề Thai sản lệch sang AB — tái hiện đúng ảnh. Bản sửa: X–AB tiêu đề (15)(16)(17)(18)(19) khớp đúng dữ liệu 15–19.
+- [ ] Nhánh `tpe` (etek/etekpower/etekgreen) cùng lỗi (colspan 3, thiếu NK4, tiêu đề đánh số kiểu cũ "(17)" như ảnh) — chờ user quyết có sửa không.
+- [x] 11/12 Commit `428d6fe65` (nhánh worktree `fix/issue-336-excel-thai-san`, rebase lên origin/gop_db) và push thẳng lên `gop_db` theo lệnh user.
+- [x] 11/12 Đã deploy prod Toyota bằng `~/build_toyota.sh` (exit 0; BE fast-forward lên 428d6fe65, FE không đổi nên không build). Kiểm trên prod: blade đã có `colspan="4"` + NK4. Chờ chị Huyền xuất lại tháng 11 để xác nhận.
+
+## Phase 2 — Làm lại khung Excel cho gọn đẹp (user báo vẫn còn viền thừa ngoài bảng)
+
+- [x] 11/12 Soi file .xls thật (maatwebsite → Xls, đọc lại bằng PhpSpreadsheet, in bản đồ viền + ô gộp). Tìm ra: (a) hàng phòng ban `colspan="31"` đếm cứng → bảng 27+N cột (N = số hệ số VĐM) nên viền thừa 4–5 ô ngoài bảng; (b) cột Tổng (19) `rowspan="5"` trong khi tiêu đề 4 hàng → ô gộp AB11:AB15 CHỒNG lên ô gộp hàng phòng ban; (c) `width: px` ở ô gộp dồn vào cột đầu nhóm (G=43, X=47, NK2–4 chỉ 9) + tiêu đề không xuống dòng → chữ bị cắt; (d) ô số là `number_format` (≥1000 thành chuỗi); (e) STT "1.10" bị Excel hiểu thành số 1.1.
+- [x] 11/12 Sửa blade `timesheet_summary_detail.blade.php`: mọi colspan tính từ `TimesheetSummaryDetailExport::totalColumns()`, Tổng (19) rowspan 4, bỏ `width px`, nền tiêu đề xanh nhạt + hàng phòng ban xám nhạt, ô số = số thô + `data-format` theo từng ô (`#,##0` / `#,##0.##`), tiêu đề file căn trái (căn giữa trên 28 cột thì khuất). Giữ nguyên nghiệp vụ, công thức (13) và thứ tự cột.
+- [x] 11/12 Sửa `app/ExcelExport/TimesheetSummaryDetailExport.php`: `WithColumnWidths` (rộng theo số cột VĐM), `AfterSheet` xuống dòng + căn giữa vùng tiêu đề + chiều cao hàng tiêu đề, khổ in A4 ngang vừa 1 trang ngang + lặp tiêu đề, `bindValue` giữ STT dạng chữ.
+- [x] 11/12 Kiểm: dựng .xls thật với 0 / 1 / 3 hệ số VĐM, phòng 11 NV → 0 ô gộp chồng nhau, không viền ngoài bảng (cột cuối = 27+N), tiêu đề (15)…(19) khớp dữ liệu, ô số kiểu n, STT 1.10/1.11 kiểu chữ; ảnh LibreOffice xem cả bảng trên 1 trang A4 ngang.
+- [x] 11/12 Commit `9a1dbbcaf` push thẳng `gop_db` theo lệnh user; chạy `~/build_toyota.sh` (log `/tmp/build_toyota_issue336b.log`): BE đã lên prod Toyota (HEAD chứa 9a1dbbcaf); phần FE đang build lại do có commit FE mới của người khác (hợp đồng), không liên quan bản sửa này.
+- [x] 11/12 Kiểm trên prod Toyota bằng DỮ LIỆU THẬT tháng 11 (bảng id 28, 16 phòng, 151 NV, không có hệ số VĐM → 27 cột A–AA), gọi đúng `TimesheetMonthSummaryService::show` + `TimesheetSummaryDetailExport` (tài khoản có phạm vi Công ty ở cty 1, view biên dịch ra thư mục tạm, đã dọn file tạm): 0 ô gộp chồng, 0 ô số thành chữ, cột Thai sản / Tổng (19) khớp dữ liệu gốc (25, 18.5… như ảnh lỗi), STT 1.10–1.15 đúng. Chờ chị Huyền xuất lại xác nhận.

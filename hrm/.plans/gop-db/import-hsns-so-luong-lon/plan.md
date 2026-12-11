@@ -24,7 +24,11 @@ File chính: `Modules/Payroll/ExcelImports/EmployeeImport.php`, `EmployeeRelatio
 ### Test
 - [x] 10/12/2026 — Test đối chứng bản gốc ↔ bản sửa, 15 tình huống (hợp lệ, lỗi NS, CCCD thân nhân sai, lỗi quan hệ, 1 sheet, quản lý ở dòng trên, trùng email, mã chấm công nhập tay, chỉ trường bắt buộc, ngày dạng chữ, thân nhân email lạ + 2 thân nhân, trùng tên danh mục, sai công ty, import lại ×2): dữ liệu ghi ra GIỐNG HỆT trừ đúng các chỗ sửa lỗi ở trên.
 - [x] 10/12/2026 — Test e2e Playwright màn Hồ sơ nhân sự › Import Excel (API bản sửa :8011 chạy đúng giới hạn prod 30s / 128MB / 2MB, client :3011) — spec `e2e/tests/import-hsns/import-hsns.spec.ts`, **7/7 đạt**: hợp lệ + thấy trên danh sách, lỗi NS đúng dòng 4/6, CCCD thân nhân sai báo lỗi, lỗi thân nhân không lặp, file 1 sheet, import lại, **1.000 người + 1.000 thân nhân 20,8s** qua giao diện. Đối chiếu DB: 1.005 hồ sơ / tài khoản / thân nhân (đủ ngày sinh) / dòng Cơm, không trùng mã chấm công; log API không lỗi mới. Đã dọn sạch dữ liệu test ở DB local.
-- Trạng thái: code xong + test xong, **chưa commit** (nhánh `fix/import-hsns-so-luong-lon`, worktree `HRM/worktrees/import-hsns-api`), chờ user cho commit / push `gop_db`.
+
+## Deploy (11/12/2026)
+- [x] 11/12/2026 — Lint + chạy thử 3 tình huống bằng PHP 7.4 (toyota ghim 7.4): đạt. Commit `f53f9a2e7`, rebase lên `origin/gop_db` (34 commit mới, không đụng file import), push `gop_db`.
+- [x] 11/12/2026 — **Deploy PROD TPE** (hrm.eteksofts.com): chỉ BE — `git pull --ff-only` `/var/www/tpe/hrm-api` (chỉ thiếu đúng commit này, không migration/route) + `queue:restart`. opcache `validate_timestamps=1` nên php-fpm tự nhận file mới.
+- [x] 11/12/2026 — **Deploy PROD Toyota** bằng `~/build_toyota.sh` (kéo đủ `gop_db`, toyota chậm 68 commit BE / 58 commit FE của cả team): migrate 4 migration OK, `route:cache`, `permission:catalog-sync`, `queue:restart`; BE ở `f53f9a2e7`. Build FE: xem dòng dưới.
 
 ### Còn tồn (chưa sửa, chờ user)
 - Import lại hồ sơ có cột Mã chấm công trống ⇒ sinh mã chấm công MỚI mỗi lần (bản cũ cũng vậy).

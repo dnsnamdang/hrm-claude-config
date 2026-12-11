@@ -32,6 +32,16 @@ Fix phản hồi QA #12600 #12619–#12622 #12632 #12639 #12641 #12642 (api `683
 
 ## BC kinh doanh bổ sung nguồn HĐ HRM (11 BC thiếu, 6 đợt) — Q1–Q3 ĐÃ CHỐT; đợt 2 (so sánh số liệu bán hàng) ✓code+test+Playwright, CHƯA commit (2026-12-11, @nguyentrancu97) → [plan](../bc-kinh-doanh-bo-sung-hd-hrm/plan.md)
 
+## Quyền "Xem danh mục công ty" có phạm vi Công ty / Tổng công ty (sửa lỗi Toyota tạo công ty xong không thấy) — HOÀN THÀNH: ĐÃ PUSH gop_db (api `6d9dd0a7b`, client `a0e0b3b1b`), ĐÃ DEPLOY Toyota 11/12, đã cấp mã Tổng công ty cho TSLC_Admin; + tạo công ty mới tự tạo vai trò `<MÃ>_Admin` (quyền của người tạo) và gán người tạo — api `398c467a6`; + công ty mới mặc định tắt Tổng công ty (vai trò Admin hạ 4→3) api `581a4ca89`, đã hạ 80 quyền TSH_Admin; ĐÃ DEPLOY Toyota 11/12 (2026-12-11, @cuong61n) → [plan](tao-cong-ty-khong-hien-danh-sach/plan.md)
+
+## Chat #187: Lọc Ảnh / Tệp / Link theo người gửi + ngày gửi từ – đến — HOÀN THÀNH code + test (BE 21/21, e2e web 3002, app 21/21 + simulator), CHƯA commit/push, chờ user (2026-12-11, @cuong61n) → [plan](187-loc-tai-nguyen-nguoi-gui-ngay/plan.md)
+
+## Chat #185: Giải tán nhóm (xoá hẳn) khi chưa có nhiệm vụ / vấn đề / cuộc họp — HOÀN THÀNH code + test (BE 7 test, e2e web 3002, app unit 14/14 + simulator), CHƯA commit/push, chờ user (2026-12-11, @cuong61n) → [plan](185-giai-tan-nhom/plan.md)
+
+## Chat #134: Cài đặt nhóm "Thông báo thành viên rời nhóm chỉ Quản lý thấy" — HOÀN THÀNH code + test (BE 5 test, e2e web 3002, app unit + simulator), CHƯA commit/push, chờ user (2026-12-11, @cuong61n) → [plan](134-tin-roi-nhom-chi-quan-ly/plan.md)
+
+## Chat #119: SĐT trong tin bấm được để gọi / nhắn + gửi nhanh ra danh thiếp + nút thẻ có 2 lựa chọn — HOÀN THÀNH code + test (web 3002, simulator iPhone 15), CHƯA commit/push, chờ user (2026-12-11, @cuong61n) → [plan](119-chat-sdt-bam-goi/plan.md)
+
 ## Redmine 1012 (33 vé fix-bug-dao-tao-danh-gia) — ĐÃ PUSH gop_db (api `947ba3bae`, `3d19d054c`, `c3ee79128`; client `284d72db3`), Redmine chờ test; CHƯA deploy (cần migration `2026_12_10_000001` + catalog-sync) (2026-12-10, @nguyentrancu97) → [plan](../redmine-1012/plan.md)
 
 ## Port Phiếu xác nhận bảo hành (TPE.PXNBH) — ĐÃ PUSH gop_db (api `3ab831112`, client `9e5ce8377`), CHƯA deploy/catalog-sync (2026-12-10, @nguyentrancu97) → [plan](phieu-xac-nhan-bao-hanh/plan.md)
@@ -61,7 +71,7 @@ Gồm Điểm đầu, Tuyến đường, Công thức VC, Công thức VC khác,
 ## Phiếu + lô / tồn theo CÔNG TY ĐANG THAO TÁC ở ~12 màn chuyển đổi (huỷ giữ, gia hạn / điều chuyển giữ, nhập thẳng, PNK, điều chuyển, chuyến xe…) — ĐÃ PUSH gop_db `4d34edfcf` + develop `9984f8888` (2026-12-09, @junfoke) → [plan](ho-tro-van-hanh/plan.md)
 Kèm sửa Phiếu điều chuyển hàng sửa rồi hạch toán theo dòng cũ (gop_db `dbe1daefe`, develop `9339dc42a`). Chỉ đúng từ phiếu mới.
 
-## Import hồ sơ nhân sự số lượng lớn (200 người 28,9s → 3,6s; 1.000 người 20,8s dưới giới hạn prod) + sửa ngày thân nhân mất, `dd()`, lỗi lặp — CODE XONG + TEST XONG (đối chứng 15 tình huống, e2e 7/7), CHƯA COMMIT nhánh `fix/import-hsns-so-luong-lon` (2026-12-10, @cuong61n) → [plan](import-hsns-so-luong-lon/plan.md)
+## Import hồ sơ nhân sự số lượng lớn (200 người 28,9s → 3,6s; 1.000 người 20,8s dưới giới hạn prod) + sửa ngày thân nhân mất, `dd()`, lỗi lặp — ĐÃ DEPLOY PROD TPE + Toyota gop_db API `f53f9a2e7` (đối chứng 15 tình huống, e2e 7/7) (2026-12-11, @cuong61n) → [plan](import-hsns-so-luong-lon/plan.md)
 
 ## #297 (ISS-202612-0195) Danh mục KH: chọn NV phụ trách đại lý không thấy NV HP, SG (chỉ nạp 100 NV đầu ABC) → tìm server-side — ĐÃ DEPLOY PROD gop_db client `c97e0f261` / API `83bbb3899` (2026-12-10, @cuong61n) → [plan](issue-297-nv-phu-trach-dai-ly/plan.md)
 
