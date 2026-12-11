@@ -80,3 +80,6 @@ Blocked: không.
 - [x] BE+FE: Danh sách báo giá thêm hành động Lập hợp đồng / Xem hợp đồng (khớp màn chi tiết; resource trả has_contract, contract_id, eager load contract)
 - [x] FE: Tạo báo giá độc lập (không gắn dự án) mặc định loại tiền VNĐ
 - [x] FE: Màn tạo/sửa + chi tiết hợp đồng — nút Quay lại về đúng màn trước (trước gán cứng /assign/contracts)
+
+## Ngày 11/12/2026 (@junfoke)
+- [x] 11/12/2026 — Danh sách báo giá thêm ô lọc "Tên, mã hàng hóa" (tên hoặc mã dòng hàng) và "Dịch vụ" (dòng Dịch vụ & Chi phí khác) như màn Báo giá dịch vụ. Kiểm local: `BZAI-DG` → 1 BG, "Căn chỉnh" → 1 BG, ký tự `%` không trả về hết. Push `gop_db` api `b63e325ca`, client `d1666ac0c`.

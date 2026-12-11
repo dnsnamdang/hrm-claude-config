@@ -19,6 +19,11 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 - Code: chỉ làm **trên nhánh `gop_db`** hoặc nhánh **checkout ra từ `gop_db`**, merge trả về `gop_db`
 - KHÔNG dùng `mysql2` / `DB_CONNECTION_SECOND` cho tính năng mới
 
+## Mẫu in HĐ bán chuyển sang "Quản lý mẫu in (mới)" — CODE XONG nhánh `feat/mau-in-hd-ban-sang-mau-in-moi` (hrm-api), CHƯA commit; 4 biến người ký/duyệt đã chép sang `gop_db` chờ user đẩy (2026-12-11, @junfoke) → [plan](mau-in-hd-ban-sang-mau-in-moi/plan.md)
+
+## Việc ngày 11/12 — ĐÃ PUSH gop_db (2026-12-11, @junfoke) → [plan](ho-tro-van-hanh/plan.md)
+Fix phản hồi QA #12600 #12619–#12622 #12632 #12639 #12641 #12642 (api `683db043a`, client `9dc4a242d`); #12657 công nợ đầu kỳ (api `03f1efff0`, client `b44981c8b`); mẫu in HĐ bán VAT sau Thành tiền + BBGN phần thanh toán (api `49a97fca7`, client `62fac17f1`, cần `migrate`); ĐM công đi lại tải nhanh + Xuất Excel; lọc DS báo giá theo hàng / dịch vụ; cột ĐMGG HĐ bán; sao chép báo giá gắn nhầm con; ERP BC hàng theo hãng SX tính phiếu 21/22 (`3f8f122334`).
+
 ## Redmine 1012 (33 vé fix-bug-dao-tao-danh-gia) — ĐÃ PUSH gop_db (api `947ba3bae`, `3d19d054c`, `c3ee79128`; client `284d72db3`), Redmine chờ test; CHƯA deploy (cần migration `2026_12_10_000001` + catalog-sync) (2026-12-10, @nguyentrancu97) → [plan](../redmine-1012/plan.md)
 
 ## Port Phiếu xác nhận bảo hành (TPE.PXNBH) — ĐÃ PUSH gop_db (api `3ab831112`, client `9e5ce8377`), CHƯA deploy/catalog-sync (2026-12-10, @nguyentrancu97) → [plan](phieu-xac-nhan-bao-hanh/plan.md)

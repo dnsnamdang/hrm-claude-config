@@ -265,3 +265,6 @@ Blocked:
 
 ## Ngày 02/12/2026 (@junfoke)
 - [x] 02/12/2026 — Xử lý lỗi ERP lưu phiếu Kiểm kê hàng hóa `Column 'sell_price' cannot be null` (mã HKH-9401-3431-1 chưa có giá bán lẻ của công ty EG — hàm lấy giá theo công ty trả null): lần 1 chặn lưu + toast liệt kê mã thiếu giá (`1604e9ff45`); user đổi ý "cho gán null" ⇒ migration `2026_12_02_120000_make_sell_price_nullable_on_self_inventory_products` + bỏ phần chặn (`1182d660d5`). Biên bản xử lý thừa thiếu tính dòng không giá như 0. TanPhatDev `gop_db`, đã push; deploy phải `php artisan migrate`.
+
+## Ngày 11/12/2026 (@junfoke)
+- [x] 11/12/2026 — Fix phản hồi #12600: bản in mã hàng dài xuống dòng trong cột (không đè cột Vị trí); popup "Cảnh báo phiếu xuất nhập dở dang" (dùng chung 4 màn kiểm kê) có phân trang 20/50/100, sort Số phiếu, Xuất Excel xanh xuất đủ dòng, nút Đóng icon ←. Mục 1 (Lưu bắt đủ trường) không sửa — ERP cũng vậy. Push `gop_db` api `683db043a`, client `9dc4a242d`.

@@ -93,3 +93,6 @@ Blocked: DB local chưa chuyển phân quyền mới.
 
 ## Ngày 10/12/2026 (@junfoke)
 - [x] 10/12/2026 — Xử lý lỗi mẫu in BBGN in từ hợp đồng thiếu hàng khuyến mại: thêm mục **II. HÀNG KHUYẾN MÃI** sau HÀNG HÓA như ERP (tên kèm mã / thương hiệu / xuất xứ / hãng, model, ĐVT, SL tặng; mẫu có giá thì đơn giá, thành tiền = 0; mẫu có serial để trống), áp 5 kiểu bảng hàng; HĐ không quà thì không hiện. Thử bằng HĐ dựng trong bộ nhớ (local không có HĐ). Push `gop_db` api `edc463702` (`ContractPrintService.php`). Chưa làm nhóm con "Hàng mua theo CTKM" và dòng TỔNG THANH TOÁN (user chưa yêu cầu).
+
+## Ngày 11/12/2026 (@junfoke)
+- [x] 11/12/2026 — Mẫu in BBGN từ HĐ bán: mẫu có giá thêm phần Chi phí dịch vụ, Dịch vụ đi kèm, Vận chuyển và TỔNG THANH TOÁN (Tổng thành tiền, Tổng giảm giá, Tổng sau giảm, VAT, Tổng thanh toán) như ERP, số La Mã nối tiếp; mẫu không giá / HĐ ẩn giá không có. Cố ý khác ERP: luôn in Tổng thanh toán, Tổng giảm giá chỉ in khi có. Thêm tiêu đề nhóm hàng ("1. Nhóm 1", Cha / Con, hàng lẻ gom nhóm "Hàng hoá", STT đánh lại) ở 5 kiểu bảng. Kèm cột VAT sau Thành tiền ở bản in HĐ. Push `gop_db` api `49a97fca7`, client `62fac17f1`. Chưa làm: cộng hàng PLBS / trừ PLG vào BBGN như ERP.

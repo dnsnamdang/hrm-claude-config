@@ -1101,3 +1101,6 @@ Blocked: không.
 
 ## Ngày 09/12/2026 (@junfoke)
 - [x] 09/12/2026 — Kiểm nhận xét "huỷ giữ lấy công ty gốc": đúng, lỗi có từ lúc port (15/08, 29/09) do đọc sai `info->company_id` của ERP (thật ra là công ty đang chọn trong phiên); mục "rủi ro ERP" trong design.md là hiểu sai. Đã được sửa ở `d4d972e84` (dnsnamdang 08/12); mình sửa thêm tiêu đề bản in danh sách theo công ty đang thao tác (gop_db `4d17a6308`, develop `73c139bdf`).
+
+## Ngày 11/12/2026 (@junfoke)
+- [x] 11/12/2026 — Fix phản hồi #12619, #12620, #12621 (Phiếu hủy hàng giữ): danh sách sort cột Phiếu yêu cầu + Khách hàng (BE `RELATED_SORTABLE_COLUMNS`), Người yêu cầu "Tên - MÃ_PHÒNG", nút cấu hình cột cùng kiểu; form tạo ô chọn phiếu kiểu chọn-qua-popup chuẩn có ×, popup rộng hơn + sort Mã phiếu / Khách hàng, chữ 12px, cột Model rộng; chi tiết bỏ ô Mã phiếu, link Phiếu YC hủy + tên hàng. `PrepickCancelCompanyTest` 8/8 (sau `permission:sync`). Push `gop_db` api `683db043a`, client `9dc4a242d`.
