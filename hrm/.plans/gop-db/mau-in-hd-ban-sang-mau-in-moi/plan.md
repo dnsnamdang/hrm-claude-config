@@ -16,6 +16,8 @@ Nhánh: `feat/mau-in-hd-ban-sang-mau-in-moi` (tách từ `gop_db`, chỉ hrm-api
 
 - [x] Kiểm ảnh hưởng (11/12): rà code HRM + ERP đọc 2 bảng mẫu in, user chạy 4 SQL trên prod ⇒ HĐNT/PLBS HĐNT mặc định không đổi, 0 HĐ trỏ sai; BBBG-03A khác ERP ⇒ tách biên bản HĐ bán sang loại 17 (YCXH giữ nguyên 8 mẫu loại 12)
 
+- [x] Test toàn bộ (12/12): nhánh feature + worktree gop_db fast-forward lên origin/gop_db `e930d4573`; sửa `nguoiDaDuyet` (HĐ dịch vụ) vì #341 xoá `WrServiceContract::NO_QR_STATUSES` (cả 2 nơi). Chạy từng file Assign/CustomerCare/Human/Sale/tests: 51 file lỗi đều lỗi y hệt trên gop_db gốc (dữ liệu local thiếu), 0 lỗi do thay đổi này. Migration down/up 2 chiều OK. UI: màn mẫu in mới (loại 17), tạo HĐ bán, popup biên bản YCXH (8 mẫu), in HĐ dịch vụ, form Quyết định, màn HC-NS
+
 ## Checkpoint deploy
 
 1. `php artisan migrate` (chạy 2 migration `2026_12_11_000001`, `2026_12_11_000002`)

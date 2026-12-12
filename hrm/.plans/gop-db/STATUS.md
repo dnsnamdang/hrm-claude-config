@@ -21,7 +21,11 @@ Việc gộp DB **không có migration trong repo** → không tái tạo đư�
 
 ## #272 (ISS-202612-0170) Tất cả màn danh sách hiện hết dữ liệu, cột ghi chú có "Xem thêm" — ĐÃ PUSH gop_db client `c2c22d37d`, CHƯA deploy, chưa kiểm "Xem thêm" trên trình duyệt (2026-12-11, @khoipv) → [plan](272-danh-sach-hien-het/plan.md)
 
-## Mẫu in HĐ bán chuyển sang "Quản lý mẫu in (mới)" — CODE XONG nhánh `feat/mau-in-hd-ban-sang-mau-in-moi` (hrm-api), CHƯA commit; 4 biến người ký/duyệt đã chép sang `gop_db` chờ user đẩy (2026-12-11, @junfoke) → [plan](mau-in-hd-ban-sang-mau-in-moi/plan.md)
+## Mẫu in HĐ bán chuyển sang "Quản lý mẫu in (mới)" — CODE + TEST XONG (12/12) nhánh `feat/mau-in-hd-ban-sang-mau-in-moi` (hrm-api), CHƯA commit; 4 biến người ký/duyệt ở worktree `gop_db` chờ user đẩy trước (2026-12-12, @junfoke) → [plan](mau-in-hd-ban-sang-mau-in-moi/plan.md)
+
+## ISS-202612-0216→0226 Cây quyền Kho (tách quyền phiếu nhập/xuất kho, thêm mức PB/BP VC · kiểm kê · điều chuyển vị trí) — ĐÃ PUSH gop_db api `46d6a7e83` / client `09883420d` / ERP `88fc9d87f3`, prod đã chạy build_tpe.sh + grant (2026-12-12, @junfoke) → [plan](iss-202612-0216-cay-quyen-kho/plan.md)
+
+## Việc ngày 12/12 — SL thập phân 2 số lẻ 10 phiếu Yêu cầu › Hàng hóa ĐÃ PUSH gop_db (api `5af9196ea`, client `8bc27af69`); bản sửa so tồn YC xuất tách/ghép phía API CHƯA push (2026-12-12, @junfoke) → [plan](ho-tro-van-hanh/plan.md)
 
 ## Việc ngày 11/12 — ĐÃ PUSH gop_db (2026-12-11, @junfoke) → [plan](ho-tro-van-hanh/plan.md)
 Fix phản hồi QA #12600 #12619–#12622 #12632 #12639 #12641 #12642 (api `683db043a`, client `9dc4a242d`); #12657 công nợ đầu kỳ (api `03f1efff0`, client `b44981c8b`); mẫu in HĐ bán VAT sau Thành tiền + BBGN phần thanh toán (api `49a97fca7`, client `62fac17f1`, cần `migrate`); ĐM công đi lại tải nhanh + Xuất Excel; lọc DS báo giá theo hàng / dịch vụ; cột ĐMGG HĐ bán; sao chép báo giá gắn nhầm con; ERP BC hàng theo hãng SX tính phiếu 21/22 (`3f8f122334`).
