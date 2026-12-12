@@ -32,7 +32,9 @@ Fix phản hồi QA #12600 #12619–#12622 #12632 #12639 #12641 #12642 (api `683
 
 ## BC doanh số theo NVKD tính cả HĐ HRM — ĐÃ PUSH gop_db (api `dd8ae56bf`), ERP chưa sửa; CHƯA deploy (2026-12-11, @nguyentrancu97) → [plan](../bc-doanh-so-nvkd/plan.md)
 
-## BC kinh doanh bổ sung nguồn HĐ HRM (11 BC thiếu, 6 đợt) — Q1–Q3 ĐÃ CHỐT; đợt 2 (so sánh số liệu bán hàng) ✓code+test+Playwright, CHƯA commit (2026-12-11, @nguyentrancu97) → [plan](../bc-kinh-doanh-bo-sung-hd-hrm/plan.md)
+## BC kinh doanh bổ sung nguồn HĐ HRM (11 BC thiếu, 6 đợt) — Q1–Q3 ĐÃ CHỐT; đợt 1 (công nợ: migration 2 cột ngày + hook PXH 20/21 + 3 BC) · đợt 2 (so sánh bán hàng) · đợt 3 (CSKH) · đợt 4 (thị trường theo hàng hóa) · đợt 5 (chi phí vận chuyển) — ĐÃ PUSH gop_db (api `2dbefc683`→`e27aaad77` 5 commit; client `915346664` đợt 2+5), CHƯA deploy (cần migrate `2026_12_12_000001`); còn 1e bù prod 2 cột ngày (chờ lệnh), đợt 6 chờ luồng quyết toán HRM (2026-12-12, @nguyentrancu97) → [plan](../bc-kinh-doanh-bo-sung-hd-hrm/plan.md)
+
+## BGDV ô Người liên hệ y hệt ERP (gõ đúng SĐT, khách cá nhân khoá) + thêm nhanh KH trong popup chọn KH (form mặc định Doanh nghiệp như ERP) — ĐÃ PUSH gop_db (client `720e9b4fb`), CHƯA deploy (2026-12-12, @nguyentrancu97) → [plan](wr-service-quotation/plan.md)
 
 ## Quyền "Xem danh mục công ty" có phạm vi Công ty / Tổng công ty (sửa lỗi Toyota tạo công ty xong không thấy) — HOÀN THÀNH: ĐÃ PUSH gop_db (api `6d9dd0a7b`, client `a0e0b3b1b`), ĐÃ DEPLOY Toyota 11/12, đã cấp mã Tổng công ty cho TSLC_Admin; + tạo công ty mới tự tạo vai trò `<MÃ>_Admin` (quyền của người tạo) và gán người tạo — api `398c467a6`; + công ty mới mặc định tắt Tổng công ty (vai trò Admin hạ 4→3) api `581a4ca89`, đã hạ 80 quyền TSH_Admin; ĐÃ DEPLOY Toyota 11/12 (2026-12-11, @cuong61n) → [plan](tao-cong-ty-khong-hien-danh-sach/plan.md)
 

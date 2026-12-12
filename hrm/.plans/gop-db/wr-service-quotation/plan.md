@@ -2201,3 +2201,13 @@ Blocked:
 - [x] 10/12 Danh sách: hiện mặc định 3 cột ERP có (Số phiếu xử lý, Người yêu cầu, Ngày nhận yêu cầu).
 - [x] 10/12 Mẫu điều khoản báo giá lọc theo công ty đang thao tác + lùi về công ty mẹ (ERP `QuotationTerm::getForSelect`); Resource trả `quotation_term_name` để phiếu cũ dùng mẫu công ty khác vẫn hiện tên.
 - [ ] Chờ user quyết các điểm khác ERP (xem báo cáo phiên 10/12): Giá vốn ở màn lập/sửa gate quyền, route sửa/xoá đòi quyền lập, khoá mẫu điều khoản ở màn sửa, chặn sinh trùng phiếu bảo hành.
+
+## Ngày 12/12/2026 — BGDV người liên hệ + thêm nhanh KH theo ERP (@nguyentrancu97)
+- [x] Ô Người liên hệ (`WrQuotationForm.vue`) làm y hệt ERP `CustomersController@searchContact` (user chốt 09:10 "làm y hệt logic ERP, đừng bịa logic"): không hiện sẵn liên hệ nào; SĐT phải khớp `^0[0-9]{8,11}$`, lọc liên hệ của KH có `phones` khớp `(^|, |,)SĐT(,|$)`; liên hệ người khác đăng ký vẫn chọn được (ERP `ignoreCustomerRegister = true`); khách cá nhân khoá ô, lấy tên + SĐT khách (ERP `ng-disabled="customer_type == 'Cá nhân'"`). Vẫn gọi API `assign/customers/{id}/contacts?phone=` (dùng chung báo giá bán hàng/Dự án, không sửa BE), lọc ở FE.
+- [x] Thêm nhanh KH: nút "Thêm nhanh" nằm TRONG popup "Chọn khách hàng" (như ERP `partials/modals/searchCustomer.blade.php`), chỉ hiện khi có quyền tạo KH, ẩn khi báo giá lập từ phiếu CCTT; lưu xong tự chọn KH. `QuickAddCustomerModal.vue` mở form với loại mặc định 2 (Doanh nghiệp, như ERP `searchCustomerJs`) → `CustomerForm.vue` thêm prop loại KH chọn sẵn (chỉ khi thêm mới); áp dụng chung 5 màn dùng popup này.
+- Còn khác ERP (chưa làm, chờ user): ô Fax trong form KH; sửa liên hệ ngay trong popup; HRM là dropdown thay vì popup bảng.
+
+### Checkpoint — 2026-12-12 17:30 (wrap up tự động)
+Vừa hoàn thành: 2 việc trên, kiểm Playwright local (KH 34 doanh nghiệp, KH 8 cá nhân); hrm-client `720e9b4fb`, nhánh gop_db, ĐÃ push.
+Đang làm dở: không có. CHƯA deploy dev-hrm.
+Bước tiếp theo: hỏi user có thêm ô Fax vào form KH (đổi cả màn thêm KH chính) và chức năng sửa liên hệ trong popup không.

@@ -48,6 +48,10 @@ BC làm dịch vụ BH-SC-BD, BC số lượt SC-BD (chỉ HĐ dịch vụ; HĐ 
   - BC theo tỉnh: cần phát sinh 1311 trong kỳ + HTHT đã duyệt (`firm_support_accounting` loại HRM, status 2). Doanh thu = `price_total − price_delivery_cost` + CK trước VAT (chỉ khi âm) − `redundancy_cost` + phụ lục (PL không có HTHT → `total_after_vat − total_vat_amount`). Ngày duyệt = `COALESCE(bgd_approved_at, legal_approved_at, approved_at)`.
   - Kèm theo: join HTHT của HĐ hãng / dịch vụ nay lọc thêm `contractable_type` (bảng `firm_support_accounting` dùng chung HĐ hãng + HĐ HRM, id trùng nhau — trước đây HĐ hãng id ≤ ~200 có thể nhặt nhầm HTHT của HĐ HRM cùng id).
 
+- Đợt 3 (CSKH theo khoảng thời gian + theo NV): báo giá gộp thêm `quotations`, HĐ gộp thêm `hrm_contracts` — MỌI trạng thái, kể cả phụ lục, như cách ERP đang tính `firm_quotations` / `firm_contracts` (không lọc trạng thái).
+- Đợt 4 (thị trường theo hàng hóa): nguồn thứ 5 `source = 'hrm'`, `line_table = 4`. Chỉ báo giá trạng thái 4 Đã duyệt + 7 Trúng thầu, bỏ báo giá tổng (`is_summary = 1`). Chỉ dòng GỐC (`parent_id IS NULL` — giá dòng cha đã gồm dòng con) có `erp_product_id` (hàng tạm/dịch vụ không có mã hàng → không xếp được vào cây thương hiệu/nhóm). SL = `qty_needed`, giá = `quoted_price` (trước VAT, như `firm_quotation_tab_products.price`). SĐT = `customer_contact_phone`. Phạm vi cấp bộ phận theo `part_id` như báo giá hãng. Chế độ `erp_parity` (local/testing) bỏ nguồn này. Link popup `/assign/quotations/{id}`.
+- Đợt 5 (chi phí vận chuyển theo NV): cột HĐ thêm HĐ HRM gắn YCXH qua `emplement_contract_type/id`, link theo `contract_type`; ô lọc Mã HĐ tìm cả `hrm_contracts`.
+
 ## Nguyên tắc chung khi sửa
 - Không sửa hàm dùng chung khi chưa hỏi. Mẫu đã có: `BySalesStaffReportService` (hằng HRM_CONTRACT, trước VAT = total_after_vat − total_vat_amount),
   `MonitorContractImplement/Sources/HrmContractSource.php`, `CustomerDebtAggregator` (map class → `hrm_contracts`).
